@@ -32,6 +32,29 @@ export const en = {
     comingSoonDescription: "We're still building this game. Check back soon!",
     backToGames: 'Back to games',
   },
+  crocodile: {
+    levels: {
+      label: 'Word difficulty',
+      easy: 'Easy',
+      medium: 'Medium',
+      hard: 'Hard',
+    },
+    levelName: {
+      easy: 'Easy level',
+      medium: 'Medium level',
+      hard: 'Hard level',
+    },
+    card: {
+      hint: 'Tap the card to see the word',
+      note: 'Only the person acting looks',
+      closedLabel: 'Face-down card. Tap to see the word',
+      wordLabel: 'Word: {{word}}',
+    },
+    guessed: 'Got it!',
+    skip: 'Another word',
+    score: 'Guessed: {{score}}',
+    reset: 'Start over',
+  },
   notFound: {
     title: 'Page not found',
     description: 'This page wandered off from the campfire.',
