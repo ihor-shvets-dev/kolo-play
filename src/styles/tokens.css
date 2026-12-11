@@ -1,7 +1,8 @@
 /*
  * Design tokens. Warm gray-black base with a bonfire accent.
  * Keep every color here; components reference variables only.
- * Never a navy or blue-tinted base.
+ * Never a navy or blue-tinted base. Each game swaps in its own accent and
+ * glow (see game-themes.css); the base stays the same everywhere.
  */
 :root {
   /* Base: warm, slightly brown-tinted blacks and grays */
@@ -19,8 +20,14 @@
   --color-accent-hover: #fbbf24;
   --color-ember: #ea580c;
   --color-on-accent: #1a1209;
-  --gradient-fire: linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #ea580c 100%);
-  --glow-fire: 0 0 0 1px rgb(245 158 11 / 0.35), 0 8px 32px -8px rgb(234 88 12 / 0.45);
+  /* A second accent for highlights next to the main one (badges, selected tiles). */
+  --color-accent-2: #fbbf24;
+  --color-on-accent-2: #1a1209;
+  --gradient-accent: linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #ea580c 100%);
+  --glow-accent: 0 0 0 1px rgb(245 158 11 / 0.35), 0 8px 32px -8px rgb(234 88 12 / 0.45);
+  /* The soft light behind the page: from below like a fire, optionally from the top too. */
+  --glow-ambient: rgb(234 88 12 / 0.14);
+  --glow-ambient-top: rgb(251 146 60 / 0.24);
 
   /* Feedback: warm green and red for right/wrong, more/less */
   --color-success: #22a06b;

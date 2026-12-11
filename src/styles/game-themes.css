@@ -1,0 +1,51 @@
+/*
+ * Every game has its own glow, carried over from its original prototype.
+ * `data-game` is set on <html> while a game is open (so the whole page takes
+ * its colours) and on each game's card on the home screen.
+ *
+ * Only accents change. The warm gray-black base stays the same in every game.
+ */
+
+/* Crocodile: all crocodile green, from deep swamp to bright lime */
+[data-game='crocodile'] {
+  --color-accent: #3fae6b;
+  --color-accent-hover: #52c47f;
+  --color-on-accent: #0c1f14;
+  --color-accent-2: #8ee6a4;
+  --color-on-accent-2: #0c1f14;
+  --gradient-accent: linear-gradient(135deg, #7fd88f 0%, #3fae6b 50%, #2e7d4f 100%);
+  --glow-accent: 0 0 0 1px rgb(63 174 107 / 0.35), 0 8px 32px -8px rgb(46 125 79 / 0.55);
+  --glow-ambient: rgb(63 174 107 / 0.16);
+  --glow-ambient-top: rgb(127 216 143 / 0.1);
+  /* The scaly crocodile card */
+  --croc-card: #2f7a4d;
+  --croc-card-deep: #1e5235;
+  --croc-scale: #3b8e5c;
+  --on-croc: #f4ffee;
+}
+
+/* Who's Closer: bright blue with a yellow highlight */
+[data-game='whos-closer'] {
+  --color-accent: #7a93ff;
+  --color-accent-hover: #93a7ff;
+  --color-on-accent: #0f0f0f;
+  --color-accent-2: #ffd23f;
+  --color-on-accent-2: #1a1a1a;
+  --gradient-accent: linear-gradient(135deg, #9aacff 0%, #7a93ff 50%, #5b74f0 100%);
+  --glow-accent: 0 0 0 1px rgb(122 147 255 / 0.35), 0 8px 32px -8px rgb(91 116 240 / 0.5);
+  --glow-ambient: rgb(122 147 255 / 0.16);
+  --glow-ambient-top: rgb(255 210 63 / 0.14);
+}
+
+/* Spy: manila-folder yellow into orange, with a red stamp */
+[data-game='spy'] {
+  --color-accent: #f2c14e;
+  --color-accent-hover: #f7d06f;
+  --color-on-accent: #2b2416;
+  --color-accent-2: #fff4dc;
+  --color-on-accent-2: #2b2416;
+  --gradient-accent: linear-gradient(135deg, #ffe08a 0%, #f2c14e 45%, #f08a24 100%);
+  --glow-accent: 0 0 0 1px rgb(242 193 78 / 0.35), 0 8px 32px -8px rgb(240 138 36 / 0.45);
+  --glow-ambient: rgb(242 193 78 / 0.13);
+  --glow-ambient-top: rgb(255 244 220 / 0.05);
+}

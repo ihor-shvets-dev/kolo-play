@@ -17,7 +17,7 @@
 .card:focus-visible {
   border-color: var(--color-accent);
   background: var(--color-surface-raised);
-  box-shadow: var(--glow-fire);
+  box-shadow: var(--glow-accent);
 }
 
 .emoji {
@@ -27,7 +27,7 @@
   width: 3.5rem;
   height: 3.5rem;
   border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface-raised));
   font-size: 2rem;
 }
 

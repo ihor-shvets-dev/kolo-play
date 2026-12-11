@@ -1,7 +1,7 @@
 /*
  * Ported from the original «Шпигун» prototype: a stack of manila case files,
- * a red SPY stamp, and a plain dossier-style setup. The manila and stamp
- * colours already sit well with the bonfire palette, so they are kept.
+ * a red SPY stamp, and a plain dossier-style setup. Buttons and glow come
+ * from the spy theme in styles/game-themes.css.
  */
 
 .screen {
@@ -144,9 +144,9 @@
 .primary {
   margin-top: var(--space-4);
   border: 0;
-  background: var(--gradient-fire);
+  background: var(--gradient-accent);
   color: var(--color-on-accent);
-  box-shadow: var(--glow-fire);
+  box-shadow: var(--glow-accent);
 }
 
 .primary:disabled {

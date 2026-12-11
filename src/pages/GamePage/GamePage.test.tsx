@@ -10,6 +10,14 @@ describe('GamePage', () => {
     expect(screen.queryByText('Скоро буде')).not.toBeInTheDocument()
   })
 
+  it('gives the page the game’s own colours while it is open', () => {
+    const { unmount } = renderRoute('/games/whos-closer')
+    expect(document.documentElement.dataset.game).toBe('whos-closer')
+
+    unmount()
+    expect(document.documentElement.dataset.game).toBeUndefined()
+  })
+
   it('shows not found for an unknown game', () => {
     renderRoute('/games/chess')
 

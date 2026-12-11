@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon/Icon'
 import { useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { categoryOf, isSpy, type Deal } from '../../games/spy/spy'
@@ -79,19 +80,7 @@ export function DealScreen({ deal, onDone, onExit }: DealScreenProps) {
           aria-label={t('spy.exit')}
           onClick={() => setConfirmingExit(true)}
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="22"
-            height="22"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10" />
-          </svg>
+          <Icon name="exit" />
         </button>
         <p className={styles.who}>
           <Trans
