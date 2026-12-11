@@ -15,7 +15,7 @@ export function GameCard({ game }: GameCardProps) {
       : t('home.playersCount', { min: game.minPlayers, max: game.maxPlayers })
 
   return (
-    <Link to={`/games/${game.id}`} className={styles.card}>
+    <Link to={`/games/${game.id}`} className={styles.card} data-game={game.id}>
       <span className={styles.emoji} aria-hidden="true">
         {game.emoji}
       </span>

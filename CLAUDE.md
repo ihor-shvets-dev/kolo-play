@@ -39,6 +39,10 @@ npm run build        # production build with service worker
 - **Colors and spacing come from `src/styles/tokens.css`.** Do not add raw hex values in
   components. The palette is a warm gray-black base with amber/orange accents.
   Never use a navy or blue-tinted dark theme.
+- **Each game has its own glow.** `src/styles/game-themes.css` overrides the accent tokens
+  (`--color-accent`, `--color-accent-2`, `--gradient-accent`, `--glow-*`) per game, keyed by
+  `data-game`, which `GamePage` sets on `<html>`. Game screens use the tokens, never fixed
+  game colours, and the gray-black base never changes.
 - **Mobile-first.** Design for a ~390px wide phone held in portrait; tap targets at least
   44px (`--tap-target`). Larger screens get a centred column.
 - **Offline and private by default.** No network calls, analytics or accounts in game
@@ -57,7 +61,8 @@ npm run build        # production build with service worker
 2. Add `games.<id>.name` and `games.<id>.description` to every locale.
 3. Put the game's logic in `src/games/<id>/` as pure, tested TypeScript (state + rules),
    separate from its React screens, so it can be reused in the React Native app later.
-4. Flip its `status` to `'available'` when it is playable.
+4. Give it a colour theme in `src/styles/game-themes.css` (`[data-game='<id>']`).
+5. Flip its `status` to `'available'` when it is playable.
 
 ## Tooling notes
 
