@@ -20,5 +20,5 @@
     "import/no-unassigned-import": "off",
     "import/no-named-as-default-member": "off"
   },
-  "ignorePatterns": ["dist", "dev-dist", "coverage"]
+  "ignorePatterns": ["dist", "dev-dist", "coverage", "test-results", "playwright-report"]
 }

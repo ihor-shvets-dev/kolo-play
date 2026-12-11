@@ -40,8 +40,9 @@ table, everything works offline, and there is no account to create.
 | Offline     | [vite-plugin-pwa](https://vite-pwa-org.netlify.app)        | Precaches the whole app so it runs with no network and can be installed |
 | Styling     | CSS Modules + design tokens                                | No runtime cost; one place for the warm dark + bonfire palette          |
 | Tests       | [Vitest](https://vitest.dev) + Testing Library             | Tests read like what a player does                                      |
+| E2E tests   | [Playwright](https://playwright.dev)                       | Plays every game on an emulated phone against the production build      |
 | Lint/format | [Oxlint](https://oxc.rs) + [Prettier](https://prettier.io) | Oxlint is the current Vite template default and runs in milliseconds    |
-| CI          | GitHub Actions                                             | Typecheck, lint, format, test and build on every pull request           |
+| CI          | GitHub Actions                                             | Typecheck, lint, format, test, build and e2e on every pull request      |
 
 ## Getting started
 
@@ -56,15 +57,16 @@ Open the printed URL. To try it on a phone on the same Wi-Fi, run `npm run dev -
 
 ### Scripts
 
-| Command           | What it does                                          |
-| ----------------- | ----------------------------------------------------- |
-| `npm run dev`     | Start the dev server                                  |
-| `npm run build`   | Typecheck and build to `dist/` (with service worker)  |
-| `npm run preview` | Serve the production build locally                    |
-| `npm test`        | Run the tests once (`npm run test:watch` to watch)    |
-| `npm run lint`    | Lint with Oxlint                                      |
-| `npm run format`  | Format with Prettier                                  |
-| `npm run check`   | Typecheck, lint, format check and tests: what CI runs |
+| Command            | What it does                                          |
+| ------------------ | ----------------------------------------------------- |
+| `npm run dev`      | Start the dev server                                  |
+| `npm run build`    | Typecheck and build to `dist/` (with service worker)  |
+| `npm run preview`  | Serve the production build locally                    |
+| `npm test`         | Run the tests once (`npm run test:watch` to watch)    |
+| `npm run test:e2e` | Run the Playwright tests against the production build |
+| `npm run lint`     | Lint with Oxlint                                      |
+| `npm run format`   | Format with Prettier                                  |
+| `npm run check`    | Typecheck, lint, format check and tests: what CI runs |
 
 ## Project structure
 
@@ -77,9 +79,12 @@ src/
 ├── i18n/         # i18next setup, language detection, uk/en strings
 ├── styles/       # Design tokens and global styles
 └── test/         # Test setup and helpers
+e2e/              # Playwright tests: full games played on a phone-sized screen
 ```
 
-Tests sit next to the code they cover (`*.test.ts(x)`).
+Unit and screen tests sit next to the code they cover (`*.test.ts(x)`). End-to-end tests
+live in `e2e/` and run against `npm run build` output: run `npx playwright install chromium`
+once, then `npm run build && npm run test:e2e`.
 
 ## Design
 
