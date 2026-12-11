@@ -187,6 +187,7 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
 
   return (
     <section className={styles.play}>
+      <h1 className={styles.srOnly}>{t('games.alias.name')}</h1>
       <div className={styles.playTop}>
         <button
           type="button"
