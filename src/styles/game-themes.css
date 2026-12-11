@@ -49,3 +49,16 @@
   --glow-ambient: rgb(242 193 78 / 0.13);
   --glow-ambient-top: rgb(255 244 220 / 0.05);
 }
+
+/* Who Am I: violet cards with a sunny yellow, like the prototype */
+[data-game='who-am-i'] {
+  --color-accent: #9b5cff;
+  --color-accent-hover: #ad78ff;
+  --color-on-accent: #ffffff;
+  --color-accent-2: #ffc93c;
+  --color-on-accent-2: #231a00;
+  --gradient-accent: linear-gradient(135deg, #b98bff 0%, #9b5cff 50%, #7a2ee0 100%);
+  --glow-accent: 0 0 0 1px rgb(155 92 255 / 0.35), 0 8px 32px -8px rgb(122 46 224 / 0.55);
+  --glow-ambient: rgb(155 92 255 / 0.16);
+  --glow-ambient-top: rgb(255 201 60 / 0.1);
+}
