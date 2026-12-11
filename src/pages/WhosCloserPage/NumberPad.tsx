@@ -64,12 +64,7 @@ export function NumberPad({ onKey, onConfirm, confirmLabel, canConfirm, onPass }
       <div className={styles.padRow}>
         {onPass ? (
           <>
-            <button
-              type="button"
-              className={`${styles.key} ${styles.passKey}`}
-              aria-label={t('whosCloser.answer.passLabel')}
-              onClick={onPass}
-            >
+            <button type="button" className={`${styles.key} ${styles.passKey}`} onClick={onPass}>
               {t('whosCloser.answer.pass')}
             </button>
             {key('0', '0')}

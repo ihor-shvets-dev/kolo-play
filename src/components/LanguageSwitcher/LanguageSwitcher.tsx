@@ -16,7 +16,7 @@ export function LanguageSwitcher() {
           type="button"
           className={styles.option}
           aria-pressed={i18n.resolvedLanguage === language}
-          aria-label={t(`language.${language}`)}
+          title={t(`language.${language}`)}
           lang={language}
           onClick={() => void i18n.changeLanguage(language)}
         >
