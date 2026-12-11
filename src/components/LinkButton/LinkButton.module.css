@@ -1,0 +1,18 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--gradient-fire);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--glow-fire);
+  transition: filter var(--duration-fast);
+}
+
+.button:hover {
+  filter: brightness(1.08);
+}
