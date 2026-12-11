@@ -1,0 +1,435 @@
+/*
+ * Ported from the original «Шпигун» prototype: a stack of manila case files,
+ * a red SPY stamp, and a plain dossier-style setup. The manila and stamp
+ * colours already sit well with the bonfire palette, so they are kept.
+ */
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) 0 var(--space-6);
+}
+
+.title {
+  margin-top: var(--space-2);
+  font-size: clamp(3rem, 17vw, 4.5rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.sub {
+  max-width: 34ch;
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--color-stamp);
+  font-size: var(--text-sm);
+}
+
+/* Setup */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.rowTitle {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 1.5px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stepper output {
+  min-width: 3rem;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.categoriesHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: var(--space-4);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.chip small {
+  color: var(--color-text-muted);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--color-manila-edge);
+  background: var(--color-manila);
+  color: var(--color-on-manila);
+}
+
+.chip[aria-pressed='true'] small {
+  color: var(--color-on-manila);
+  opacity: 0.7;
+}
+
+.primary,
+.ghost {
+  width: 100%;
+  min-height: 3.5rem;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  margin-top: var(--space-4);
+  border: 0;
+  background: var(--gradient-fire);
+  color: var(--color-on-accent);
+  box-shadow: var(--glow-fire);
+}
+
+.primary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ghost {
+  border: 1.5px solid var(--color-border);
+  background: transparent;
+}
+
+/* Dealing */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.exit {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+
+.who {
+  font-variant-numeric: tabular-nums;
+}
+
+.table {
+  position: relative;
+  width: min(100%, 20.5rem);
+  height: min(64vh, 31rem);
+  margin: var(--space-4) auto 0;
+  perspective: 1200px;
+}
+
+.layer,
+.card {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+
+.layer {
+  border: 1.5px solid var(--color-manila-edge);
+  background: var(--color-manila-shade);
+}
+
+.card {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.flipped {
+  transform: rotateY(180deg);
+}
+
+.gone {
+  opacity: 0;
+  transform: translateX(-130%) rotate(-14deg);
+  transition:
+    transform 0.38s ease-in,
+    opacity 0.38s ease-in;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--space-6);
+  border: 1.5px solid var(--color-manila-edge);
+  border-radius: 18px;
+  background: var(--color-manila);
+  color: var(--color-on-manila);
+  box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.6);
+  backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.tab {
+  position: absolute;
+  top: -1px;
+  right: 26px;
+  width: 96px;
+  height: 22px;
+  border: 1.5px solid var(--color-manila-edge);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: var(--color-manila-shade);
+}
+
+.ruled {
+  position: absolute;
+  top: 70px;
+  right: var(--space-6);
+  left: var(--space-6);
+  display: grid;
+  gap: 14px;
+}
+
+.ruled i {
+  display: block;
+  height: 1px;
+  background: var(--color-manila-edge);
+  opacity: 0.45;
+}
+
+.ruled i:nth-child(2) {
+  width: 72%;
+}
+
+.ruled i:nth-child(3) {
+  width: 86%;
+}
+
+.ruled i:nth-child(4) {
+  width: 54%;
+}
+
+.number {
+  margin-top: auto;
+  font-size: 7rem;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  opacity: 0.16;
+}
+
+.hint {
+  margin-top: var(--space-3);
+  font-weight: 600;
+}
+
+.label {
+  font-size: var(--text-sm);
+  opacity: 0.7;
+}
+
+.place {
+  margin-top: var(--space-3);
+  font-size: clamp(1.9rem, 10vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.meta {
+  margin-top: auto;
+  opacity: 0.8;
+}
+
+.stamp {
+  align-self: center;
+  margin: auto 0;
+  padding: var(--space-3) var(--space-4);
+  border: 5px solid var(--color-stamp);
+  border-radius: 10px;
+  color: var(--color-stamp);
+  font-size: clamp(2.1rem, 11vw, 2.9rem);
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(-9deg);
+  mix-blend-mode: multiply;
+}
+
+.stamp small {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: none;
+}
+
+.note {
+  opacity: 0.85;
+}
+
+.closeHint {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  opacity: 0.65;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.6);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--content-max-width);
+  padding: var(--space-6) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+}
+
+.sheetTitle {
+  font-size: var(--text-xl);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+/* After the deal */
+
+.doneTitle {
+  margin-top: var(--space-4);
+  font-size: var(--text-2xl);
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.starter {
+  padding: var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.starter strong {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-xl);
+}
+
+.locations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.locations li {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  border: 1.5px solid var(--color-manila-edge);
+  border-radius: var(--radius-lg);
+  background: var(--color-manila);
+  color: var(--color-on-manila);
+}
+
+.result strong {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--text-xl);
+  font-weight: 900;
+}

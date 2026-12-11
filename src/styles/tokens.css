@@ -41,6 +41,13 @@
   --player-11: #0f766e;
   --player-12: #a16207;
 
+  /* Spy dossier: manila folder paper and a red stamp */
+  --color-manila: #d9ba78;
+  --color-manila-shade: #cbaa63;
+  --color-manila-edge: #8e7036;
+  --color-on-manila: #2b2416;
+  --color-stamp: #c9302a;
+
   /* Type */
   --font-sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
