@@ -131,14 +131,6 @@
   line-height: 1;
 }
 
-.brand {
-  margin-top: var(--space-3);
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--color-accent-2);
-}
-
 .hint {
   max-width: 22ch;
   margin: var(--space-4) 0 var(--space-2);

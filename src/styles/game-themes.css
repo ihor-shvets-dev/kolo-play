@@ -6,17 +6,17 @@
  * Only accents change. The warm gray-black base stays the same in every game.
  */
 
-/* Crocodile: crocodile green with a sunny yellow */
+/* Crocodile: all crocodile green, from deep swamp to bright lime */
 [data-game='crocodile'] {
   --color-accent: #3fae6b;
   --color-accent-hover: #52c47f;
   --color-on-accent: #0c1f14;
-  --color-accent-2: #ffd54f;
-  --color-on-accent-2: #2e2100;
+  --color-accent-2: #8ee6a4;
+  --color-on-accent-2: #0c1f14;
   --gradient-accent: linear-gradient(135deg, #7fd88f 0%, #3fae6b 50%, #2e7d4f 100%);
   --glow-accent: 0 0 0 1px rgb(63 174 107 / 0.35), 0 8px 32px -8px rgb(46 125 79 / 0.55);
   --glow-ambient: rgb(63 174 107 / 0.16);
-  --glow-ambient-top: rgb(255 213 79 / 0.08);
+  --glow-ambient-top: rgb(127 216 143 / 0.1);
   /* The scaly crocodile card */
   --croc-card: #2f7a4d;
   --croc-card-deep: #1e5235;

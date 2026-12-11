@@ -27,7 +27,7 @@
   --glow-accent: 0 0 0 1px rgb(245 158 11 / 0.35), 0 8px 32px -8px rgb(234 88 12 / 0.45);
   /* The soft light behind the page: from below like a fire, optionally from the top too. */
   --glow-ambient: rgb(234 88 12 / 0.14);
-  --glow-ambient-top: transparent;
+  --glow-ambient-top: rgb(251 146 60 / 0.24);
 
   /* Feedback: warm green and red for right/wrong, more/less */
   --color-success: #22a06b;

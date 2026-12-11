@@ -23,14 +23,14 @@
   gap: var(--space-3);
 }
 
+/* Pinned to the bottom of the screen by the flex column, with no backdrop of
+   its own, so the page glow shows through behind the buttons. */
 .footer,
 .footerRow {
-  position: sticky;
-  bottom: 0;
+  margin-top: auto;
   display: flex;
   gap: var(--space-3);
   padding: var(--space-4) 0 var(--space-2);
-  background: linear-gradient(to bottom, transparent, var(--color-bg) 35%);
 }
 
 .footer {

@@ -51,7 +51,6 @@ export function CrocodilePage() {
           <span className={`${styles.face} ${styles.back}`}>
             <span className={styles.frame}>
               <span className={styles.croc}>🐊</span>
-              <span className={styles.brand}>{t('games.crocodile.name')}</span>
               <span className={styles.hint}>{t('crocodile.card.hint')}</span>
               <span className={styles.note}>{t('crocodile.card.note')}</span>
             </span>

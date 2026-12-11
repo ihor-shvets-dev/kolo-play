@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon/Icon'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { CATEGORIES, CATEGORY_EMOJI } from '../../games/whos-closer/questions/bank'
@@ -63,7 +64,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
               aria-label={t('whosCloser.back')}
               onClick={() => goTo(STEPS[STEPS.indexOf(step) - 1] ?? 'home')}
             >
-              ‹
+              <Icon name="back" />
             </button>
             <h1 className={styles.stepTitle}>{stepTitle(step, isTeams, t)}</h1>
             <span className={styles.muted}>
@@ -239,7 +240,7 @@ function PlayersStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void })
                   game.updateSettings({ playerNames: names.filter((_, i) => i !== index) })
                 }
               >
-                ✕
+                <Icon name="close" size={20} />
               </button>
             )}
           </li>
@@ -329,7 +330,7 @@ function OptionsStep({ game }: { game: WhosCloser }) {
           aria-label={t('whosCloser.options.fewer')}
           onClick={() => setTarget(settings.target - 1)}
         >
-          −
+          <Icon name="minus" size={26} />
         </button>
         <input
           className={styles.stepperValue}
@@ -348,7 +349,7 @@ function OptionsStep({ game }: { game: WhosCloser }) {
           aria-label={t('whosCloser.options.more')}
           onClick={() => setTarget(settings.target + 1)}
         >
-          +
+          <Icon name="plus" size={26} />
         </button>
       </div>
 
