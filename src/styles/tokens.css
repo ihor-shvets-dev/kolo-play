@@ -44,7 +44,9 @@
   /* Shape and motion */
   --radius-md: 0.75rem;
   --radius-lg: 1.25rem;
+  --radius-card: 1.875rem;
   --radius-full: 999px;
+  --shadow-card: 0 16px 32px -14px rgb(0 0 0 / 0.6);
   --duration-fast: 150ms;
 
   /* Layout: mobile-first, centred column on larger screens */

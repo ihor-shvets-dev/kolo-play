@@ -30,6 +30,29 @@ export const uk: Translation = {
     comingSoonDescription: 'Ми ще працюємо над цією грою. Заходьте згодом!',
     backToGames: 'До списку ігор',
   },
+  crocodile: {
+    levels: {
+      label: 'Складність слів',
+      easy: 'Легкі',
+      medium: 'Середні',
+      hard: 'Складні',
+    },
+    levelName: {
+      easy: 'Легкий рівень',
+      medium: 'Середній рівень',
+      hard: 'Складний рівень',
+    },
+    card: {
+      hint: 'Торкніться екрана, щоб побачити слово',
+      note: 'Дивиться тільки той, хто показує',
+      closedLabel: 'Закрита картка. Торкніться, щоб побачити слово',
+      wordLabel: 'Слово: {{word}}',
+    },
+    guessed: 'Вгадали!',
+    skip: 'Інше слово',
+    score: 'Вгадано: {{score}}',
+    reset: 'Почати заново',
+  },
   notFound: {
     title: 'Сторінку не знайдено',
     description: 'Ця сторінка відійшла від вогнища.',

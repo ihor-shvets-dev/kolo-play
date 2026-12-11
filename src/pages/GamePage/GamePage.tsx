@@ -4,14 +4,18 @@ import { findGame } from '../../games/registry'
 import { LinkButton } from '../../components/LinkButton/LinkButton'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
 import styles from '../placeholder.module.css'
+import { GAME_SCREENS } from './gameScreens'
 
-/** Placeholder until each game gets its own screens. */
+/** Shows a game's screen, or a coming-soon placeholder until it is playable. */
 export function GamePage() {
   const { t } = useTranslation()
   const { gameId } = useParams()
   const game = findGame(gameId)
 
   if (!game) return <NotFoundPage />
+
+  const GameScreen = game.status === 'available' ? GAME_SCREENS[game.id] : undefined
+  if (GameScreen) return <GameScreen />
 
   return (
     <section className={styles.page}>

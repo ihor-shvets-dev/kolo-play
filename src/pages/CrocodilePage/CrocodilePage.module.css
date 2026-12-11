@@ -1,0 +1,246 @@
+/*
+ * Ported from the original Крокодил prototype: a flip card with a
+ * scaly back, a word that pops in, and two big answer buttons.
+ * Recoloured from crocodile green to the app's bonfire palette.
+ */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) 0 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: var(--gradient-fire);
+  background-clip: text;
+  color: transparent;
+}
+
+.levels {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.level {
+  min-height: var(--tap-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.level[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* The card */
+
+.card {
+  position: relative;
+  flex: 1;
+  min-height: 20rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  cursor: pointer;
+  perspective: 1400px;
+}
+
+.card:focus-visible {
+  outline-offset: 4px;
+}
+
+.open {
+  cursor: default;
+}
+
+.flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.open .flipper {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  text-align: center;
+  backface-visibility: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.back {
+  padding: var(--space-3);
+  background-color: var(--color-surface-raised);
+  background-image:
+    radial-gradient(circle at 20% 30%, var(--color-border) 0 14px, transparent 15px),
+    radial-gradient(circle at 70% 70%, var(--color-border) 0 10px, transparent 11px);
+  background-size:
+    90px 90px,
+    70px 70px;
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  border: 3px dashed color-mix(in srgb, var(--color-accent) 40%, transparent);
+  border-radius: var(--radius-lg);
+}
+
+.croc {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.brand {
+  margin-top: var(--space-3);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+}
+
+.hint {
+  max-width: 22ch;
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.note {
+  max-width: 26ch;
+  color: var(--color-text-muted);
+}
+
+.front {
+  transform: rotateY(180deg);
+  background: var(--gradient-fire);
+  color: var(--color-on-accent);
+}
+
+.levelName {
+  margin-bottom: var(--space-4);
+  font-weight: 800;
+  opacity: 0.75;
+}
+
+.word {
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  animation: pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.wordXl {
+  font-size: clamp(2.8rem, 15vw, 4.5rem);
+}
+
+.wordLg {
+  font-size: clamp(2.2rem, 11vw, 3.6rem);
+}
+
+.wordMd {
+  font-size: clamp(1.8rem, 8.5vw, 2.8rem);
+}
+
+.wordSm {
+  font-size: clamp(1.5rem, 7vw, 2.3rem);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Answer buttons keep their space while hidden, so the card never jumps. */
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  min-height: 3.875rem;
+}
+
+.guessed,
+.skip {
+  min-height: var(--tap-target);
+  padding: var(--space-4) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.guessed {
+  background: var(--gradient-fire);
+  color: var(--color-on-accent);
+  box-shadow: var(--glow-fire);
+}
+
+.skip {
+  background: var(--color-surface-raised);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+  font-weight: 800;
+}
+
+.reset {
+  min-height: var(--tap-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
