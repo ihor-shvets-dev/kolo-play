@@ -1,0 +1,33 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const PORT = 4173
+const isCI = Boolean(process.env.CI)
+
+/**
+ * End-to-end tests run against the production build (`vite preview`) on an emulated phone,
+ * the way players actually use the app.
+ */
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+  forbidOnly: isCI,
+  retries: isCI ? 1 : 0,
+  reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    locale: 'uk-UA',
+    // The service worker caches the app shell; tests should always hit the fresh build.
+    serviceWorkers: 'block',
+    trace: 'retain-on-failure',
+    launchOptions: {
+      // Lets a machine with a preinstalled Chromium skip `playwright install`.
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    },
+  },
+  projects: [{ name: 'mobile', use: { ...devices['Pixel 7'] } }],
+  webServer: {
+    command: `npm run preview -- --port ${PORT} --strictPort`,
+    port: PORT,
+    reuseExistingServer: !isCI,
+  },
+})
