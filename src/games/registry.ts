@@ -19,7 +19,7 @@ export type GameId = (typeof GAME_IDS)[number]
 
 export const GAMES: readonly GameInfo[] = [
   { id: 'crocodile', emoji: '🐊', minPlayers: 3, status: 'available' },
-  { id: 'whos-closer', emoji: '🎯', minPlayers: 2, maxPlayers: 10, status: 'comingSoon' },
+  { id: 'whos-closer', emoji: '🎯', minPlayers: 2, maxPlayers: 12, status: 'available' },
   { id: 'spy', emoji: '🕵️', minPlayers: 3, maxPlayers: 12, status: 'comingSoon' },
 ]
 
