@@ -612,6 +612,8 @@ export const uk: Translation = {
       jobs: 'Професії',
       heroes: 'Персонажі',
       famous: 'Відомі українці',
+      sports: 'Види спорту',
+      countries: 'Країни',
       custom: 'Свої слова',
     },
     stage: {

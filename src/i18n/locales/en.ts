@@ -612,6 +612,8 @@ export const en = {
       jobs: 'Jobs',
       heroes: 'Characters',
       famous: 'Famous Ukrainians',
+      sports: 'Sports',
+      countries: 'Countries',
       custom: 'Your own words',
     },
     stage: {
