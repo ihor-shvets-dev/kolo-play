@@ -38,7 +38,7 @@ export function RevealScreen({
   return (
     <section className={styles.screen}>
       <div className={styles.scroll}>
-        <p className={styles.revealQuestion}>{question.text}</p>
+        <h1 className={styles.revealQuestion}>{question.text}</h1>
         <div className={styles.truth}>
           <p className={styles.muted}>{t('whosCloser.reveal.correct')}</p>
           <p className={styles.truthNumber}>{format(correct)}</p>

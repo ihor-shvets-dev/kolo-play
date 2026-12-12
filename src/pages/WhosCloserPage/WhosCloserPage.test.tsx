@@ -88,7 +88,7 @@ describe('WhosCloserPage', () => {
     expect(screen.getByRole('heading', { name: 'Скільки чашок кави за день?' })).toBeVisible()
 
     await typeNumber(user, '4')
-    await user.click(screen.getByRole('button', { name: 'Пропустити хід' }))
+    await user.click(screen.getByRole('button', { name: 'Пас' }))
 
     expect(screen.getByText('Правильна відповідь')).toBeInTheDocument()
     // The answering order is shuffled, so check by points: one answered, one passed.

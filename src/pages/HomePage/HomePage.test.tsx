@@ -21,10 +21,10 @@ describe('HomePage', () => {
   it('switches to English and remembers the choice', async () => {
     const { user } = renderRoute('/')
 
-    await user.click(screen.getByRole('button', { name: 'English' }))
+    await user.click(screen.getByRole('button', { name: 'EN' }))
 
     expect(screen.getByRole('heading', { name: 'Pick a game' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'EN' })).toHaveAttribute('aria-pressed', 'true')
     expect(localStorage.getItem('kolo-play.language')).toBe('en')
     expect(document.documentElement.lang).toBe('en')
   })

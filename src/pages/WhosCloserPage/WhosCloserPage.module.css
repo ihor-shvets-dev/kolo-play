@@ -112,7 +112,7 @@
 
 .chipButton {
   flex: none;
-  min-height: 2.25rem;
+  min-height: var(--tap-target);
   padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-full);
@@ -436,6 +436,13 @@
   transition: background var(--duration-fast);
 }
 
+/* A 44px tap area around the smaller visual switch. */
+.switch::before {
+  content: '';
+  position: absolute;
+  inset: -0.35rem 0;
+}
+
 .switch::after {
   content: '';
   position: absolute;
@@ -722,11 +729,11 @@
 }
 
 .more {
-  background: var(--color-success);
+  background: var(--color-success-fill);
 }
 
 .less {
-  background: var(--color-danger);
+  background: var(--color-danger-fill);
 }
 
 /* Reveal */
@@ -736,6 +743,7 @@
   margin: 0 auto;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  font-weight: inherit;
   text-align: center;
 }
 
@@ -815,14 +823,14 @@
 .verdict {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--color-success);
+  background: var(--color-success-fill);
   color: var(--color-on-feedback);
   font-weight: 800;
   text-align: center;
 }
 
 .verdictWrong {
-  background: var(--color-danger);
+  background: var(--color-danger-fill);
 }
 
 .results {
@@ -886,12 +894,12 @@
 }
 
 .plus {
-  background: var(--color-success);
+  background: var(--color-success-fill);
   color: var(--color-on-feedback);
 }
 
 .minus {
-  background: var(--color-danger);
+  background: var(--color-danger-fill);
   color: var(--color-on-feedback);
 }
 
