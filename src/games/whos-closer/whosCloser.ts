@@ -288,23 +288,3 @@ export function leaders(game: Game): number[] {
   const top = Math.max(...game.players.map((player) => player.score))
   return game.players.flatMap((player, index) => (player.score === top ? [index] : []))
 }
-
-export interface Standing {
-  player: number
-  place: number
-}
-
-/** Players sorted by score. Tied players share a place (1, 2, 2, 4). */
-export function standings(game: Game): Standing[] {
-  const sorted = game.players
-    .map((_, index) => index)
-    .sort((a, b) => (game.players[b]?.score ?? 0) - (game.players[a]?.score ?? 0))
-  return sorted.map((player) => ({
-    player,
-    place:
-      1 +
-      sorted.filter(
-        (other) => (game.players[other]?.score ?? 0) > (game.players[player]?.score ?? 0),
-      ).length,
-  }))
-}

@@ -1,4 +1,5 @@
-import { standings, type Game } from '../../games/whos-closer/whosCloser'
+import type { Game } from '../../games/whos-closer/whosCloser'
+import { standings } from '../../players/scoring'
 import { playerColor } from '../../players/players'
 import styles from './WhosCloserPage.module.css'
 
@@ -6,7 +7,7 @@ import styles from './WhosCloserPage.module.css'
 export function Scoreboard({ game }: { game: Game }) {
   return (
     <ol className={`${styles.card} ${styles.board}`}>
-      {standings(game).map(({ player, place }) => {
+      {standings(game.players).map(({ player, place }) => {
         const { name, score } = game.players[player] ?? { name: '', score: 0 }
         const progress = Math.max(0, Math.min(100, (score / game.target) * 100))
         return (
