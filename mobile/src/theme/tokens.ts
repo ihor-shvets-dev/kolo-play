@@ -15,8 +15,29 @@ export const colors = {
   onAccent: '#1a1209',
   success: '#22a06b',
   successFill: '#178350',
+  danger: '#e5484d',
   onFeedback: '#ffffff',
 } as const
+
+/** Each player keeps one colour in every game (`--player-N` on the web). */
+export const playerColors = [
+  '#d97706',
+  '#e5484d',
+  '#22a06b',
+  '#8b5cf6',
+  '#0e9f9a',
+  '#db2777',
+  '#65a30d',
+  '#b45309',
+  '#c2410c',
+  '#7c3aed',
+  '#0f766e',
+  '#a16207',
+] as const
+
+export function playerColor(index: number): string {
+  return playerColors[index % playerColors.length] ?? colors.accent
+}
 
 export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, 8: 32, 12: 48 } as const
 
