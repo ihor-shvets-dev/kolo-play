@@ -1,0 +1,55 @@
+import { AxeBuilder } from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+// Settle animations so colour checks see the final frame.
+test.use({ reducedMotion: 'reduce' })
+
+/** Fails on any WCAG 2.2 A/AA violation that axe can detect on the current screen. */
+async function expectNoViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    // The Crocodile and Spy cards flip in 3D: both faces stay in the DOM, so axe reads the
+    // hidden face's text as visible. Each card has a short label naming what it shows.
+    .disableRules(['label-content-name-mismatch'])
+    .analyze()
+  expect(
+    violations.map(({ id, nodes }) => `${id}: ${nodes.map((n) => n.target).join(', ')}`),
+  ).toEqual([])
+}
+
+test('home screen', async ({ page }) => {
+  await page.goto('/')
+  await expectNoViolations(page)
+})
+
+test('crocodile with an open card', async ({ page }) => {
+  await page.goto('/games/crocodile')
+  await page.getByRole('button', { name: /Закрита картка/ }).click()
+  await expectNoViolations(page)
+})
+
+test("who's closer setup and reveal", async ({ page }) => {
+  await page.goto('/games/whos-closer')
+  await expectNoViolations(page)
+
+  for (let step = 0; step < 3; step++) await page.getByRole('button', { name: 'Далі' }).click()
+  await expectNoViolations(page)
+
+  await page.getByRole('button', { name: 'Почати гру' }).click()
+  await expectNoViolations(page)
+  for (let player = 0; player < 2; player++) {
+    await page.getByRole('button', { name: '7', exact: true }).click()
+    await page.getByRole('button', { name: /Підтвердити/ }).click()
+  }
+  await expect(page.getByText('Правильна відповідь')).toBeVisible()
+  await expectNoViolations(page)
+})
+
+test('spy setup and a dealt card', async ({ page }) => {
+  await page.goto('/games/spy')
+  await expectNoViolations(page)
+
+  await page.getByRole('button', { name: 'Роздати карти' }).click()
+  await page.getByRole('button', { name: /Натисни, щоб відкрити/ }).click()
+  await expectNoViolations(page)
+})

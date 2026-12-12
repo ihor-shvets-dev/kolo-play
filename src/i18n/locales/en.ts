@@ -51,7 +51,7 @@ export const en = {
     card: {
       hint: 'Tap the card to see the word',
       note: 'Only the person acting looks',
-      closedLabel: 'Face-down card. Tap to see the word',
+      closedLabel: 'Face-down card. Tap the card to see the word. Only the person acting looks',
       wordLabel: 'Word: {{word}}',
     },
     guessed: 'Got it!',
@@ -149,7 +149,6 @@ export const en = {
       prompt: 'Your answer',
       promptWithUnit: 'Your answer in {{unit}}',
       pass: 'Pass',
-      passLabel: 'Pass this turn',
       confirm: 'Confirm',
       erase: 'Erase',
       sign: 'Change sign',
