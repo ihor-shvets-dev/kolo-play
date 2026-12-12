@@ -663,6 +663,8 @@ export const uk: Translation = {
       fun: 'Кіно, музика, ігри',
       people: 'Люди й стосунки',
       time: 'Час і світ',
+      kids: 'Для дітей',
+      holidays: 'Свята й традиції',
     },
     play: {
       exit: 'До категорій',
