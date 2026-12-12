@@ -60,6 +60,7 @@ export const en = {
     label: 'Player {{number}} name',
     remove: 'Remove player {{number}}',
     add: 'Add a player',
+    cancel: 'Cancel',
     errors: {
       duplicateNames: 'Players need different names.',
       tooMany: 'This game takes up to {{max}} players. Remove someone to start.',
@@ -92,10 +93,22 @@ export const en = {
       closedLabel: 'Face-down card. Tap the card to see the word. Only the person acting looks',
       wordLabel: 'Word: {{word}}',
     },
+    rules:
+      'One player acts out a word without a sound. Whoever guesses it gets a point and acts next.',
+    setup: {
+      title: 'Who’s playing?',
+      start: 'Start game',
+    },
+    actor: 'Acting: {{name}}',
     guessed: 'Got it!',
     skip: 'Another word',
-    score: 'Guessed: {{score}}',
-    reset: 'Start over',
+    whoGuessed: 'Who guessed it?',
+    scores: 'Scores',
+    end: {
+      button: 'End game',
+      playAgain: 'Play again with the same players',
+      changePlayers: 'Change players',
+    },
   },
   whosCloser: {
     tagline: 'A quiz where every answer is a number. Nobody knows for sure, so go with your gut.',
