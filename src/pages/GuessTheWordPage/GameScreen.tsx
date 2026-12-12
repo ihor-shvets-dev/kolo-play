@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react'
 import { Button } from '../../components/Button/Button'
+import { GameTopBar } from '../../components/GameTopBar/GameTopBar'
+import { ScoreBoard } from '../../components/ScoreBoard/ScoreBoard'
 import { Trans, useTranslation } from 'react-i18next'
 import { UKRAINIAN_KEYS } from '../../games/guess-the-word/alphabets'
 import { isLetter, letterCount, type Round } from '../../games/guess-the-word/guessTheWord'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import styles from './GuessTheWordPage.module.css'
-import { Logo } from './Logo'
-import { ScoreBar } from './PlayersScreens'
 import type { GuessTheWord } from './useGuessTheWord'
 
 interface GameScreenProps {
@@ -39,14 +39,9 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
 
   return (
     <section className={styles.screen}>
-      <div className={styles.top}>
-        <Logo size="small" />
-        <p className={styles.score} aria-live="polite">
-          {t('guessTheWord.misses')} <strong>{misses}</strong>
-        </p>
-      </div>
-      <div className={styles.meta}>
-        <p className={styles.hint}>
+      <GameTopBar
+        title={t('games.guess-the-word.name')}
+        subtitle={
           <Trans
             i18nKey="guessTheWord.theme"
             values={{
@@ -55,6 +50,14 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
             }}
             components={{ b: <strong /> }}
           />
+        }
+        endLabel={t('guessTheWord.players.end')}
+        onEnd={game.endGame}
+      />
+      <ScoreBoard label={t('ui.scores')} players={game.players} />
+      <div className={styles.meta}>
+        <p className={styles.score} aria-live="polite">
+          {t('guessTheWord.misses')} <strong>{misses}</strong>
         </p>
         {!round.over && (
           <button type="button" className={styles.ghost} onClick={onHost}>
@@ -113,13 +116,12 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
 
       <div className={styles.actions}>
         <Button variant="secondary" onClick={game.openMenu}>
-          {t('guessTheWord.menu')}
+          {t('guessTheWord.themesTitle')}
         </Button>
         <Button variant="secondary" onClick={game.nextWord}>
           {t('guessTheWord.newWord')}
         </Button>
       </div>
-      <ScoreBar game={game} />
 
       <KeyboardHints
         hints={

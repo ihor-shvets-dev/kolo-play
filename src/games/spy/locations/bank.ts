@@ -185,6 +185,15 @@ export type LocationCategory = keyof typeof locations
 export type LocationId = (typeof locations)[LocationCategory][number]
 
 export const LOCATION_CATEGORIES = Object.keys(locations) as LocationCategory[]
+export const CATEGORY_EMOJI: Readonly<Record<LocationCategory, string>> = {
+  classic: '🏦',
+  leisure: '🎡',
+  work: '🏭',
+  travel: '🧳',
+  ukrainian: '🌻',
+  fantasy: '🐉',
+  home: '🏠',
+}
 export const LOCATIONS: Readonly<Record<LocationCategory, readonly LocationId[]>> = locations
 
 export type LocationNames = Readonly<Record<LocationId, string>>

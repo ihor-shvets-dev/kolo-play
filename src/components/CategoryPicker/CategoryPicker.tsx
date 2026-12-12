@@ -5,9 +5,7 @@ import styles from './CategoryPicker.module.css'
 export interface CategoryItem<T> {
   id: T
   name: string
-  emoji?: string
-  /** How many words, questions or places the category holds. */
-  count?: number
+  emoji: string
 }
 
 interface CategoryPickerProps<T> {
@@ -15,8 +13,6 @@ interface CategoryPickerProps<T> {
   items: readonly CategoryItem<T>[]
   selected: readonly T[]
   onChange: (selected: T[]) => void
-  /** Shown under the title, e.g. "120 words". Defaults to "3 of 8 selected". */
-  summary?: string
   /** Tiles after the categories that "Select all" leaves alone, like "Your own words". */
   extras?: readonly CategoryItem<T>[]
   /** Custom toggling, for games where some tiles exclude others. */
@@ -36,7 +32,6 @@ export function CategoryPicker<T extends string>({
   items,
   selected,
   onChange,
-  summary,
   extras = [],
   toggle = toggleOne,
 }: CategoryPickerProps<T>) {
@@ -56,13 +51,10 @@ export function CategoryPicker<T extends string>({
           {allSelected ? t('ui.clearAll') : t('ui.selectAll')}
         </button>
       }
-      hint={
-        summary ??
-        t('ui.selectedCount', {
-          selected: selected.filter((id) => allIds.includes(id)).length,
-          total: items.length,
-        })
-      }
+      hint={t('ui.selectedCount', {
+        selected: selected.filter((id) => allIds.includes(id)).length,
+        total: items.length,
+      })}
     >
       <div className={styles.grid}>
         {[...items, ...extras].map((item) => (
@@ -73,15 +65,10 @@ export function CategoryPicker<T extends string>({
             aria-pressed={selected.includes(item.id)}
             onClick={() => onChange(toggle(selected, item.id))}
           >
-            {item.emoji && (
-              <span className={styles.emoji} aria-hidden="true">
-                {item.emoji}
-              </span>
-            )}
-            <span className={styles.text}>
-              <strong>{item.name}</strong>
-              {item.count !== undefined && <small>{item.count}</small>}
+            <span className={styles.emoji} aria-hidden="true">
+              {item.emoji}
             </span>
+            <span className={styles.name}>{item.name}</span>
           </button>
         ))}
       </div>

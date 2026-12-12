@@ -13,6 +13,7 @@ async function addPlayers(page: Page) {
 
 test('crocodile: open a card and score it with the keyboard', async ({ page }) => {
   await page.goto('/games/crocodile')
+  await page.getByRole('button', { name: 'Нова гра' }).click()
   await addPlayers(page)
   await page.getByRole('button', { name: 'Почати гру' }).click()
   await expect(page.getByRole('button', { name: /Закрита картка/ })).toBeVisible()
@@ -24,13 +25,15 @@ test('crocodile: open a card and score it with the keyboard', async ({ page }) =
     .getByRole('dialog', { name: 'Хто вгадав?' })
     .getByRole('button', { name: /Петро/ })
     .click()
-  await expect(page.getByRole('list', { name: 'Рахунок' })).toContainText('Петро 1')
+  await expect(page.getByRole('list', { name: 'Рахунок' })).toContainText('Петро1')
   await expect(page.getByRole('button', { name: /Закрита картка/ })).toBeVisible()
 })
 
 test('spy: deal every card with the Space bar', async ({ page }) => {
   await page.goto('/games/spy')
+  await page.getByRole('button', { name: 'Нова гра' }).click()
   await addPlayers(page)
+  await page.getByRole('button', { name: 'Далі' }).click()
   await page.getByRole('button', { name: 'Роздати карти' }).click()
 
   for (const name of PLAYERS) {

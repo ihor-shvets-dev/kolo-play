@@ -6,6 +6,7 @@ test('crocodile: act out words, score the guessers and crown the winner', async 
   await expect(page.getByRole('heading', { level: 1, name: 'Крокодил' })).toBeVisible()
 
   // Players come from the shared list.
+  await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('textbox', { name: 'Ім’я гравця 1' }).fill('Оля')
   await page.getByRole('textbox', { name: 'Ім’я гравця 2' }).fill('Петро')
   await page.getByRole('textbox', { name: 'Ім’я гравця 3' }).fill('Іра')

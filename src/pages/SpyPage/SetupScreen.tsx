@@ -7,9 +7,10 @@ import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
+import { StepHeader } from '../../components/StepHeader/StepHeader'
 import { Stepper } from '../../components/Stepper/Stepper'
 import type { PlayersError } from '../../players/players'
-import { LOCATION_CATEGORIES, LOCATIONS } from '../../games/spy/locations/bank'
+import { CATEGORY_EMOJI, LOCATION_CATEGORIES } from '../../games/spy/locations/bank'
 import {
   locationPool,
   MAX_PLAYERS,
@@ -19,48 +20,81 @@ import {
 } from '../../games/spy/spy'
 
 const RULES = ['deal', 'ask', 'vote', 'spy'] as const
+export type SetupStep = 'intro' | 'players' | 'settings'
 
 interface SetupScreenProps {
+  step: SetupStep
   settings: SpySettings
   error: PlayersError | null
   onChange: (settings: SpySettings) => void
   onEditPlayers: () => void
+  /** Moves between steps; leaving the players step checks the names first. */
+  onStep: (step: SetupStep) => void
   onStart: () => void
 }
 
-export function SetupScreen({
-  settings,
-  error,
-  onChange,
-  onEditPlayers,
-  onStart,
-}: SetupScreenProps) {
+/** The opening screen with the rules, then players, then spies and locations. */
+export function SetupScreen(props: SetupScreenProps) {
+  const { step, settings, error, onChange, onEditPlayers, onStep, onStart } = props
   const { t } = useTranslation()
-  const poolSize = locationPool(settings.categories).length
+
+  if (step === 'intro') {
+    return (
+      <ScreenLayout footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}>
+        <GameIntro art="🕵️" title={t('games.spy.name')} tagline={t('spy.tagline')} />
+        <HowToPlay steps={RULES.map((rule) => ({ text: t(`spy.rules.${rule}`) }))} />
+      </ScreenLayout>
+    )
+  }
+
+  const errorText = error && (
+    <FormError>{t(`players.errors.${error}`, { max: MAX_PLAYERS })}</FormError>
+  )
+
+  if (step === 'players') {
+    return (
+      <ScreenLayout
+        header={
+          <StepHeader
+            title={t('ui.players')}
+            step={{ current: 1, total: 2 }}
+            onBack={() => onStep('intro')}
+          />
+        }
+        footer={
+          <>
+            {errorText}
+            <Button onClick={() => onStep('settings')}>{t('ui.next')}</Button>
+          </>
+        }
+      >
+        <PlayerList minPlayers={MIN_PLAYERS} maxPlayers={MAX_PLAYERS} onEdit={onEditPlayers} />
+      </ScreenLayout>
+    )
+  }
+
+  const empty = locationPool(settings.categories).length === 0
   const spyLimit = maxSpies(settings.players)
 
   return (
     <ScreenLayout
+      header={
+        <StepHeader
+          title={t('ui.settings')}
+          step={{ current: 2, total: 2 }}
+          onBack={() => onStep('players')}
+        />
+      }
       footer={
         <>
-          {(poolSize === 0 || error) && (
-            <FormError>
-              {error ? t(`players.errors.${error}`, { max: MAX_PLAYERS }) : t('spy.noCategories')}
-            </FormError>
-          )}
-          <Button disabled={poolSize === 0} onClick={onStart}>
+          {errorText}
+          {empty && <FormError>{t('spy.noCategories')}</FormError>}
+          <Button disabled={empty} onClick={onStart}>
             {t('spy.deal')}
           </Button>
         </>
       }
     >
-      <GameIntro art="🕵️" title={t('games.spy.name')} tagline={t('spy.tagline')} />
-      <HowToPlay steps={RULES.map((rule) => ({ text: t(`spy.rules.${rule}`) }))} />
-
-      <SettingsSection title={t('spy.players')}>
-        <PlayerList minPlayers={MIN_PLAYERS} maxPlayers={MAX_PLAYERS} onEdit={onEditPlayers} />
-      </SettingsSection>
-
       <SettingsSection
         title={t('spy.spies')}
         hint={spyLimit === 1 ? t('spy.spiesOnlyOne') : t('spy.spiesMax', { max: spyLimit })}
@@ -79,10 +113,9 @@ export function SetupScreen({
         items={LOCATION_CATEGORIES.map((category) => ({
           id: category,
           name: t(`spy.categories.${category}`),
-          count: LOCATIONS[category].length,
+          emoji: CATEGORY_EMOJI[category],
         }))}
         selected={settings.categories}
-        summary={poolSize > 0 ? t('spy.locationCount', { count: poolSize }) : undefined}
         onChange={(categories) => onChange({ ...settings, categories })}
       />
     </ScreenLayout>

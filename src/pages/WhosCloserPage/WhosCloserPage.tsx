@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Button } from '../../components/Button/Button'
+import { GameTopBar } from '../../components/GameTopBar/GameTopBar'
+import { ScoreBoard } from '../../components/ScoreBoard/ScoreBoard'
 import { useTranslation } from 'react-i18next'
 import { AnswerScreen, AuthorScreen } from './AnswerScreen'
 import { EndScreen } from './EndScreen'
-import { GameBar } from './GameBar'
 import { JudgeScreen } from './JudgeScreen'
 import { RevealScreen } from './RevealScreen'
 import { SetupScreen } from './SetupScreen'
@@ -25,7 +26,14 @@ export function WhosCloserPage() {
 
   return (
     <div className={styles.page}>
-      <GameBar game={game} onQuit={askEnd} />
+      <GameTopBar
+        titleAs="p"
+        title={t('ui.round', { round: game.round })}
+        subtitle={t('ui.playTo', { target: game.target })}
+        endLabel={t('whosCloser.quit')}
+        onEnd={askEnd}
+      />
+      <ScoreBoard label={t('ui.scores')} players={game.players} target={game.target} />
       {game.phase === 'author' && <AuthorScreen key={turnKey} game={game} actions={actions} />}
       {game.phase === 'answer' && <AnswerScreen key={turnKey} game={game} actions={actions} />}
       {game.phase === 'judge' && <JudgeScreen game={game} actions={actions} />}

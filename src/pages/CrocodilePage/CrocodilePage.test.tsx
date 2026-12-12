@@ -16,6 +16,7 @@ const scores = () =>
 async function startGame() {
   localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'Петро', 'Іра']))
   const view = renderRoute('/games/crocodile')
+  await view.user.click(screen.getByRole('button', { name: 'Нова гра' }))
   await view.user.click(screen.getByRole('button', { name: 'Почати гру' }))
   return view
 }
@@ -25,6 +26,7 @@ describe('CrocodilePage', () => {
     const { user } = renderRoute('/games/crocodile')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Крокодил' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
     expect(screen.getAllByRole('textbox')).toHaveLength(3)
     await user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 1' }), 'Оля')
     await user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 2' }), 'оля')
@@ -38,7 +40,7 @@ describe('CrocodilePage', () => {
     expect(closedCard()).toBeInTheDocument()
     expect(screen.getByText('Показує: Оля')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Вгадали!' })).not.toBeInTheDocument()
-    expect(scores()).toEqual(['Оля 0', 'Петро 0', 'Іра 0'])
+    expect(scores()).toEqual(['Оля0', 'Петро0', 'Іра0'])
   })
 
   it('reveals an easy word when the card is tapped', async () => {
@@ -59,7 +61,7 @@ describe('CrocodilePage', () => {
     expect(within(sheet).queryByRole('button', { name: /Оля/ })).not.toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: /Іра/ }))
 
-    expect(scores()).toEqual(['Оля 0', 'Петро 0', 'Іра 1'])
+    expect(scores()).toEqual(['Оля0', 'Петро0', 'Іра1'])
     expect(screen.getByText('Показує: Іра')).toBeInTheDocument()
     expect(closedCard()).toBeInTheDocument()
   })
@@ -72,7 +74,7 @@ describe('CrocodilePage', () => {
     await user.click(screen.getByRole('button', { name: 'Скасувати' }))
 
     expect(openCard()).toBeInTheDocument()
-    expect(scores()).toEqual(['Оля 0', 'Петро 0', 'Іра 0'])
+    expect(scores()).toEqual(['Оля0', 'Петро0', 'Іра0'])
   })
 
   it('swaps the word without scoring', async () => {
@@ -105,7 +107,7 @@ describe('CrocodilePage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Ще раз із тими ж гравцями' }))
-    expect(scores()).toEqual(['Оля 0', 'Петро 0', 'Іра 0'])
+    expect(scores()).toEqual(['Оля0', 'Петро0', 'Іра0'])
   })
 
   it('remembers the scores and level after a reload', async () => {
@@ -118,13 +120,14 @@ describe('CrocodilePage', () => {
 
     renderRoute('/games/crocodile')
 
-    expect(scores()).toEqual(['Оля 0', 'Петро 1', 'Іра 0'])
+    expect(scores()).toEqual(['Оля0', 'Петро1', 'Іра0'])
     expect(screen.getByRole('button', { name: 'Середні' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('shows English words in English', async () => {
     await i18n.changeLanguage('en')
     const { user } = renderRoute('/games/crocodile')
+    await user.click(screen.getByRole('button', { name: 'New game' }))
     await user.click(screen.getByRole('button', { name: 'Start game' }))
 
     await user.click(screen.getByRole('button', { name: /Face-down card/ }))
@@ -146,7 +149,7 @@ describe('CrocodilePage', () => {
     await user.keyboard('{ArrowUp}')
     const sheet = screen.getByRole('dialog', { name: 'Хто вгадав?' })
     await user.click(within(sheet).getByRole('button', { name: /Петро/ }))
-    expect(scores()).toEqual(['Оля 0', 'Петро 1', 'Іра 0'])
+    expect(scores()).toEqual(['Оля0', 'Петро1', 'Іра0'])
     expect(closedCard()).toBeInTheDocument()
   })
 

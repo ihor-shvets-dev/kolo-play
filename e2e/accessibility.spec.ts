@@ -25,6 +25,8 @@ test('home screen', async ({ page }) => {
 test('crocodile setup, an open card and the results', async ({ page }) => {
   await page.goto('/games/crocodile')
   await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Нова гра' }).click()
+  await expectNoViolations(page)
   await page.getByRole('button', { name: 'Почати гру' }).click()
   await page.getByRole('button', { name: /Закрита картка/ }).click()
   await expectNoViolations(page)
@@ -39,7 +41,8 @@ test("who's closer setup and reveal", async ({ page }) => {
   await page.goto('/games/whos-closer')
   await expectNoViolations(page)
 
-  for (let step = 0; step < 3; step++) await page.getByRole('button', { name: 'Далі' }).click()
+  await page.getByRole('button', { name: 'Нова гра' }).click()
+  for (let step = 0; step < 2; step++) await page.getByRole('button', { name: 'Далі' }).click()
   await expectNoViolations(page)
 
   await page.getByRole('button', { name: 'Почати гру' }).click()
@@ -55,6 +58,9 @@ test("who's closer setup and reveal", async ({ page }) => {
 test('spy setup and a dealt card', async ({ page }) => {
   await page.goto('/games/spy')
   await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Нова гра' }).click()
+  await page.getByRole('button', { name: 'Далі' }).click()
+  await expectNoViolations(page)
 
   await page.getByRole('button', { name: 'Роздати карти' }).click()
   await page.getByRole('button', { name: /Натисни, щоб відкрити/ }).click()
@@ -64,10 +70,12 @@ test('spy setup and a dealt card', async ({ page }) => {
 test('guess the word setup, a solved word and who guessed it', async ({ page }) => {
   await page.goto('/games/guess-the-word')
   await expectNoViolations(page)
-  await page.getByRole('button', { name: 'Обрати тему' }).click()
+  await page.getByRole('button', { name: 'Нова гра' }).click()
+  await page.getByRole('button', { name: 'Далі' }).click()
+  await expectNoViolations(page)
   await page.getByRole('button', { name: /Загадати своє слово/ }).click()
   await page.getByRole('textbox', { name: 'Слово' }).fill('ой')
-  await page.getByRole('button', { name: 'Почати гру' }).click()
+  await page.getByRole('button', { name: 'Грати з цим словом' }).click()
   await page.getByRole('button', { name: 'О', exact: true }).click()
   await page.getByRole('button', { name: 'Й', exact: true }).click()
   await expectNoViolations(page)

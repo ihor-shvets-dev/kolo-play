@@ -11,49 +11,6 @@
   padding: var(--space-4) 0 0;
 }
 
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.title {
-  font-size: var(--text-xl);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  background: var(--gradient-accent);
-  background-clip: text;
-  color: transparent;
-}
-
-.levels {
-  display: flex;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-1);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-}
-
-.level {
-  min-height: var(--tap-target);
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.level[aria-pressed='true'] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
 /* The card */
 
 .card {
@@ -231,46 +188,4 @@
 
 .skip {
   background: var(--color-surface-raised);
-}
-
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  color: var(--color-text-muted);
-  font-weight: 800;
-}
-
-.scores {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.scores strong {
-  color: var(--color-text);
-}
-
-.end {
-  flex: none;
-  min-height: var(--tap-target);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.actor {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-weight: 700;
 }

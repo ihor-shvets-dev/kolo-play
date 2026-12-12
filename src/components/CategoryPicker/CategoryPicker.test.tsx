@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { CategoryPicker } from './CategoryPicker'
 
 const ITEMS = [
-  { id: 'animals', name: 'Тварини', emoji: '🐘', count: 40 },
-  { id: 'food', name: 'Їжа', count: 30 },
+  { id: 'animals', name: 'Тварини', emoji: '🐘' },
+  { id: 'food', name: 'Їжа', emoji: '🍕' },
 ] as const
 type Id = (typeof ITEMS)[number]['id'] | 'own'
 
@@ -16,7 +16,7 @@ function Picker({ initial }: { initial: Id[] }) {
     <CategoryPicker
       title="Категорії"
       items={ITEMS}
-      extras={[{ id: 'own', name: 'Свої слова' }]}
+      extras={[{ id: 'own', name: 'Свої слова', emoji: '✍️' }]}
       selected={selected}
       onChange={setSelected}
     />

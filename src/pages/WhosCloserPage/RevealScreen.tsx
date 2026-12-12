@@ -13,7 +13,6 @@ import {
 import { PlayerAvatar } from './PlayerAvatar'
 import { playerColor } from '../../players/players'
 import { useShownQuestion } from './questionText'
-import { Scoreboard } from './Scoreboard'
 import type { WhosCloser } from './useWhosCloser'
 import styles from './WhosCloserPage.module.css'
 
@@ -53,8 +52,6 @@ export function RevealScreen({
           <ClosestResult game={game} correct={correct} format={format} />
         )}
 
-        <h2 className={styles.sectionTitle}>{t('whosCloser.reveal.scoreboard')}</h2>
-        <Scoreboard game={game} />
         {over && (
           <p className={styles.banner}>
             {t('whosCloser.reveal.reached', { names: winners, target: game.target })}

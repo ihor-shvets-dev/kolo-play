@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { usePlayers } from '../../components/PlayerList/usePlayers'
 import { ALPHABETS } from '../../games/guess-the-word/alphabets'
 import {
-  drawWord,
+  drawFromThemes,
   guess,
   guessWhole,
   MIN_PLAYERS,
   startRound,
   type Round,
-  type ThemeChoice,
+  type ThemeId,
 } from '../../games/guess-the-word/guessTheWord'
 import { loadGuessTheWord, saveGuessTheWord, type Saved } from '../../games/guess-the-word/storage'
 import { WORDS } from '../../games/guess-the-word/words'
@@ -35,12 +35,14 @@ export function useGuessTheWord() {
   const phase: 'setup' | 'play' | 'over' =
     saved.players === null ? 'setup' : saved.over ? 'over' : 'play'
 
-  const play = (theme: ThemeChoice) => {
-    const drawn = drawWord(saved.decks, theme, bank)
-    setSaved((current) => ({ ...current, theme, decks: drawn.decks }))
+  /** Deals a new word from the chosen themes. */
+  const play = () => {
+    const drawn = drawFromThemes(saved.decks, saved.themes, bank)
+    setSaved((current) => ({ ...current, decks: drawn.decks }))
     setRound(drawn.round)
     setMenuOpen(false)
   }
+  const names = () => resolveNames(roster.names, (number) => t('players.placeholder', { number }))
 
   return {
     alphabet,
@@ -49,18 +51,21 @@ export function useGuessTheWord() {
     round,
     menuOpen,
     players: saved.players ?? [],
+    themes: saved.themes,
     phase,
-    start: (): PlayersError | null => {
-      const names = resolveNames(roster.names, (number) => t('players.placeholder', { number }))
-      const error = checkPlayers(names, MAX_PLAYERS)
-      if (!error) setSaved((current) => ({ ...current, players: newScoreboard(names) }))
-      return error
+    setThemes: (themes: ThemeId[]) => setSaved((current) => ({ ...current, themes })),
+    checkNames: (): PlayersError | null => checkPlayers(names(), MAX_PLAYERS),
+    /** Starts scoring with the current players and deals the first word. */
+    start: () => {
+      setSaved((current) => ({ ...current, players: newScoreboard(names()) }))
+      play()
     },
     openMenu: () => setMenuOpen(true),
     closeMenu: () => setMenuOpen(false),
     play,
-    nextWord: () => play(saved.theme),
+    nextWord: play,
     playOwn: (word: string) => {
+      setSaved((current) => ({ ...current, players: current.players ?? newScoreboard(names()) }))
       setRound(startRound(word, 'own'))
       setMenuOpen(false)
     },
@@ -71,7 +76,7 @@ export function useGuessTheWord() {
       setSaved((current) =>
         current.players ? { ...current, players: addPoint(current.players, player) } : current,
       )
-      play(saved.theme)
+      play()
     },
     endGame: () => {
       setSaved((current) => ({ ...current, over: true }))
