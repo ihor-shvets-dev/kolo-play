@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties } from 'react'
+import { Button } from '../../components/Button/Button'
 import { Trans, useTranslation } from 'react-i18next'
 import { UKRAINIAN_KEYS } from '../../games/guess-the-word/alphabets'
 import { isLetter, letterCount, type Round } from '../../games/guess-the-word/guessTheWord'
@@ -119,12 +120,12 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
       )}
 
       <div className={styles.actions}>
-        <button type="button" className={styles.secondary} onClick={game.openMenu}>
+        <Button variant="secondary" onClick={game.openMenu}>
           {t('guessTheWord.menu')}
-        </button>
-        <button type="button" className={styles.secondary} onClick={game.nextWord}>
+        </Button>
+        <Button variant="secondary" onClick={game.nextWord}>
           {t('guessTheWord.newWord')}
-        </button>
+        </Button>
       </div>
       <ScoreBar game={game} />
     </section>
@@ -185,9 +186,7 @@ function Result({ round, onAward }: { round: Round; onAward: () => void }) {
     <div className={styles.result} aria-live="polite">
       <h2>{title}</h2>
       <p>{text}</p>
-      <button type="button" className={styles.primary} onClick={onAward}>
-        {t('guessTheWord.players.whoGuessed')}
-      </button>
+      <Button onClick={onAward}>{t('guessTheWord.players.whoGuessed')}</Button>
     </div>
   )
 }

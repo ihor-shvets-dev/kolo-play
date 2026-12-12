@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import type { Game } from '../../games/alias/alias'
 import styles from './AliasPage.module.css'
@@ -41,9 +42,7 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
         <Scoreboard game={game} highlight={game.turn} tag={t('alias.ready.explainingTag')} />
       </div>
       <div className={styles.footer}>
-        <button
-          type="button"
-          className={styles.primary}
+        <Button
           onClick={() => {
             // Browsers only let sound start from a tap, so wake it up here.
             if (settings.sound) unlockAudio()
@@ -51,10 +50,10 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
           }}
         >
           {t('alias.ready.start')}
-        </button>
-        <button type="button" className={styles.secondary} onClick={alias.endGame}>
+        </Button>
+        <Button variant="secondary" onClick={alias.endGame}>
           {t('alias.ready.end')}
-        </button>
+        </Button>
       </div>
     </section>
   )

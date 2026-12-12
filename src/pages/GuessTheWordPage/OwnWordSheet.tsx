@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import {
   checkOwnWord,
@@ -66,12 +67,10 @@ export function OwnWordSheet({ game, onClose }: { game: GuessTheWord; onClose: (
             </p>
           )}
           <div className={styles.actions}>
-            <button type="button" className={styles.secondary} onClick={onClose}>
+            <Button variant="secondary" onClick={onClose}>
               {t('guessTheWord.own.cancel')}
-            </button>
-            <button type="submit" className={styles.primary}>
-              {t('guessTheWord.own.start')}
-            </button>
+            </Button>
+            <Button type="submit">{t('guessTheWord.own.start')}</Button>
           </div>
         </form>
       </dialog>

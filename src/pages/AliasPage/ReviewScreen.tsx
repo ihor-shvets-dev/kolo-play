@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
 import { roundPoints, type Game, type Round } from '../../games/alias/alias'
@@ -83,9 +84,7 @@ export function ReviewScreen({ game, round, alias }: { game: Game; round: Round;
         )}
       </div>
       <div className={styles.footer}>
-        <button type="button" className={styles.primary} onClick={alias.applyRound}>
-          {t('alias.review.apply')}
-        </button>
+        <Button onClick={alias.applyRound}>{t('alias.review.apply')}</Button>
       </div>
     </section>
   )

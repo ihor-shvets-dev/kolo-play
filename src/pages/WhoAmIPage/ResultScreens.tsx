@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Button } from '../../components/Button/Button'
 import { Icon } from '../../components/Icon/Icon'
 import { GameResults } from '../../components/GameResults/GameResults'
 import { countGuessed, formatTime, totals, type Answer } from '../../games/who-am-i/whoAmI'
@@ -113,9 +114,7 @@ export function WinnerScreen({ game }: { game: WhoAmI }) {
           player.time ? `${player.score} · ${formatTime(player.time)}` : String(player.score)
         }
       />
-      <button type="button" className={styles.primary} onClick={game.newGame}>
-        {t('whoAmI.results.newGame')}
-      </button>
+      <Button onClick={game.newGame}>{t('whoAmI.results.newGame')}</Button>
       <button type="button" className={styles.ghost} onClick={game.home}>
         {t('whoAmI.results.back')}
       </button>

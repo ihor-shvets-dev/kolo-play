@@ -1,0 +1,87 @@
+.rules {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.rules[open] {
+  padding-bottom: var(--space-4);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap-target);
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+}
+
+.title::-webkit-details-marker {
+  display: none;
+}
+
+/* A drawn chevron that turns when the rules open. */
+.title::after {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: var(--space-1);
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--duration-fast);
+}
+
+.rules[open] .title::after {
+  transform: rotate(-135deg);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rule;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  column-gap: var(--space-3);
+  counter-increment: rule;
+}
+
+.steps li::before {
+  content: counter(rule);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+  font-weight: 900;
+}
+
+.steps strong {
+  grid-column: 2;
+}
+
+.steps span {
+  grid-column: 2;
+  color: var(--color-text-muted);
+}
+
+.steps strong + span {
+  font-size: var(--text-sm);
+}
+
+.steps span strong {
+  color: var(--color-text);
+}

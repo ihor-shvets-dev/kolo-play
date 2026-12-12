@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import type { Round } from '../../games/guess-the-word/guessTheWord'
 import styles from './GuessTheWordPage.module.css'
@@ -55,19 +56,17 @@ export function HostSheet({
           </span>
         </button>
         <div className={styles.actions}>
-          <button type="button" className={styles.secondary} onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {t('guessTheWord.hostSheet.close')}
-          </button>
-          <button
-            type="button"
-            className={styles.primary}
+          </Button>
+          <Button
             onClick={() => {
               onClose()
               game.guessWhole()
             }}
           >
             {t('guessTheWord.hostSheet.whole')}
-          </button>
+          </Button>
         </div>
       </dialog>
     </div>

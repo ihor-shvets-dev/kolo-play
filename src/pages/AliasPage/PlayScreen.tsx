@@ -1,3 +1,4 @@
+import { Button } from '../../components/Button/Button'
 import {
   useEffect,
   useRef,
@@ -289,19 +290,16 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
           <h2 id="alias-paused" className={styles.overlayTitle}>
             {t('alias.play.paused')}
           </h2>
-          <button type="button" className={styles.primary} onClick={() => setPaused(false)}>
-            {t('alias.play.resume')}
-          </button>
-          <button
-            type="button"
-            className={styles.secondary}
+          <Button onClick={() => setPaused(false)}>{t('alias.play.resume')}</Button>
+          <Button
+            variant="secondary"
             onClick={() => {
               setPaused(false)
               alias.endRound()
             }}
           >
             {t('alias.play.endRound')}
-          </button>
+          </Button>
         </dialog>
       )}
     </section>

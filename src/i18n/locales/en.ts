@@ -53,6 +53,17 @@ export const en = {
     comingSoonDescription: "We're still building this game. Check back soon!",
     backToGames: 'Back to games',
   },
+  ui: {
+    back: 'Back',
+    next: 'Next',
+    howToPlay: 'How to play',
+    step: 'Step {{current}} of {{total}}',
+    selectAll: 'Select all',
+    clearAll: 'Clear all',
+    selectedCount: '{{selected}} of {{total}} selected',
+    decrease: 'Less: {{label}}',
+    increase: 'More: {{label}}',
+  },
   players: {
     lead: 'This game takes {{min}} to {{max}} players.',
     shared: 'The list is saved for every game.',
@@ -93,8 +104,11 @@ export const en = {
       closedLabel: 'Face-down card. Tap the card to see the word. Only the person acting looks',
       wordLabel: 'Word: {{word}}',
     },
-    rules:
-      'One player acts out a word without a sound. Whoever guesses it gets a point and acts next.',
+    rules: {
+      act: 'One player opens the card and acts out the word. No words, no sounds.',
+      guess: 'Everyone else guesses out loud. Whoever gets it first scores a point and acts next.',
+      skip: 'Too hard? Tap “Another word”. End the game whenever you like to see the winner.',
+    },
     setup: {
       title: 'Who’s playing?',
       start: 'Start game',
@@ -112,11 +126,11 @@ export const en = {
   },
   whosCloser: {
     tagline: 'A quiz where every answer is a number. Nobody knows for sure, so go with your gut.',
+    modeLabel: 'Game mode',
     modes: {
       closest: { name: 'Closest wins', players: '2–12 players' },
       moreLess: { name: 'More or less', players: '2 teams' },
     },
-    howToPlay: 'How to play',
     closestRules: {
       step1: 'Every answer is a <b>number</b>',
       step2: 'Take turns typing your guess, or pass',
@@ -133,9 +147,6 @@ export const en = {
       judgedWrong: 'Wrong call: the number team scores',
       note: 'If the number is exactly right, the team that entered it scores.',
     },
-    next: 'Next',
-    back: 'Back',
-    stepCount: '{{current}}/3',
     players: {
       title: 'Players',
     },
@@ -146,10 +157,7 @@ export const en = {
     },
     categories: {
       title: 'Categories',
-      selected: '{{selected}} of {{total}} selected',
       ownSelected: 'Selected: your own questions',
-      selectAll: 'Select all',
-      clearAll: 'Clear all',
       names: {
         nature: 'Nature and animals',
         body: 'Human body',
@@ -167,14 +175,11 @@ export const en = {
     options: {
       title: 'Game settings',
       target: 'Points to win',
-      fewer: 'Fewer points',
-      more: 'More points',
       teamsNote: 'Teams always take turns, and there are no penalties.',
-      order: 'Answering order',
+      rulesTitle: 'Rules',
       shuffle: 'Shuffle every round',
       shuffleOn: 'A new order of players each round',
       shuffleOff: 'Always in the order of the player list',
-      penaltyTitle: 'Penalty',
       penalty: 'Take a point for the least accurate answer',
       penaltyOn: 'Whoever is furthest from the real answer loses 1 point',
       penaltyOff: 'Points are only ever added, nobody loses any',
@@ -259,12 +264,16 @@ export const en = {
   spy: {
     tagline:
       'Set up the game, then pass the phone around: everyone takes a turn to look at their card.',
+    rules: {
+      deal: 'Pass the phone round. Everyone sees the same location, except the spy.',
+      ask: 'Take turns asking each other about the place. Answer so the others can tell you’ve been there, without giving it away.',
+      vote: 'Suspect someone? Vote. Catch the spy and everyone else wins.',
+      spy: 'The spy wins by staying hidden, or by working out the location.',
+    },
     players: 'Players',
     spies: 'Spies',
     spiesMax: 'Up to {{max}}',
     spiesOnlyOne: 'Just 1 for this many players',
-    fewerSpies: 'Fewer spies',
-    moreSpies: 'More spies',
     categoriesTitle: 'Location categories',
     locationCount: 'Locations: {{count}}',
     categories: {
@@ -312,7 +321,6 @@ export const en = {
     tagline:
       'Explain the word to your team without saying it. Guessed? Swipe the circle up. Skipping? Swipe it down.',
     newGame: 'New game',
-    howToPlay: 'How to play',
     rules: {
       teams:
         'Split into teams. Teams take turns: one player explains the words, the rest of their team guesses.',
@@ -326,8 +334,6 @@ export const en = {
         'You can also tap “Got it” or “Skip” instead of swiping, or press ↑ and ↓ on a keyboard.',
       end: 'After the round, check the words and fix any mistakes. The game ends when, after a full circle, one team has reached the target and is ahead of everyone else.',
     },
-    back: 'Back',
-    next: 'Next',
     teams: {
       title: 'Teams',
       label: 'Team {{number}} name',
@@ -409,7 +415,6 @@ export const en = {
   whosFirst: {
     tagline: 'Open a letter and a category, then be the fastest to name a word that fits.',
     newGame: 'New game',
-    howToPlay: 'How to play',
     rules: {
       letter: {
         title: 'Open the letter',
@@ -432,25 +437,18 @@ export const en = {
         text: 'First to the target score wins. You can also end the game early.',
       },
     },
-    back: 'Back',
-    next: 'Next',
-    stepCount: 'Step {{current}} of 2',
     players: {
       title: 'Who’s playing?',
     },
     settings: {
       title: 'Game settings',
       target: 'Points to win',
-      fewer: 'Fewer points',
-      more: 'More points',
       letters: 'Letters',
       letterCount: '{{count}} in play',
       hardLetters: 'Hard letters',
       hardLettersNote: 'Add {{letters}}',
       groups: 'Categories',
       categoryCount: 'Categories: {{count}}',
-      selectAll: 'Select all',
-      clearAll: 'Clear all',
       summary: 'Play to {{target}} · Letters: {{letters}} · Categories: {{categories}}',
       start: 'Start the game',
     },
@@ -510,7 +508,6 @@ export const en = {
   },
   guessTheWord: {
     players: {
-      rules: 'Guess the hidden word letter by letter. Whoever names it gets a point.',
       title: 'Who’s playing?',
       start: 'Choose a theme',
       whoGuessed: 'Who guessed it?',
@@ -518,6 +515,12 @@ export const en = {
       end: 'End game',
       playAgain: 'Play again with the same players',
       change: 'Change players',
+    },
+    rules: {
+      theme: 'Pick a theme, or let the host type in a secret word.',
+      letters:
+        'Call out letters one by one. Right letters open up in the word, wrong ones count as misses.',
+      score: 'Whoever names the word first scores a point. Then pick the next theme.',
     },
     chooseTheme: 'Pick a theme to play',
     backToGame: 'Back to the game',
@@ -580,6 +583,12 @@ export const en = {
       back: 'Back to the menu',
     },
     tagline: 'A game for the whole family. Everyone sees the word except you.',
+    rules: {
+      who: 'Choose who is guessing. Everyone else sees the word, they don’t.',
+      modes:
+        'Against the clock: the others explain, you guess as many words as you can. Yes or no: you ask, the others answer only “yes” or “no”.',
+      score: 'Every round adds to tonight’s scores. Tap “See the winner” to finish.',
+    },
     modes: {
       fast: {
         tag: 'Timer',
@@ -606,7 +615,6 @@ export const en = {
       winner: 'See the winner',
     },
     setup: {
-      back: 'Back',
       name: 'Who is guessing',
       editPlayers: 'Edit the player list',
       topics: 'Categories',
@@ -658,9 +666,12 @@ export const en = {
     titleTop: 'Would you',
     titleBottom: 'rather',
     tagline: 'Two options, one choice. No “both”, no “neither”. Tap the one you pick.',
+    rules: {
+      read: 'Read both options out loud.',
+      pick: 'Everyone picks one. No “both”, no “neither”.',
+      argue: 'Tap the choice you made, then explain it. Arguing is part of the game.',
+    },
     categoriesTitle: 'Categories',
-    selectAll: 'Select all',
-    clearAll: 'Clear all',
     questionCount: 'Questions: {{count}}',
     start: 'Start',
     noCategories: 'Pick a category',
