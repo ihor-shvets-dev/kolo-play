@@ -51,6 +51,27 @@ export const uk: Translation = {
     comingSoonDescription: 'Ми ще працюємо над цією грою. Заходьте згодом!',
     backToGames: 'До списку ігор',
   },
+  players: {
+    lead: 'У цій грі від {{min}} до {{max}} гравців.',
+    shared: 'Список зберігається для всіх ігор.',
+    placeholder: 'Гравець {{number}}',
+    label: 'Ім’я гравця {{number}}',
+    remove: 'Видалити гравця {{number}}',
+    add: 'Додати гравця',
+    errors: {
+      duplicateNames: 'Імена гравців мають бути різними.',
+      tooMany: 'У цій грі не більше {{max}} гравців. Приберіть когось зі списку.',
+    },
+  },
+  results: {
+    win: { label: 'Переможець', summary: 'Балів: {{count}}' },
+    draw: { label: 'Нічия', summary: 'У кожного: {{count}}' },
+    noPoints: { label: 'Гру завершено', title: 'Без переможця', summary: 'Ніхто не набрав балів' },
+    and: ' і ',
+    table: 'Підсумкова таблиця',
+    rounds: 'Раундів: {{count}}',
+    endedEarly: 'гру завершено достроково',
+  },
   crocodile: {
     levels: {
       label: 'Складність слів',
@@ -103,11 +124,6 @@ export const uk: Translation = {
     stepCount: '{{current}}/3',
     players: {
       title: 'Гравці',
-      placeholder: 'Гравець {{number}}',
-      label: 'Ім’я гравця {{number}}',
-      remove: 'Видалити гравця {{number}}',
-      add: 'Додати гравця',
-      clear: 'Очистити ім’я',
     },
     teams: {
       title: 'Команди',
@@ -151,7 +167,6 @@ export const uk: Translation = {
       start: 'Почати гру',
     },
     errors: {
-      duplicatePlayers: 'Імена гравців мають бути різними.',
       duplicateTeams: 'Назви команд мають бути різними.',
       noCategories: 'Оберіть хоча б одну категорію.',
     },
@@ -216,13 +231,6 @@ export const uk: Translation = {
       toWinner: '🏆 До переможця',
     },
     end: {
-      winner: 'Переможець',
-      winners: 'Переможці',
-      noWinner: 'Переможця немає',
-      noPoints: 'Ніхто не набрав жодного бала',
-      summary: 'Балів: {{points}} · раундів: {{rounds}}',
-      and: ' і ',
-      finalTable: 'Підсумкова таблиця',
       playAgain: 'Ще раз із тими ж гравцями',
       changeSettings: 'Змінити налаштування',
     },
@@ -419,11 +427,6 @@ export const uk: Translation = {
     stepCount: 'Крок {{current}} з 2',
     players: {
       title: 'Хто грає?',
-      lead: 'Додайте від 2 до 12 гравців.',
-      label: 'Ім’я гравця {{number}}',
-      placeholder: 'Гравець {{number}}',
-      remove: 'Видалити гравця {{number}}',
-      add: 'Додати гравця',
     },
     settings: {
       title: 'Налаштування гри',
@@ -455,7 +458,6 @@ export const uk: Translation = {
       misc: 'Різне',
     },
     errors: {
-      duplicateNames: 'Імена гравців мають бути різними.',
       noGroups: 'Оберіть хоча б одну групу категорій.',
     },
     game: {
@@ -490,15 +492,6 @@ export const uk: Translation = {
       confirm: 'Завершити',
     },
     end: {
-      winner: 'Переможець',
-      draw: 'Нічия',
-      over: 'Гру завершено',
-      noWinner: 'Без переможця',
-      and: ' і ',
-      summary: 'Балів: {{points}} · Раундів: {{rounds}}',
-      endedEarly: 'гру завершено достроково',
-      drawSummary: 'По {{points}} · Раундів: {{rounds}}',
-      noPoints: 'Ніхто не набрав балів · Раундів: {{rounds}}',
       rematch: 'Реванш — ті самі гравці',
       newGame: 'Нова гра',
       backToGame: 'Повернутися до гри',

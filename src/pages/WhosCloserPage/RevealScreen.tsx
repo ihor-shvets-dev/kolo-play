@@ -10,7 +10,7 @@ import {
   type Game,
 } from '../../games/whos-closer/whosCloser'
 import { PlayerAvatar } from './PlayerAvatar'
-import { playerColor } from './playerColor'
+import { playerColor } from '../../players/players'
 import { useShownQuestion } from './questionText'
 import { Scoreboard } from './Scoreboard'
 import type { WhosCloser } from './useWhosCloser'
