@@ -23,6 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 
-# PWA dev build and test coverage
+# PWA dev build, test coverage and Playwright output
 dev-dist
 coverage
+test-results
+playwright-report
+blob-report
