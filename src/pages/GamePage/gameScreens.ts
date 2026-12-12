@@ -4,6 +4,7 @@ import { AliasPage } from '../AliasPage/AliasPage'
 import { CrocodilePage } from '../CrocodilePage/CrocodilePage'
 import { GuessTheWordPage } from '../GuessTheWordPage/GuessTheWordPage'
 import { SpyPage } from '../SpyPage/SpyPage'
+import { WhoAmIPage } from '../WhoAmIPage/WhoAmIPage'
 import { WhosCloserPage } from '../WhosCloserPage/WhosCloserPage'
 import { WhosFirstPage } from '../WhosFirstPage/WhosFirstPage'
 
@@ -15,4 +16,5 @@ export const GAME_SCREENS: Partial<Record<GameId, ComponentType>> = {
   alias: AliasPage,
   'whos-first': WhosFirstPage,
   'guess-the-word': GuessTheWordPage,
+  'who-am-i': WhoAmIPage,
 }
