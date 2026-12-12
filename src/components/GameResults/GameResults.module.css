@@ -97,6 +97,47 @@
   font-weight: 900;
 }
 
+/* Desktop: the winner on the left, the full table beside it. */
+@media (min-width: 64rem) {
+  .results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--space-12);
+    align-items: start;
+    padding-top: var(--space-8);
+  }
+
+  .trophy,
+  .label,
+  .title,
+  .summary {
+    grid-column: 1;
+  }
+
+  .trophy {
+    margin-top: 0;
+    font-size: 7rem;
+  }
+
+  .title {
+    font-size: 4.5rem;
+  }
+
+  /* Sits right above the table, level with the bottom of the trophy. */
+  .tableTitle {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin-top: 0;
+  }
+
+  .standings {
+    grid-column: 2;
+    grid-row: 2 / -1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .trophy {
     animation: none;

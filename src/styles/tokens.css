@@ -93,12 +93,13 @@
 }
 
 /*
- * Desktop and laptops: the header and home page spread out, and a game gets a slightly
- * wider column, so a laptop on the table works as a shared screen.
+ * Desktop and laptops: the page uses the whole screen, and every game screen lays out in
+ * columns (see the `min-width: 64rem` blocks in each screen's CSS), so a laptop on the
+ * table works as a shared screen. Sheets and dialogs keep a readable width.
  */
 @media (min-width: 64rem) {
   :root {
     --content-max-width: 40rem;
-    --page-max-width: 76rem;
+    --page-max-width: 96rem;
   }
 }

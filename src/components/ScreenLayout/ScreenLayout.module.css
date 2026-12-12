@@ -19,3 +19,44 @@
   gap: var(--space-3);
   padding: var(--space-4) 0 var(--space-2);
 }
+
+/*
+ * Desktop: the blocks of a setup or menu screen sit side by side in up to three columns,
+ * and the actions line up on the right instead of stretching across the screen.
+ */
+@media (min-width: 64rem) {
+  .screen {
+    gap: var(--space-8);
+    padding-top: var(--space-8);
+  }
+
+  .content {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(max(20rem, calc((100% - 2 * var(--space-8)) / 3)), 1fr)
+    );
+    align-items: start;
+    gap: var(--space-8);
+  }
+
+  /*
+   * Blocks (intro, how-to-play, settings sections, option groups) take a column each.
+   * Loose content such as a player list's hint, rows and add button spans the full row.
+   */
+  .content > :not(div, details, section, fieldset) {
+    grid-column: 1 / -1;
+    max-width: 48rem;
+  }
+
+  .footer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .footer > * {
+    min-width: 18rem;
+  }
+}
