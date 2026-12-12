@@ -5,7 +5,7 @@ import { renderRoute } from '../../test/renderRoute'
 describe('PlayerList', () => {
   it('keeps the names typed in one game for the next one', async () => {
     const closer = renderRoute('/games/whos-closer')
-    await closer.user.click(screen.getByRole('button', { name: 'Далі' }))
+    await closer.user.click(screen.getByRole('button', { name: 'Нова гра' }))
     await closer.user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 1' }), 'Оля')
     await closer.user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 2' }), 'Петро')
     await closer.user.click(screen.getByRole('button', { name: /Додати гравця/ }))

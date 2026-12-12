@@ -62,9 +62,7 @@ export function SetupScreen({ whosFirst }: { whosFirst: WhosFirst }) {
       header={
         step !== 'home' && (
           <StepHeader
-            title={
-              step === 'players' ? t('whosFirst.players.title') : t('whosFirst.settings.title')
-            }
+            title={step === 'players' ? t('ui.players') : t('whosFirst.settings.title')}
             step={{ current: index, total: 2 }}
             onBack={() => goTo(STEPS[index - 1] ?? 'home')}
           />
@@ -76,7 +74,7 @@ export function SetupScreen({ whosFirst }: { whosFirst: WhosFirst }) {
           {error && <FormError>{errorText(error)}</FormError>}
           <Button onClick={goForward}>
             {step === 'home'
-              ? t('whosFirst.newGame')
+              ? t('ui.newGame')
               : step === 'players'
                 ? t('ui.next')
                 : t('whosFirst.settings.start')}
@@ -177,12 +175,8 @@ function SettingsStep({ whosFirst, onEdit }: { whosFirst: WhosFirst; onEdit: () 
           id: group,
           name: t(`whosFirst.groups.${group}`),
           emoji: GROUP_EMOJI[group],
-          count: categoriesIn([group]).length,
         }))}
         selected={settings.groups}
-        summary={t('whosFirst.settings.categoryCount', {
-          count: categoriesIn(settings.groups).length,
-        })}
         onChange={(groups) => {
           onEdit()
           whosFirst.updateSettings({ groups })

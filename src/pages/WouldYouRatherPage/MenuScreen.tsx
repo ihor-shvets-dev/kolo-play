@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
+import { FormError } from '../../components/FormError/FormError'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
+import { StepHeader } from '../../components/StepHeader/StepHeader'
 import {
   CATEGORIES,
+  CATEGORY_EMOJI,
   questionCount,
   type Category,
   type QuestionBank,
@@ -13,45 +16,67 @@ import {
 import styles from './WouldYouRatherPage.module.css'
 
 const RULES = ['read', 'pick', 'argue'] as const
+export type MenuStep = 'intro' | 'categories'
 
 interface MenuScreenProps {
+  step: MenuStep
+  onStep: (step: MenuStep) => void
   bank: QuestionBank
   categories: Category[]
   onChange: (categories: Category[]) => void
   onStart: () => void
 }
 
-export function MenuScreen({ bank, categories, onChange, onStart }: MenuScreenProps) {
+/** The game's opening screen with the rules, then a separate step for categories. */
+export function MenuScreen({ step, onStep, bank, categories, onChange, onStart }: MenuScreenProps) {
   const { t } = useTranslation()
-  const total = questionCount(bank, categories)
+  const empty = questionCount(bank, categories) === 0
+
+  if (step === 'intro') {
+    return (
+      <ScreenLayout
+        footer={<Button onClick={() => onStep('categories')}>{t('ui.newGame')}</Button>}
+      >
+        <GameIntro
+          title={
+            <>
+              {t('wouldYouRather.titleTop')}
+              <span className={styles.titleBottom}>{t('wouldYouRather.titleBottom')}</span>
+            </>
+          }
+          tagline={t('wouldYouRather.tagline')}
+        />
+        <HowToPlay steps={RULES.map((rule) => ({ text: t(`wouldYouRather.rules.${rule}`) }))} />
+      </ScreenLayout>
+    )
+  }
 
   return (
     <ScreenLayout
+      header={
+        <StepHeader
+          title={t('ui.settings')}
+          step={{ current: 1, total: 1 }}
+          onBack={() => onStep('intro')}
+        />
+      }
       footer={
-        <Button disabled={total === 0} onClick={onStart}>
-          {total === 0 ? t('wouldYouRather.noCategories') : t('wouldYouRather.start')}
-        </Button>
+        <>
+          {empty && <FormError>{t('wouldYouRather.noCategories')}</FormError>}
+          <Button disabled={empty} onClick={onStart}>
+            {t('wouldYouRather.start')}
+          </Button>
+        </>
       }
     >
-      <GameIntro
-        title={
-          <>
-            {t('wouldYouRather.titleTop')}
-            <span className={styles.titleBottom}>{t('wouldYouRather.titleBottom')}</span>
-          </>
-        }
-        tagline={t('wouldYouRather.tagline')}
-      />
-      <HowToPlay steps={RULES.map((rule) => ({ text: t(`wouldYouRather.rules.${rule}`) }))} />
       <CategoryPicker
         title={t('wouldYouRather.categoriesTitle')}
         items={CATEGORIES.map((category) => ({
           id: category,
           name: t(`wouldYouRather.categories.${category}`),
-          count: bank[category].length,
+          emoji: CATEGORY_EMOJI[category],
         }))}
         selected={categories}
-        summary={t('wouldYouRather.questionCount', { count: total })}
         onChange={(next) => onChange(CATEGORIES.filter((category) => next.includes(category)))}
       />
     </ScreenLayout>

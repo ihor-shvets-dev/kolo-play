@@ -12,7 +12,7 @@ import {
 import { loadSpySettings, saveSpySettings } from '../../games/spy/storage'
 import { DealScreen } from './DealScreen'
 import { DoneScreen } from './DoneScreen'
-import { SetupScreen } from './SetupScreen'
+import { SetupScreen, type SetupStep } from './SetupScreen'
 import { checkPlayers, resolveNames, type PlayersError } from '../../players/players'
 
 type Screen = { name: 'setup' } | { name: 'deal'; deal: Deal } | { name: 'done'; deal: Deal }
@@ -27,6 +27,7 @@ export function SpyPage() {
   const [saved, setSettings] = useState(loadSpySettings)
   const [screen, setScreen] = useState<Screen>({ name: 'setup' })
   const [error, setError] = useState<PlayersError | null>(null)
+  const [step, setStep] = useState<SetupStep>('intro')
   const roster = usePlayers(MIN_PLAYERS)
   const names = resolveNames(roster.names, (number) => t('players.placeholder', { number }))
   // The player count always follows the shared list.
@@ -37,10 +38,19 @@ export function SpyPage() {
   const startDeal = () => {
     const playersError = checkPlayers(names, MAX_PLAYERS)
     setError(playersError)
-    const dealt = playersError ? null : deal(settings)
+    if (playersError) return setStep('players')
+    const dealt = deal(settings)
     if (dealt) setScreen({ name: 'deal', deal: dealt })
   }
-  const toSetup = () => setScreen({ name: 'setup' })
+  const goToStep = (next: SetupStep) => {
+    const playersError = next === 'settings' ? checkPlayers(names, MAX_PLAYERS) : null
+    setError(playersError)
+    if (!playersError) setStep(next)
+  }
+  const toSetup = () => {
+    setStep('settings')
+    setScreen({ name: 'setup' })
+  }
   const update = (next: SpySettings) => setSettings(normalizeSettings(next))
 
   switch (screen.name) {
@@ -60,6 +70,8 @@ export function SpyPage() {
     default:
       return (
         <SetupScreen
+          step={step}
+          onStep={goToStep}
           settings={settings}
           error={error}
           onChange={update}

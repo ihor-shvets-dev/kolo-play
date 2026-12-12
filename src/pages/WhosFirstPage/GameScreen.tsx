@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
+import { GameTopBar } from '../../components/GameTopBar/GameTopBar'
 import { Icon } from '../../components/Icon/Icon'
+import { ScoreBoard } from '../../components/ScoreBoard/ScoreBoard'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { CATEGORIES } from '../../games/whos-first/categories/bank'
-import { leaders, type Game } from '../../games/whos-first/whosFirst'
+import type { Game } from '../../games/whos-first/whosFirst'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import { playerColor } from '../../players/players'
 import type { WhosFirst } from './useWhosFirst'
@@ -20,8 +22,6 @@ export function GameScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFir
   const [confirmingEnd, setConfirmingEnd] = useState(false)
   const category = CATEGORIES.find((entry) => entry.id === game.category)
   const categoryName = whosFirst.categoryNames[game.category]
-  const top = leaders(game)
-  const topScore = game.players[top[0] ?? 0]?.score ?? 0
 
   const give = (player: number) => {
     setPicking(false)
@@ -40,48 +40,13 @@ export function GameScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFir
 
   return (
     <section className={styles.game}>
-      <div className={styles.topBar}>
-        <div className={styles.roundInfo}>
-          <h1>{t('whosFirst.game.round', { round: game.round })}</h1>
-          <p className={styles.muted}>{t('whosFirst.game.target', { target: game.target })}</p>
-        </div>
-        <button
-          type="button"
-          className={styles.iconButton}
-          aria-label={t('whosFirst.game.end')}
-          onClick={() => setConfirmingEnd(true)}
-        >
-          <Icon name="flag" />
-        </button>
-      </div>
-
-      <ol
-        className={styles.scores}
-        aria-label={t('whosFirst.game.scores')}
-        style={{
-          gridTemplateColumns: `repeat(${game.players.length <= 4 ? game.players.length : Math.ceil(game.players.length / 2)}, minmax(0, 1fr))`,
-        }}
-      >
-        {game.players.map((player, index) => (
-          <li
-            key={index}
-            className={
-              topScore > 0 && top.includes(index) ? `${styles.chip} ${styles.leader}` : styles.chip
-            }
-          >
-            <span className={styles.chipName}>{player.name}</span>
-            <span className={styles.chipScore}>{player.score}</span>
-            <span
-              className={styles.chipBar}
-              aria-hidden="true"
-              style={{
-                width: `${Math.min(100, (player.score / game.target) * 100)}%`,
-                background: playerColor(index),
-              }}
-            />
-          </li>
-        ))}
-      </ol>
+      <GameTopBar
+        title={t('ui.round', { round: game.round })}
+        subtitle={t('ui.playTo', { target: game.target })}
+        endLabel={t('whosFirst.game.end')}
+        onEnd={() => setConfirmingEnd(true)}
+      />
+      <ScoreBoard label={t('ui.scores')} players={game.players} target={game.target} />
 
       <div className={styles.cards}>
         <Card

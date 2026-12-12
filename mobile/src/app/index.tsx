@@ -30,10 +30,6 @@ export default function HomeScreen() {
         }
         renderItem={({ item: game }) => {
           const ready = MOBILE_READY.has(game.id)
-          const players =
-            game.maxPlayers === undefined
-              ? t('home.playersCountMin', { min: game.minPlayers })
-              : t('home.playersCount', { min: game.minPlayers, max: game.maxPlayers })
           return (
             <Pressable
               accessibilityRole="button"
@@ -49,7 +45,7 @@ export default function HomeScreen() {
               <Text style={styles.emoji}>{game.emoji}</Text>
               <View style={styles.cardText}>
                 <Text style={styles.name}>{t(`games.${game.id}.name`)}</Text>
-                <Text style={styles.meta}>{ready ? players : t('game.comingSoon')}</Text>
+                {!ready && <Text style={styles.meta}>{t('game.comingSoon')}</Text>}
               </View>
             </Pressable>
           )

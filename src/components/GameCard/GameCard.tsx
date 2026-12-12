@@ -9,10 +9,6 @@ interface GameCardProps {
 
 export function GameCard({ game }: GameCardProps) {
   const { t } = useTranslation()
-  const players =
-    game.maxPlayers === undefined
-      ? t('home.playersCountMin', { min: game.minPlayers })
-      : t('home.playersCount', { min: game.minPlayers, max: game.maxPlayers })
 
   return (
     <Link to={`/games/${game.id}`} className={styles.card} data-game={game.id}>
@@ -27,7 +23,6 @@ export function GameCard({ game }: GameCardProps) {
           )}
         </div>
         <p className={styles.description}>{t(`games.${game.id}.description`)}</p>
-        <p className={styles.meta}>{players}</p>
       </div>
     </Link>
   )

@@ -5,7 +5,8 @@ import { QUESTION_BANK } from '../../games/whos-closer/questions/bank'
 import { ukQuestions } from '../../games/whos-closer/questions/uk'
 import { renderRoute } from '../../test/renderRoute'
 
-const next = () => screen.getByRole('button', { name: 'Далі' })
+// The first step's button says "New game", the rest say "Next".
+const next = () => screen.getByRole('button', { name: /^(Нова гра|Далі)$/ })
 
 async function typeNumber(user: UserEvent, digits: string, confirm: RegExp = /Підтвердити/) {
   for (const digit of digits) await user.click(screen.getByRole('button', { name: digit }))
@@ -92,7 +93,7 @@ describe('WhosCloserPage', () => {
 
     expect(screen.getByText('Правильна відповідь')).toBeInTheDocument()
     // The answering order is shuffled, so check by points: one answered, one passed.
-    const [results] = screen.getAllByRole('list')
+    const [, results] = screen.getAllByRole('list')
     const rows = within(results as HTMLElement).getAllByRole('listitem')
     expect(rows[0]).toHaveTextContent('+1')
     expect(rows[1]).toHaveTextContent('Пас')
@@ -128,6 +129,6 @@ describe('WhosCloserPage', () => {
     first.unmount()
 
     renderRoute('/games/whos-closer')
-    expect(screen.getByText('Раунд 1 · до 10 балів')).toBeInTheDocument()
+    expect(screen.getByText('Раунд 1', { exact: true })).toBeInTheDocument()
   })
 })

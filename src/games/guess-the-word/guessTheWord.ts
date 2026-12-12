@@ -22,6 +22,19 @@ export const THEMES = [
 ] as const
 export type ThemeId = (typeof THEMES)[number]
 
+export const THEME_EMOJI: Readonly<Record<ThemeId, string>> = {
+  animals: '🐘',
+  food: '🥟',
+  home: '🛋️',
+  nature: '🌈',
+  transport: '🚲',
+  jobs: '👩‍🚒',
+  sport: '⚽',
+  school: '🎒',
+  clothes: '👕',
+  space: '🚀',
+}
+
 export type WordBank = Readonly<Record<ThemeId, readonly string[]>>
 
 /** A theme to draw from, or `null` for a random word from any theme. */
@@ -90,6 +103,25 @@ export function drawWord(
   const next = deck[deck.length - 1] ?? pool[0]
   if (!next) throw new Error('The word bank is empty')
   return { round: startRound(next.word, next.theme), decks: { ...decks, [key]: deck.slice(0, -1) } }
+}
+
+/**
+ * Draws the next word from the chosen themes, every word equally likely.
+ * No themes, or all of them, means any word.
+ */
+export function drawFromThemes(
+  decks: Decks,
+  themes: readonly ThemeId[],
+  bank: WordBank,
+  random: RandomSource = Math.random,
+): { round: Round; decks: Decks } {
+  if (themes.length === 0 || THEMES.every((theme) => themes.includes(theme))) {
+    return drawWord(decks, null, bank, random)
+  }
+  const total = themes.reduce((sum, theme) => sum + bank[theme].length, 0)
+  let pick = random() * total
+  const theme = themes.find((candidate) => (pick -= bank[candidate].length) < 0) ?? themes[0]
+  return drawWord(decks, theme ?? null, bank, random)
 }
 
 /** Letters still hidden, ignoring spaces, hyphens and apostrophes. */

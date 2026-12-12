@@ -5,7 +5,7 @@ import { loadCategories, saveCategories } from '../../games/would-you-rather/sto
 import { isOver, startGame, type Game } from '../../games/would-you-rather/wouldYouRather'
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../../i18n/language'
 import { DoneScreen } from './DoneScreen'
-import { MenuScreen } from './MenuScreen'
+import { MenuScreen, type MenuStep } from './MenuScreen'
 import { PlayScreen } from './PlayScreen'
 
 /**
@@ -18,15 +18,26 @@ export function WouldYouRatherPage() {
   const bank = QUESTIONS[language]
   const [categories, setCategories] = useState(loadCategories)
   const [game, setGame] = useState<Game | null>(null)
+  const [step, setStep] = useState<MenuStep>('intro')
 
   useEffect(() => saveCategories(categories), [categories])
 
   const start = () => setGame(startGame(bank, categories))
-  const toMenu = () => setGame(null)
+  const toMenu = () => {
+    setStep('categories')
+    setGame(null)
+  }
 
   if (game === null) {
     return (
-      <MenuScreen bank={bank} categories={categories} onChange={setCategories} onStart={start} />
+      <MenuScreen
+        step={step}
+        onStep={setStep}
+        bank={bank}
+        categories={categories}
+        onChange={setCategories}
+        onStart={start}
+      />
     )
   }
   if (isOver(game)) return <DoneScreen game={game} onAgain={start} onMenu={toMenu} />

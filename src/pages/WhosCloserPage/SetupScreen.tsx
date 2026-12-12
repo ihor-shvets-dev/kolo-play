@@ -5,7 +5,7 @@ import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
 import { FormError } from '../../components/FormError/FormError'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
-import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
+import { ModePicker } from '../../components/ModePicker/ModePicker'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
@@ -21,13 +21,16 @@ import {
   MIN_PLAYERS,
   MIN_TARGET,
   toggleCategory,
-  usesOwnQuestions,
   type SetupError,
 } from '../../games/whos-closer/whosCloser'
 import type { WhosCloser } from './useWhosCloser'
 import styles from './WhosCloserPage.module.css'
 
 const STEPS: readonly SetupStep[] = ['home', 'players', 'categories', 'options']
+const MODES = [
+  { value: 'closest', emoji: '🎯' },
+  { value: 'moreLess', emoji: '↕️' },
+] as const
 const TARGET_PRESETS = [5, 10, 15, 20] as const
 
 /** The four setup steps: mode and rules, players, categories, options. */
@@ -93,7 +96,11 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
         <>
           {error && <FormError>{errorText(error)}</FormError>}
           <Button onClick={goForward}>
-            {step === 'options' ? t('whosCloser.options.start') : t('ui.next')}
+            {step === 'home'
+              ? t('ui.newGame')
+              : step === 'options'
+                ? t('whosCloser.options.start')
+                : t('ui.next')}
           </Button>
         </>
       }
@@ -125,13 +132,14 @@ function HomeStep({ game }: { game: WhosCloser }) {
         tagline={t('whosCloser.tagline')}
       />
 
-      <OptionGroup
+      <ModePicker
         label={t('whosCloser.modeLabel')}
         value={game.settings.mode}
-        options={(['closest', 'moreLess'] as const).map((mode) => ({
-          value: mode,
-          label: t(`whosCloser.modes.${mode}.name`),
-          note: t(`whosCloser.modes.${mode}.players`),
+        modes={MODES.map(({ value, emoji }) => ({
+          value,
+          emoji,
+          title: t(`whosCloser.modes.${value}.name`),
+          description: t(`whosCloser.modes.${value}.description`),
         }))}
         onChange={(mode) => game.updateSettings({ mode })}
       />
@@ -227,7 +235,6 @@ function CategoriesStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void
       }))}
       extras={[{ id: 'own', name: t('whosCloser.categories.names.own'), emoji: '✍️' }]}
       selected={categories}
-      summary={usesOwnQuestions(categories) ? t('whosCloser.categories.ownSelected') : undefined}
       toggle={toggleCategory}
       onChange={(next) => {
         onEdit()

@@ -43,7 +43,7 @@ function SetupScreen({ game }: { game: Crocodile }) {
           steps={RULES.map((rule) => t(`crocodile.rules.${rule}`))}
         />
         <Text accessibilityRole="header" style={styles.subtitle}>
-          {t('crocodile.setup.title')}
+          {t('ui.players')}
         </Text>
         <PlayerList
           minPlayers={MIN_PLAYERS}
@@ -163,7 +163,7 @@ function PlayScreen({ game }: { game: Crocodile }) {
       </View>
 
       <View style={styles.footer}>
-        <View style={styles.scores} accessibilityLabel={t('crocodile.scores')}>
+        <View style={styles.scores} accessibilityLabel={t('ui.scores')}>
           {players.map((player, index) => (
             <Text key={index} style={styles.score}>
               {player.name} <Text style={styles.points}>{player.score}</Text>

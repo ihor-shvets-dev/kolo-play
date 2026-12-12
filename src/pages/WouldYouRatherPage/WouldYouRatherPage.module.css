@@ -184,13 +184,6 @@
   text-align: center;
 }
 
-.meta span {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
 .half {
   position: relative;
   z-index: 1;

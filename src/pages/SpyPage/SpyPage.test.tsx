@@ -2,30 +2,37 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderRoute } from '../../test/renderRoute'
 
-/** Opens Spy with these players on the shared list. */
-function openSpy(names = ['Оля', 'Петро', 'Іра']) {
+/** Opens Spy with these players on the shared list, at the settings step. */
+async function openSpy(names = ['Оля', 'Петро', 'Іра']) {
   localStorage.setItem('kolo-play.players', JSON.stringify(names))
-  return renderRoute('/games/spy')
+  const view = renderRoute('/games/spy')
+  await view.user.click(screen.getByRole('button', { name: 'Нова гра' }))
+  await view.user.click(screen.getByRole('button', { name: 'Далі' }))
+  return view
 }
 
 describe('SpyPage', () => {
-  it('takes players from the shared list and limits spies to a minority', () => {
-    openSpy()
-
+  it('takes players from the shared list and limits spies to a minority', async () => {
+    localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'Петро', 'Іра']))
+    const { user } = renderRoute('/games/spy')
     expect(screen.getByRole('heading', { level: 1, name: 'Шпигун' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
     expect(screen.getByRole('textbox', { name: 'Ім’я гравця 3' })).toHaveValue('Іра')
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     expect(screen.getByRole('button', { name: 'Більше: Шпигуни' })).toBeDisabled()
     expect(screen.getByText('Для цієї кількості гравців — 1')).toBeInTheDocument()
   })
 
   it('needs different names', async () => {
-    const { user } = openSpy(['Оля', 'оля', 'Іра'])
-    await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
+    localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'оля', 'Іра']))
+    const { user } = renderRoute('/games/spy')
+    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Імена гравців мають бути різними.')
   })
 
   it('needs at least one location category', async () => {
-    const { user } = openSpy()
+    const { user } = await openSpy()
 
     await user.click(screen.getByRole('button', { name: /Класика/ }))
 
@@ -34,7 +41,7 @@ describe('SpyPage', () => {
   })
 
   it('deals one card per player, by name, with exactly one spy', async () => {
-    const { user } = openSpy()
+    const { user } = await openSpy()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
 
     const seen: string[] = []
@@ -59,7 +66,7 @@ describe('SpyPage', () => {
   })
 
   it('reveals the answer only after a second tap', async () => {
-    const { user } = openSpy()
+    const { user } = await openSpy()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
     for (let number = 1; number <= 3; number++) {
       await user.click(screen.getByRole('button', { name: /Натисни, щоб відкрити/ }))
@@ -75,7 +82,7 @@ describe('SpyPage', () => {
   })
 
   it('can stop dealing and go back to settings', async () => {
-    const { user } = openSpy()
+    const { user } = await openSpy()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
     await user.click(screen.getByRole('button', { name: 'Вийти' }))
 
@@ -87,16 +94,16 @@ describe('SpyPage', () => {
 
   it('remembers the settings', async () => {
     const seven = ['А', 'Б', 'В', 'Г', 'Ґ', 'Д', 'Е']
-    const first = openSpy(seven)
+    const first = await openSpy(seven)
     await first.user.click(screen.getByRole('button', { name: 'Більше: Шпигуни' }))
     first.unmount()
 
-    openSpy(seven)
+    await openSpy(seven)
     expect(screen.getByRole('status', { name: 'Шпигуни' })).toHaveTextContent('2')
   })
 
   it('deals with the Space bar and asks before Esc leaves', async () => {
-    const { user } = openSpy()
+    const { user } = await openSpy()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
 
     await user.keyboard(' ')

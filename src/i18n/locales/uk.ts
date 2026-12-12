@@ -12,8 +12,6 @@ export const uk: Translation = {
     heroTitle: 'Граймо разом',
     heroSubtitle: 'Ігри для компанії рідних і друзів. Один телефон, що йде по колу.',
     title: 'Оберіть гру',
-    playersCount: '{{min}}–{{max}} гравців',
-    playersCountMin: 'від {{min}} гравців',
   },
   games: {
     crocodile: {
@@ -56,8 +54,14 @@ export const uk: Translation = {
     backToGames: 'До списку ігор',
   },
   ui: {
+    round: 'Раунд {{round}}',
+    playTo: 'Гра до {{target}}',
+    scores: 'Рахунок',
     back: 'Назад',
     next: 'Далі',
+    newGame: 'Нова гра',
+    settings: 'Налаштування гри',
+    players: 'Хто грає?',
     howToPlay: 'Як грати',
     step: 'Крок {{current}} з {{total}}',
     selectAll: 'Обрати всі',
@@ -113,14 +117,12 @@ export const uk: Translation = {
       skip: 'Надто складне? Натисніть «Інше слово». Завершіть гру будь-коли, щоб побачити переможця.',
     },
     setup: {
-      title: 'Хто грає?',
       start: 'Почати гру',
     },
     actor: 'Показує: {{name}}',
     guessed: 'Вгадали!',
     skip: 'Інше слово',
     whoGuessed: 'Хто вгадав?',
-    scores: 'Рахунок',
     end: {
       button: 'Завершити гру',
       playAgain: 'Ще раз із тими ж гравцями',
@@ -131,8 +133,14 @@ export const uk: Translation = {
     tagline: 'Вікторина, де відповідь — завжди число. Ніхто не знає точно, тож вирішує чуття.',
     modeLabel: 'Режим гри',
     modes: {
-      closest: { name: 'Клуб дилетантів', players: '2–12 гравців' },
-      moreLess: { name: 'Більше / менше', players: '2 команди' },
+      closest: {
+        name: 'Клуб дилетантів',
+        description: 'Кожен називає своє число. Хто найближче до правди, той і отримує бали.',
+      },
+      moreLess: {
+        name: 'Більше / менше',
+        description: 'Дві команди: одна називає число, інша вирішує, правда більша чи менша.',
+      },
     },
     closestRules: {
       step1: 'Відповідь на кожне питання — <b>число</b>',
@@ -192,7 +200,6 @@ export const uk: Translation = {
       duplicateTeams: 'Назви команд мають бути різними.',
       noCategories: 'Оберіть хоча б одну категорію.',
     },
-    status: 'Раунд {{round}} · до {{target}} балів',
     quit: 'Завершити гру',
     answer: {
       answering: 'Відповідає',
@@ -234,7 +241,6 @@ export const uk: Translation = {
       correct: 'Правильна відповідь',
       answers: 'Відповіді раунду',
       round: 'Раунд',
-      scoreboard: 'Рахунок',
       gap: 'Δ {{gap}}',
       bullseye: '🎯 Точно в ціль!',
       closest: 'Найближче',
@@ -273,12 +279,10 @@ export const uk: Translation = {
       vote: 'Когось підозрюєте? Голосуйте. Спіймали шпигуна — перемогли всі інші.',
       spy: 'Шпигун перемагає, якщо його не викрили або якщо він здогадався, де всі.',
     },
-    players: 'Гравці',
     spies: 'Шпигуни',
     spiesMax: 'Максимум {{max}}',
     spiesOnlyOne: 'Для цієї кількості гравців — 1',
     categoriesTitle: 'Категорії локацій',
-    locationCount: 'Локацій: {{count}}',
     categories: {
       classic: 'Класика',
       leisure: 'Відпочинок',
@@ -325,7 +329,6 @@ export const uk: Translation = {
   alias: {
     tagline:
       'Пояснюй слово своїй команді, не називаючи його. Вгадали — тягни кружечок угору, пропускаєте — вниз.',
-    newGame: 'Нова гра',
     rules: {
       teams:
         'Гравці діляться на команди. Команди ходять по черзі: один гравець пояснює слова, решта його команди вгадують.',
@@ -419,7 +422,6 @@ export const uk: Translation = {
   },
   whosFirst: {
     tagline: 'Відкрийте літеру й категорію — і швидше за всіх назвіть слово, що підходить.',
-    newGame: 'Нова гра',
     rules: {
       letter: {
         title: 'Відкрийте літеру',
@@ -442,9 +444,7 @@ export const uk: Translation = {
         text: 'Хто першим набере потрібну кількість балів — переміг. Гру можна завершити й раніше.',
       },
     },
-    players: {
-      title: 'Хто грає?',
-    },
+    players: {},
     settings: {
       title: 'Налаштування гри',
       target: 'Бали для перемоги',
@@ -474,10 +474,7 @@ export const uk: Translation = {
       noGroups: 'Оберіть хоча б одну групу категорій.',
     },
     game: {
-      round: 'Раунд {{round}}',
-      target: 'Гра до {{target}}',
       end: 'Завершити гру',
-      scores: 'Рахунок',
       letter: 'Літера',
       category: 'Категорія',
       tapToOpen: 'Торкніться, щоб відкрити',
@@ -512,11 +509,11 @@ export const uk: Translation = {
     },
   },
   guessTheWord: {
+    themesTitle: 'Теми',
+    noThemes: 'Оберіть хоча б одну тему.',
     players: {
-      title: 'Хто грає?',
-      start: 'Обрати тему',
+      start: 'Почати гру',
       whoGuessed: 'Хто вгадав?',
-      scores: 'Рахунок',
       end: 'Завершити гру',
       playAgain: 'Ще раз із тими ж гравцями',
       change: 'Змінити гравців',
@@ -527,11 +524,7 @@ export const uk: Translation = {
         'Називайте літери по одній. Правильні відкриваються у слові, неправильні рахуються як промахи.',
       score: 'Хто першим назве слово, отримує бал. Далі обирайте нову тему.',
     },
-    chooseTheme: 'Оберіть тему для гри',
-    backToGame: 'До гри',
-    randomTheme: { name: 'Випадкова тема', note: 'випадкове слово з будь-якої теми' },
-    ownWord: { name: 'Загадати своє слово', note: 'ведучий вводить слово сам' },
-    wordCount: 'Слів: {{count}}',
+    ownWord: { name: 'Загадати своє слово' },
     themes: {
       animals: 'Тварини',
       food: 'Їжа',
@@ -553,7 +546,6 @@ export const uk: Translation = {
     keyboard: 'Літери',
     letter: 'Літера {{letter}}',
     host: 'Ведучому',
-    menu: 'Меню',
     newWord: 'Нове слово',
     keyboardTip:
       'На комп’ютері літери можна натискати просто на клавіатурі, розкладку перемикати не треба.',
@@ -572,7 +564,7 @@ export const uk: Translation = {
       show: 'Показати',
       hide: 'Сховати',
       cancel: 'Скасувати',
-      start: 'Почати гру',
+      start: 'Грати з цим словом',
       errors: {
         tooShort: 'Введіть слово щонайменше з двох літер.',
         badCharacters: 'Можна лише літери, пробіл, дефіс і апостроф.',
@@ -684,9 +676,8 @@ export const uk: Translation = {
       argue: 'Тисни на свій вибір і поясни його. Суперечки — частина гри.',
     },
     categoriesTitle: 'Категорії',
-    questionCount: 'Запитань: {{count}}',
     start: 'Почати',
-    noCategories: 'Обери категорію',
+    noCategories: 'Обери хоча б одну категорію.',
     categories: {
       food: 'Їжа',
       powers: 'Суперсили',
@@ -705,7 +696,6 @@ export const uk: Translation = {
     },
     play: {
       exit: 'До категорій',
-      progress: '{{current}} з {{total}}',
       or: 'чи',
       choose: 'Обрати: {{option}}',
       back: 'Назад',

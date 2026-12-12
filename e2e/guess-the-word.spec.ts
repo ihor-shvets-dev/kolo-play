@@ -3,16 +3,17 @@ import { expect, test } from '@playwright/test'
 test('guess the word: the host hides a word, a player guesses it and wins', async ({ page }) => {
   await page.goto('/games/guess-the-word')
 
-  // Players come from the shared list.
+  // Players come from the shared list, then the themes step.
+  await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('textbox', { name: 'Ім’я гравця 1' }).fill('Оля')
   await page.getByRole('textbox', { name: 'Ім’я гравця 2' }).fill('Петро')
-  await page.getByRole('button', { name: 'Обрати тему' }).click()
-  await expect(page.getByText('Оберіть тему для гри')).toBeVisible()
+  await page.getByRole('button', { name: 'Далі' }).click()
+  await expect(page.getByRole('region', { name: 'Теми' })).toBeVisible()
 
   // The host types a secret word.
   await page.getByRole('button', { name: /Загадати своє слово/ }).click()
   await page.getByRole('textbox', { name: 'Слово' }).fill('мама')
-  await page.getByRole('button', { name: 'Почати гру' }).click()
+  await page.getByRole('button', { name: 'Грати з цим словом' }).click()
 
   // A wrong letter counts as a miss and is disabled.
   await page.getByRole('button', { name: 'Б', exact: true }).click()
@@ -32,7 +33,7 @@ test('guess the word: the host hides a word, a player guesses it and wins', asyn
     .getByRole('button', { name: /Петро/ })
     .click()
   await expect(page.getByRole('heading', { name: 'Вгадали!' })).toBeHidden()
-  await expect(page.getByRole('list', { name: 'Рахунок' })).toContainText('Петро 1')
+  await expect(page.getByRole('list', { name: 'Рахунок' })).toContainText('Петро1')
 
   await page.getByRole('button', { name: 'Завершити гру' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Петро' })).toBeVisible()
