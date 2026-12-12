@@ -22,6 +22,7 @@ export interface Alphabet {
   rows: readonly string[]
 }
 
+export const MIN_PLAYERS = 2
 export const MIN_OWN_LETTERS = 2
 export const MAX_OWN_LENGTH = 30
 

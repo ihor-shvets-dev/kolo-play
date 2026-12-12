@@ -1,7 +1,8 @@
 /**
  * Crocodile: one player looks at a secret word and acts it out without a
- * sound while the others guess. This module holds the rules as pure functions
- * over plain state, with no React, so they can be reused in the mobile app.
+ * sound while the others guess. Whoever guesses gets a point and acts next.
+ * This module holds the rules as pure functions over plain state, with no
+ * React, so they can be reused in the mobile app.
  */
 import { shuffle, type RandomSource } from '../shared/shuffle'
 
@@ -10,10 +11,22 @@ export type Level = (typeof LEVELS)[number]
 
 export type WordList = Readonly<Record<Level, readonly string[]>>
 
-export interface CrocodileState {
-  level: Level
-  /** Words guessed since the last reset. */
+export const MIN_PLAYERS = 3
+
+export interface Player {
+  name: string
   score: number
+}
+
+/** `setup`: picking players. `play`: the card table. `over`: the results. */
+export type Phase = 'setup' | 'play' | 'over'
+
+export interface CrocodileState {
+  phase: Phase
+  level: Level
+  players: Player[]
+  /** Index of the player acting out the word. */
+  actor: number
   /** The word on the open card, or null while the card is face down. */
   current: string | null
   /** Words not yet drawn at each level, so nothing repeats until a deck runs out. */
@@ -21,8 +34,10 @@ export interface CrocodileState {
 }
 
 export const initialState: CrocodileState = {
+  phase: 'setup',
   level: 'easy',
-  score: 0,
+  players: [],
+  actor: 0,
   current: null,
   decks: {},
 }
@@ -64,10 +79,49 @@ export function skip(
   return draw(state, words, random)
 }
 
-/** The table guessed the word: score a point and turn the card face down for the next player. */
-export function markGuessed(state: CrocodileState): CrocodileState {
-  if (state.current === null) return state
-  return { ...state, score: state.score + 1, current: null }
+/** Starts a game with these names, everyone on zero. The first player acts first. */
+export function startGame(state: CrocodileState, names: readonly string[]): CrocodileState {
+  return {
+    ...state,
+    phase: 'play',
+    players: names.map((name) => ({ name, score: 0 })),
+    actor: 0,
+    current: null,
+  }
+}
+
+/**
+ * `guesser` named the word: they get a point, act out the next one, and the
+ * card turns face down. The actor can't guess their own word.
+ */
+export function markGuessed(state: CrocodileState, guesser: number): CrocodileState {
+  if (state.current === null || guesser === state.actor || !state.players[guesser]) return state
+  return {
+    ...state,
+    players: state.players.map((player, index) =>
+      index === guesser ? { ...player, score: player.score + 1 } : player,
+    ),
+    actor: guesser,
+    current: null,
+  }
+}
+
+/** Ends the game and shows the results. An open word is put back. */
+export function endGame(state: CrocodileState): CrocodileState {
+  return { ...state, phase: 'over', current: null }
+}
+
+/** Same players, scores back to zero. */
+export function playAgain(state: CrocodileState): CrocodileState {
+  return startGame(
+    state,
+    state.players.map((player) => player.name),
+  )
+}
+
+/** Back to the player list. */
+export function changePlayers(state: CrocodileState): CrocodileState {
+  return { ...state, phase: 'setup', current: null }
 }
 
 /** Changes difficulty. An open card gets a new word from the chosen level right away. */
@@ -79,9 +133,4 @@ export function chooseLevel(
 ): CrocodileState {
   const next = { ...state, level }
   return state.current === null ? next : draw(next, words, random)
-}
-
-/** Clears the score and reshuffles every deck. Keeps the chosen level. */
-export function reset(state: CrocodileState): CrocodileState {
-  return { ...initialState, level: state.level }
 }

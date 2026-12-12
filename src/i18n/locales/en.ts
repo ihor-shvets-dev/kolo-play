@@ -53,6 +53,28 @@ export const en = {
     comingSoonDescription: "We're still building this game. Check back soon!",
     backToGames: 'Back to games',
   },
+  players: {
+    lead: 'This game takes {{min}} to {{max}} players.',
+    shared: 'The list is saved for every game.',
+    placeholder: 'Player {{number}}',
+    label: 'Player {{number}} name',
+    remove: 'Remove player {{number}}',
+    add: 'Add a player',
+    cancel: 'Cancel',
+    errors: {
+      duplicateNames: 'Players need different names.',
+      tooMany: 'This game takes up to {{max}} players. Remove someone to start.',
+    },
+  },
+  results: {
+    win: { label: 'Winner', summary: 'Points: {{count}}' },
+    draw: { label: 'Draw', summary: 'Points each: {{count}}' },
+    noPoints: { label: 'Game over', title: 'No winner', summary: 'Nobody scored' },
+    and: ' and ',
+    table: 'Final scores',
+    rounds: 'Rounds: {{count}}',
+    endedEarly: 'ended early',
+  },
   crocodile: {
     levels: {
       label: 'Word difficulty',
@@ -71,10 +93,22 @@ export const en = {
       closedLabel: 'Face-down card. Tap the card to see the word. Only the person acting looks',
       wordLabel: 'Word: {{word}}',
     },
+    rules:
+      'One player acts out a word without a sound. Whoever guesses it gets a point and acts next.',
+    setup: {
+      title: 'Who’s playing?',
+      start: 'Start game',
+    },
+    actor: 'Acting: {{name}}',
     guessed: 'Got it!',
     skip: 'Another word',
-    score: 'Guessed: {{score}}',
-    reset: 'Start over',
+    whoGuessed: 'Who guessed it?',
+    scores: 'Scores',
+    end: {
+      button: 'End game',
+      playAgain: 'Play again with the same players',
+      changePlayers: 'Change players',
+    },
   },
   whosCloser: {
     tagline: 'A quiz where every answer is a number. Nobody knows for sure, so go with your gut.',
@@ -104,11 +138,6 @@ export const en = {
     stepCount: '{{current}}/3',
     players: {
       title: 'Players',
-      placeholder: 'Player {{number}}',
-      label: 'Player {{number}} name',
-      remove: 'Remove player {{number}}',
-      add: 'Add player',
-      clear: 'Clear name',
     },
     teams: {
       title: 'Teams',
@@ -152,7 +181,6 @@ export const en = {
       start: 'Start game',
     },
     errors: {
-      duplicatePlayers: 'Players need different names.',
       duplicateTeams: 'Teams need different names.',
       noCategories: 'Pick at least one category.',
     },
@@ -217,13 +245,6 @@ export const en = {
       toWinner: '🏆 See the winner',
     },
     end: {
-      winner: 'Winner',
-      winners: 'Winners',
-      noWinner: 'No winner',
-      noPoints: 'Nobody scored a single point',
-      summary: '{{points}} points · {{rounds}} rounds',
-      and: ' and ',
-      finalTable: 'Final scores',
       playAgain: 'Play again with the same players',
       changeSettings: 'Change settings',
     },
@@ -420,11 +441,6 @@ export const en = {
     stepCount: 'Step {{current}} of 2',
     players: {
       title: 'Who’s playing?',
-      lead: 'Add 2 to 12 players.',
-      label: 'Player {{number}} name',
-      placeholder: 'Player {{number}}',
-      remove: 'Remove player {{number}}',
-      add: 'Add a player',
     },
     settings: {
       title: 'Game settings',
@@ -456,7 +472,6 @@ export const en = {
       misc: 'Mixed bag',
     },
     errors: {
-      duplicateNames: 'Players need different names.',
       noGroups: 'Pick at least one group of categories.',
     },
     game: {
@@ -491,15 +506,6 @@ export const en = {
       confirm: 'End game',
     },
     end: {
-      winner: 'Winner',
-      draw: 'Draw',
-      over: 'Game over',
-      noWinner: 'No winner',
-      and: ' and ',
-      summary: 'Points: {{points}} · Rounds: {{rounds}}',
-      endedEarly: 'ended early',
-      drawSummary: '{{points}} each · Rounds: {{rounds}}',
-      noPoints: 'Nobody scored · Rounds: {{rounds}}',
       rematch: 'Rematch with the same players',
       newGame: 'New game',
       backToGame: 'Back to the game',
@@ -507,6 +513,16 @@ export const en = {
     },
   },
   guessTheWord: {
+    players: {
+      rules: 'Guess the hidden word letter by letter. Whoever names it gets a point.',
+      title: 'Who’s playing?',
+      start: 'Choose a theme',
+      whoGuessed: 'Who guessed it?',
+      scores: 'Scores',
+      end: 'End game',
+      playAgain: 'Play again with the same players',
+      change: 'Change players',
+    },
     chooseTheme: 'Pick a theme to play',
     backToGame: 'Back to the game',
     randomTheme: { name: 'Random theme', note: 'a word from any theme' },
@@ -531,7 +547,6 @@ export const en = {
     host: 'For the host',
     menu: 'Menu',
     newWord: 'New word',
-    nextWord: 'Next word',
     keyboardTip: 'On a laptop, just type the letters.',
     result: {
       whole: 'They got the whole word!',
@@ -564,6 +579,10 @@ export const en = {
     },
   },
   whoAmI: {
+    results: {
+      newGame: 'New game',
+      back: 'Back to the menu',
+    },
     tagline: 'A game for the whole family. Everyone sees the word except you.',
     modes: {
       fast: {
@@ -586,15 +605,14 @@ export const en = {
       clear: 'Clear',
       empty: 'The result of every round will show up here.',
       player: 'Player',
-      fast: 'Against the clock, {{seconds}} s',
-      yesNo: 'Yes or no: {{word}}',
-      guessed: 'Guessed: {{count}}',
-      notGuessed: 'Not guessed',
+      rounds: 'Rounds: {{count}}',
+      points: 'Points: {{count}}',
+      winner: 'See the winner',
     },
     setup: {
       back: 'Back',
       name: 'Who is guessing',
-      namePlaceholder: 'Player name',
+      editPlayers: 'Edit the player list',
       topics: 'Categories',
       customLabel: 'Your words',
       customPlaceholder: 'Grandma, Our cat Whiskers, The cottage…',
