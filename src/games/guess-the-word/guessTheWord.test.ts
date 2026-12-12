@@ -20,6 +20,10 @@ const bank: WordBank = {
   nature: ['sun'],
   transport: ['bus'],
   jobs: ['chef'],
+  sport: ['golf'],
+  school: ['desk'],
+  clothes: ['hat'],
+  space: ['moon'],
 }
 
 describe('guess the word', () => {
@@ -62,7 +66,7 @@ describe('guess the word', () => {
 
     const any = drawWord({}, null, bank, () => 0.99)
     expect(any.round.theme).not.toBe('own')
-    expect(any.decks.all).toHaveLength(6)
+    expect(any.decks.all).toHaveLength(Object.values(bank).flat().length - 1)
   })
 
   it('checks words players type in', () => {

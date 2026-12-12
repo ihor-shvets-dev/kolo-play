@@ -8,7 +8,18 @@
  */
 import { shuffle, type RandomSource } from '../shared/shuffle'
 
-export const THEMES = ['animals', 'food', 'home', 'nature', 'transport', 'jobs'] as const
+export const THEMES = [
+  'animals',
+  'food',
+  'home',
+  'nature',
+  'transport',
+  'jobs',
+  'sport',
+  'school',
+  'clothes',
+  'space',
+] as const
 export type ThemeId = (typeof THEMES)[number]
 
 export type WordBank = Readonly<Record<ThemeId, readonly string[]>>
