@@ -13,14 +13,21 @@ function memoryStorage(initial: string | null = null) {
 }
 
 describe('who am I storage', () => {
-  it('round-trips settings, scores and used words', () => {
+  it('round-trips settings, the game in progress and used words', () => {
     const storage = memoryStorage()
     const saved: SavedWhoAmI = {
-      settings: { topics: ['food', 'custom'], duration: 90, custom: 'Grandma', name: 'Ira' },
-      board: [
-        { mode: 'fast', name: 'Ira', duration: 90, guessed: 7 },
-        { mode: 'yesNo', name: '', word: 'Cat', guessed: true, ms: 42_000 },
-      ],
+      settings: {
+        topics: ['food', 'custom'],
+        duration: 90,
+        custom: 'Grandma',
+        targets: { fast: 20, yesNo: 5 },
+      },
+      match: {
+        mode: 'yesNo',
+        target: 5,
+        players: ['Ira', 'Petro'],
+        turns: [{ guessed: 1, ms: 42_000 }],
+      },
       used: ['Cat'],
     }
     saveWhoAmI(saved, storage)
@@ -30,20 +37,20 @@ describe('who am I storage', () => {
   it('drops anything that does not fit', () => {
     const storage = memoryStorage(
       JSON.stringify({
-        settings: { topics: ['food', 'space'], duration: 45, custom: 3 },
-        board: [{ mode: 'fast', guessed: 'many' }, null],
+        settings: { topics: ['food', 'space'], duration: 45, custom: 3, targets: { fast: 11 } },
+        match: { mode: 'fast', target: 10, players: ['Ira', 'Petro'], turns: [{ guessed: -1 }] },
         used: ['Cat', 4],
       }),
     )
     expect(loadWhoAmI(storage)).toEqual({
       settings: { ...defaultSettings, topics: ['food'] },
-      board: [],
+      match: null,
       used: ['Cat'],
     })
   })
 
   it('falls back to defaults when nothing is saved or the data is broken', () => {
     expect(loadWhoAmI(memoryStorage()).settings).toEqual(defaultSettings)
-    expect(loadWhoAmI(memoryStorage('{oops')).board).toEqual([])
+    expect(loadWhoAmI(memoryStorage('{oops')).match).toBeNull()
   })
 })
