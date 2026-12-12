@@ -1,22 +1,31 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addResult,
+  addTurn,
   checkSetup,
   countGuessed,
+  currentGuesser,
+  currentLap,
   dealDeck,
   defaultSettings,
-  fastResult,
+  fastTurn,
+  finishedLap,
   formatTime,
+  isOver,
+  lapWinner,
   markUsed,
-  nextGuesser,
+  matchScores,
   parseCustom,
-  replaceLastResult,
+  rematch,
+  replaceLastTurn,
+  scoreboard,
+  startMatch,
   toggleAnswer,
   toggleTopic,
-  totals,
   wordAt,
   wordPool,
+  type Match,
   type Settings,
+  type Turn,
   type WordLists,
 } from './whoAmI'
 
@@ -80,10 +89,7 @@ describe('who am I rules', () => {
     expect(countGuessed(fixed)).toBe(2)
     expect(answers[1]?.guessed).toBe(false)
 
-    const board = addResult([], fastResult(settings({ name: 'Ira' }), answers))
-    expect(replaceLastResult(board, fastResult(settings({ name: 'Ira' }), fixed))).toEqual([
-      { mode: 'fast', name: 'Ira', duration: 60, guessed: 2 },
-    ])
+    expect(fastTurn(fixed, 60)).toEqual({ guessed: 2, ms: 60_000 })
   })
 
   it('formats times as minutes and seconds', () => {
@@ -92,24 +98,72 @@ describe('who am I rules', () => {
   })
 })
 
-describe('scores per player', () => {
-  it('adds fast words and yes/no hits per player, with yes/no time as a tie-break', () => {
-    const board = [
-      { mode: 'fast' as const, name: 'Оля', duration: 60, guessed: 4 },
-      { mode: 'yesNo' as const, name: 'Петро', word: 'Кіт', guessed: true, ms: 30_000 },
-      { mode: 'yesNo' as const, name: 'Оля', word: 'Пес', guessed: false, ms: 90_000 },
-      { mode: 'yesNo' as const, name: 'Петро', word: 'Ключ', guessed: true, ms: 15_000 },
-    ]
-    expect(totals(board)).toEqual([
-      { name: 'Оля', score: 4, time: 0, rounds: 2 },
-      { name: 'Петро', score: 2, time: 45_000, rounds: 2 },
-    ])
+const play = (match: Match, turns: Turn[]) => turns.reduce(addTurn, match)
+const hit = (ms: number): Turn => ({ guessed: 1, ms })
+const miss: Turn = { guessed: 0, ms: 90_000 }
+
+describe('a game to the target', () => {
+  const names = ['Оля', 'Петро', 'Іра']
+
+  it('starts with a random player and goes round the table', () => {
+    const match = startMatch(names, 'fast', 10, () => 0.5)
+    expect(match.players).toEqual(['Петро', 'Іра', 'Оля'])
+    expect(currentGuesser(match)).toBe('Петро')
+
+    const later = play(match, [hit(60_000), hit(60_000), hit(60_000), hit(60_000)])
+    expect(currentGuesser(later)).toBe('Іра')
+    expect(currentLap(later)).toBe(2)
   })
 
-  it('passes the phone round the table', () => {
-    const names = ['Оля', 'Петро', 'Іра']
-    expect(nextGuesser(names, 'Оля')).toBe('Петро')
-    expect(nextGuesser(names, 'Іра')).toBe('Оля')
-    expect(nextGuesser(names, 'Хтось')).toBe('Оля')
+  it('counts every word guessed against the clock', () => {
+    const match = play(startMatch(names, 'fast', 10, first), [
+      { guessed: 4, ms: 60_000 },
+      { guessed: 6, ms: 60_000 },
+      { guessed: 2, ms: 60_000 },
+      { guessed: 3, ms: 60_000 },
+    ])
+    expect(matchScores(match)).toEqual([7, 6, 2])
+    expect(scoreboard(match)[0]).toEqual({ name: 'Оля', score: 7 })
+  })
+
+  it('lets the guesser fix the newest turn', () => {
+    const match = play(startMatch(names, 'fast', 10, first), [{ guessed: 4, ms: 60_000 }])
+    expect(matchScores(replaceLastTurn(match, { guessed: 5, ms: 60_000 }))).toEqual([5, 0, 0])
+  })
+
+  it('gives yes or no points to the fastest guesser of each lap', () => {
+    expect(lapWinner([hit(40_000), hit(25_000), miss])).toBe(1)
+    expect(lapWinner([miss, miss])).toBeNull()
+
+    const match = play(startMatch(names, 'yesNo', 3, first), [
+      hit(40_000),
+      hit(25_000),
+      miss,
+      miss,
+      miss,
+      miss,
+      hit(50_000),
+    ])
+    expect(matchScores(match)).toEqual([0, 1, 0])
+    expect(finishedLap(match)).toBeNull()
+  })
+
+  it('ends at the end of the lap in which someone reaches the target', () => {
+    let match = play(startMatch(names, 'fast', 10, first), [{ guessed: 11, ms: 60_000 }])
+    expect(isOver(match)).toBe(false)
+    match = play(match, [
+      { guessed: 12, ms: 60_000 },
+      { guessed: 1, ms: 60_000 },
+    ])
+    expect(finishedLap(match)).toHaveLength(3)
+    expect(isOver(match)).toBe(true)
+    expect(matchScores(match)).toEqual([11, 12, 1])
+  })
+
+  it('plays again with the same players from zero', () => {
+    const match = play(startMatch(names, 'yesNo', 5, first), [hit(1000)])
+    const again = rematch(match, () => 0.9)
+    expect(again).toMatchObject({ mode: 'yesNo', target: 5, turns: [] })
+    expect(again.players).toEqual(['Іра', 'Оля', 'Петро'])
   })
 })

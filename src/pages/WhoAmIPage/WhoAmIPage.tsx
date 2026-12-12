@@ -2,39 +2,50 @@ import { HomeScreen } from './HomeScreen'
 import { FastResultScreen, WinnerScreen, YesNoResultScreen } from './ResultScreens'
 import { SetupScreen } from './SetupScreen'
 import { StageScreen } from './StageScreen'
+import { TurnScreen } from './TurnScreen'
 import { useWhoAmI } from './useWhoAmI'
 
 /**
- * «Хто я?»: pick a mode, set up the round, then turn the phone towards the
- * other players. Ported from the original prototype.
+ * «Хто я?»: pick a mode, set up the game in three steps, then players take
+ * turns guessing until someone reaches the target. Ported from the original
+ * prototype.
  */
 export function WhoAmIPage() {
   const game = useWhoAmI()
-  const { screen } = game
+  const { screen, match } = game
+
+  if (screen.name === 'setup') {
+    return <SetupScreen game={game} mode={screen.mode} step={screen.step} />
+  }
+  if (!match || screen.name === 'home') return <HomeScreen game={game} />
 
   switch (screen.name) {
-    case 'setup':
-      return <SetupScreen game={game} mode={screen.mode} error={screen.error} />
     case 'stage':
       return (
         <StageScreen
-          mode={screen.mode}
+          mode={match.mode}
           deck={screen.deck}
           duration={game.settings.duration}
           onFinishFast={game.finishFast}
           onFinishYesNo={game.finishYesNo}
-          onQuit={() => game.openSetup(screen.mode)}
+          onQuit={game.quitTurn}
         />
       )
     case 'fastResult':
-      return <FastResultScreen game={game} answers={screen.answers} />
+      return <FastResultScreen game={game} match={match} answers={screen.answers} />
     case 'yesNoResult':
       return (
-        <YesNoResultScreen game={game} word={screen.word} guessed={screen.guessed} ms={screen.ms} />
+        <YesNoResultScreen
+          game={game}
+          match={match}
+          word={screen.word}
+          guessed={screen.guessed}
+          ms={screen.ms}
+        />
       )
     case 'results':
-      return <WinnerScreen game={game} />
+      return <WinnerScreen game={game} match={match} />
     default:
-      return <HomeScreen game={game} />
+      return <TurnScreen game={game} match={match} />
   }
 }
