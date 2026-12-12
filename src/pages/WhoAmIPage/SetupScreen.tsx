@@ -15,68 +15,84 @@ import {
   DURATIONS,
   MAX_CUSTOM_LENGTH,
   parseCustom,
+  TARGETS,
   TOPICS,
   type Mode,
   type SetupError,
 } from '../../games/who-am-i/whoAmI'
 import styles from './WhoAmIPage.module.css'
-import type { WhoAmI } from './useWhoAmI'
+import { MIN_PLAYERS, type SetupStep, type WhoAmI } from './useWhoAmI'
+
+const STEPS: readonly SetupStep[] = ['players', 'topics', 'rules']
 
 interface SetupScreenProps {
   game: WhoAmI
   mode: Mode
-  error: SetupError | PlayersError | null
+  step: SetupStep
 }
 
-export function SetupScreen({ game, mode, error }: SetupScreenProps) {
+/** Three steps before the game: players, categories, then the target and timer. */
+export function SetupScreen({ game, mode, step }: SetupScreenProps) {
   const { t } = useTranslation()
-  const { settings, lists, update } = game
-  const hasCustom = settings.topics.includes('custom')
-  const [editingPlayers, setEditingPlayers] = useState(false)
+  const [error, setError] = useState<SetupError | PlayersError | null>(null)
+  const index = STEPS.indexOf(step)
+  const last = index === STEPS.length - 1
+
   const errorText = (code: SetupError | PlayersError) =>
     code === 'duplicateNames' || code === 'tooMany'
       ? t(`players.errors.${code}`, { max: MAX_PLAYERS })
       : t(`whoAmI.setup.${code}`)
 
+  const goTo = (next: SetupStep | undefined) => {
+    setError(null)
+    if (next) game.openSetup(mode, next)
+    else game.home()
+  }
+
+  const goForward = () => {
+    const stepError = game.checkStep(step)
+    if (stepError) return setError(stepError)
+    if (last) game.start(mode)
+    else goTo(STEPS[index + 1])
+  }
+
   return (
     <ScreenLayout
-      header={<StepHeader title={t(`whoAmI.modes.${mode}.title`)} onBack={game.home} />}
+      header={
+        <StepHeader
+          title={t(`whoAmI.setup.${step}`)}
+          step={{ current: index + 1, total: STEPS.length }}
+          onBack={() => goTo(STEPS[index - 1])}
+        />
+      }
       footer={
         <>
           {error && <FormError>{errorText(error)}</FormError>}
-          <Button
-            className={mode === 'fast' ? undefined : styles.primarySun}
-            onClick={() => game.start(mode)}
-          >
-            {t('whoAmI.setup.start')}
+          <Button className={mode === 'fast' ? undefined : styles.primarySun} onClick={goForward}>
+            {last ? t('whoAmI.setup.start') : t('ui.next')}
           </Button>
         </>
       }
     >
-      <p className={styles.lead}>{t(`whoAmI.modes.${mode}.intro`)}</p>
-
-      <SettingsSection
-        title={t('whoAmI.setup.name')}
-        aside={
-          <button
-            type="button"
-            className={styles.link}
-            aria-expanded={editingPlayers}
-            onClick={() => setEditingPlayers(!editingPlayers)}
-          >
-            {t('whoAmI.setup.editPlayers')}
-          </button>
-        }
-      >
-        <OptionGroup
-          label={t('whoAmI.setup.name')}
-          value={game.guesser}
-          options={game.names.map((name) => ({ value: name, label: name }))}
-          onChange={game.pickGuesser}
+      {step === 'players' && (
+        <PlayerList
+          minPlayers={MIN_PLAYERS}
+          maxPlayers={MAX_PLAYERS}
+          onEdit={() => setError(null)}
         />
-        {editingPlayers && <PlayerList minPlayers={2} maxPlayers={MAX_PLAYERS} />}
-      </SettingsSection>
+      )}
+      {step === 'topics' && <TopicsStep game={game} onEdit={() => setError(null)} />}
+      {step === 'rules' && <RulesStep game={game} mode={mode} />}
+    </ScreenLayout>
+  )
+}
 
+function TopicsStep({ game, onEdit }: { game: WhoAmI; onEdit: () => void }) {
+  const { t } = useTranslation()
+  const { settings, lists, update } = game
+
+  return (
+    <>
       <CategoryPicker
         title={t('whoAmI.setup.topics')}
         items={CATEGORIES.map((topic) => ({
@@ -93,11 +109,12 @@ export function SetupScreen({ game, mode, error }: SetupScreenProps) {
           },
         ]}
         selected={settings.topics}
-        onChange={(topics) =>
+        onChange={(topics) => {
+          onEdit()
           update({ ...settings, topics: TOPICS.filter((topic) => topics.includes(topic)) })
-        }
+        }}
       />
-      {hasCustom && (
+      {settings.topics.includes('custom') && (
         <TextField
           multiline
           label={t('whoAmI.setup.customLabel')}
@@ -105,10 +122,34 @@ export function SetupScreen({ game, mode, error }: SetupScreenProps) {
           maxLength={MAX_CUSTOM_LENGTH}
           placeholder={t('whoAmI.setup.customPlaceholder')}
           value={settings.custom}
-          onChange={(event) => update({ ...settings, custom: event.target.value })}
+          onChange={(event) => {
+            onEdit()
+            update({ ...settings, custom: event.target.value })
+          }}
         />
       )}
+    </>
+  )
+}
 
+function RulesStep({ game, mode }: { game: WhoAmI; mode: Mode }) {
+  const { t } = useTranslation()
+  const { settings, update } = game
+  const targetLabel = t(`whoAmI.setup.target.${mode}`)
+
+  return (
+    <>
+      <p className={styles.lead}>{t(`whoAmI.modes.${mode}.intro`)}</p>
+      <SettingsSection title={targetLabel}>
+        <OptionGroup
+          label={targetLabel}
+          value={settings.targets[mode]}
+          options={TARGETS[mode].map((target) => ({ value: target, label: String(target) }))}
+          onChange={(target) =>
+            update({ ...settings, targets: { ...settings.targets, [mode]: target } })
+          }
+        />
+      </SettingsSection>
       {mode === 'fast' && (
         <SettingsSection title={t('whoAmI.setup.duration')}>
           <OptionGroup
@@ -122,6 +163,6 @@ export function SetupScreen({ game, mode, error }: SetupScreenProps) {
           />
         </SettingsSection>
       )}
-    </ScreenLayout>
+    </>
   )
 }

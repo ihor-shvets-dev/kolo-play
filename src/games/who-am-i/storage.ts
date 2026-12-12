@@ -1,77 +1,90 @@
+import { MAX_NAME_LENGTH, MAX_PLAYERS } from '../../players/players'
 import {
   defaultSettings,
   DURATIONS,
   MAX_CUSTOM_LENGTH,
-  MAX_NAME_LENGTH,
+  TARGETS,
   TOPICS,
-  type Result,
+  type Match,
+  type Mode,
   type Settings,
+  type Turn,
 } from './whoAmI'
 
 const STORAGE_KEY = 'kolo-play.who-am-i'
+const MODES: readonly Mode[] = ['fast', 'yesNo']
 
 export interface SavedWhoAmI {
   settings: Settings
-  /** Tonight's scoreboard. */
-  board: Result[]
+  /** The game in progress, so a reload or a phone call doesn't lose it. */
+  match: Match | null
   /** Words already shown, so they don't come back too soon. */
   used: string[]
 }
 
-const empty: SavedWhoAmI = { settings: defaultSettings, board: [], used: [] }
+const empty: SavedWhoAmI = { settings: defaultSettings, match: null, used: [] }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
+const isMode = (value: unknown): value is Mode => MODES.some((mode) => mode === value)
+
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.slice(0, max) : '')
+
+const isCount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0
+
+function readTarget(mode: Mode, value: unknown): number {
+  return TARGETS[mode].find((target) => target === value) ?? defaultSettings.targets[mode]
+}
 
 function readSettings(value: unknown): Settings {
   if (!isRecord(value)) return defaultSettings
   const saved: unknown[] = Array.isArray(value.topics) ? value.topics : []
   const duration = DURATIONS.find((seconds) => seconds === value.duration)
+  const targets = isRecord(value.targets) ? value.targets : {}
   return {
     topics: Array.isArray(value.topics)
       ? TOPICS.filter((topic) => saved.includes(topic))
       : defaultSettings.topics,
     duration: duration ?? defaultSettings.duration,
     custom: text(value.custom, MAX_CUSTOM_LENGTH),
-    name: text(value.name, MAX_NAME_LENGTH),
+    targets: { fast: readTarget('fast', targets.fast), yesNo: readTarget('yesNo', targets.yesNo) },
   }
 }
 
-function readResult(value: unknown): Result | null {
-  if (!isRecord(value)) return null
-  const name = text(value.name, MAX_NAME_LENGTH)
-  if (
-    value.mode === 'fast' &&
-    typeof value.duration === 'number' &&
-    typeof value.guessed === 'number'
-  ) {
-    return { mode: 'fast', name, duration: value.duration, guessed: value.guessed }
-  }
-  if (
-    value.mode === 'yesNo' &&
-    typeof value.word === 'string' &&
-    typeof value.guessed === 'boolean' &&
-    typeof value.ms === 'number'
-  ) {
-    return { mode: 'yesNo', name, word: value.word, guessed: value.guessed, ms: value.ms }
-  }
-  return null
+function readTurn(value: unknown): Turn | null {
+  return isRecord(value) && isCount(value.guessed) && isCount(value.ms)
+    ? { guessed: value.guessed, ms: value.ms }
+    : null
 }
 
-/** Reads saved settings, scores and used words, dropping anything that doesn't fit. */
+function readMatch(value: unknown): Match | null {
+  if (!isRecord(value) || !isMode(value.mode)) return null
+  const players = Array.isArray(value.players) ? value.players : []
+  const turns = Array.isArray(value.turns) ? value.turns.map(readTurn) : []
+  const names = players.filter((name): name is string => typeof name === 'string')
+  if (names.length < 2 || names.length > MAX_PLAYERS || names.length !== players.length) return null
+  if (turns.some((turn) => turn === null)) return null
+  return {
+    mode: value.mode,
+    target: readTarget(value.mode, value.target),
+    players: names.map((name) => name.slice(0, MAX_NAME_LENGTH)),
+    turns: turns.filter((turn): turn is Turn => turn !== null),
+  }
+}
+
+/** Reads saved settings, the game in progress and used words, dropping anything that doesn't fit. */
 export function loadWhoAmI(
   storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
 ): SavedWhoAmI {
   try {
     const raw: unknown = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null')
     if (!isRecord(raw)) return empty
-    const board = Array.isArray(raw.board) ? raw.board.map(readResult) : []
     const used = Array.isArray(raw.used) ? raw.used : []
     return {
       settings: readSettings(raw.settings),
-      board: board.filter((result): result is Result => result !== null),
+      match: readMatch(raw.match),
       used: used.filter((word): word is string => typeof word === 'string'),
     }
   } catch {
