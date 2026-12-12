@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test'
 
-test('guess the word: the host hides a word and the table guesses it', async ({ page }) => {
+test('guess the word: the host hides a word, a player guesses it and wins', async ({ page }) => {
   await page.goto('/games/guess-the-word')
+
+  // Players come from the shared list.
+  await page.getByRole('textbox', { name: 'Ім’я гравця 1' }).fill('Оля')
+  await page.getByRole('textbox', { name: 'Ім’я гравця 2' }).fill('Петро')
+  await page.getByRole('button', { name: 'Обрати тему' }).click()
   await expect(page.getByText('Оберіть тему для гри')).toBeVisible()
 
   // The host types a secret word.
@@ -20,7 +25,15 @@ test('guess the word: the host hides a word and the table guesses it', async ({ 
   await expect(page.getByRole('heading', { name: 'Вгадали!' })).toBeVisible()
   await expect(page.getByText('Слово «МАМА». Помилок по дорозі: 1.')).toBeVisible()
 
-  // The next word comes from a theme.
-  await page.getByRole('button', { name: 'Наступне слово' }).click()
+  // Петро named it: he gets the point and the next word comes from a theme.
+  await page.getByRole('button', { name: 'Хто вгадав?' }).click()
+  await page
+    .getByRole('dialog', { name: 'Хто вгадав?' })
+    .getByRole('button', { name: /Петро/ })
+    .click()
   await expect(page.getByRole('heading', { name: 'Вгадали!' })).toBeHidden()
+  await expect(page.getByRole('list', { name: 'Рахунок' })).toContainText('Петро 1')
+
+  await page.getByRole('button', { name: 'Завершити гру' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Петро' })).toBeVisible()
 })

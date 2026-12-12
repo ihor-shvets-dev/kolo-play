@@ -47,3 +47,30 @@ export function outcome(players: readonly Scored[]): Outcome {
   if (top.length === 0) return 'noPoints'
   return top.length === 1 ? 'win' : 'draw'
 }
+
+export interface ScoredPlayer {
+  name: string
+  score: number
+}
+
+/** Everyone starts on zero. */
+export function newScoreboard(names: readonly string[]): ScoredPlayer[] {
+  return names.map((name) => ({ name, score: 0 }))
+}
+
+export function addPoint(players: readonly ScoredPlayer[], index: number): ScoredPlayer[] {
+  return players.map((player, i) => (i === index ? { ...player, score: player.score + 1 } : player))
+}
+
+/** Reads a saved scoreboard, or null if anything doesn't check out. */
+export function parseScoreboard(value: unknown, minPlayers: number): ScoredPlayer[] | null {
+  if (!Array.isArray(value) || value.length < minPlayers) return null
+  const players = value.flatMap((player: unknown) => {
+    if (typeof player !== 'object' || player === null) return []
+    const { name, score } = player as Record<string, unknown>
+    return typeof name === 'string' && typeof score === 'number' && Number.isInteger(score)
+      ? [{ name, score }]
+      : []
+  })
+  return players.length === value.length ? players : null
+}

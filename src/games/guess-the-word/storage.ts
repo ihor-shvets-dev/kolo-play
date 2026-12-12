@@ -1,14 +1,22 @@
-import { THEMES, type Decks, type ThemeChoice, type ThemeId } from './guessTheWord'
+import { parseScoreboard, type ScoredPlayer } from '../../players/scoring'
+import { MIN_PLAYERS, THEMES, type Decks, type ThemeChoice, type ThemeId } from './guessTheWord'
 
 const STORAGE_KEY = 'kolo-play.guess-the-word'
 
-/** The last theme and the shuffled decks, so words don't repeat after a reload. The open word is never saved. */
+/**
+ * The last theme, the shuffled decks (so words don't repeat after a reload)
+ * and the scores. The open word is never saved.
+ */
 export interface Saved {
   theme: ThemeChoice
   decks: Decks
+  /** Null until players are picked. */
+  players: ScoredPlayer[] | null
+  /** The game was ended and the results are showing. */
+  over: boolean
 }
 
-export const freshSave: Saved = { theme: null, decks: {} }
+export const freshSave: Saved = { theme: null, decks: {}, players: null, over: false }
 
 function isTheme(value: unknown): value is ThemeId {
   return THEMES.includes(value as ThemeId)
@@ -35,7 +43,13 @@ export function loadGuessTheWord(
         if (valid) decks[key as keyof Decks] = deck as Decks['all']
       }
     }
-    return { theme: isTheme(record.theme) ? record.theme : null, decks }
+    const players = parseScoreboard(record.players, MIN_PLAYERS)
+    return {
+      theme: isTheme(record.theme) ? record.theme : null,
+      decks,
+      players,
+      over: players !== null && record.over === true,
+    }
   } catch {
     return freshSave
   }
