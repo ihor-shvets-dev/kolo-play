@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import type { GameId } from '../../games/registry'
 import { AliasPage } from '../AliasPage/AliasPage'
 import { CrocodilePage } from '../CrocodilePage/CrocodilePage'
+import { GuessTheWordPage } from '../GuessTheWordPage/GuessTheWordPage'
 import { SpyPage } from '../SpyPage/SpyPage'
 import { WhoAmIPage } from '../WhoAmIPage/WhoAmIPage'
 import { WhosCloserPage } from '../WhosCloserPage/WhosCloserPage'
@@ -14,5 +15,6 @@ export const GAME_SCREENS: Partial<Record<GameId, ComponentType>> = {
   spy: SpyPage,
   alias: AliasPage,
   'whos-first': WhosFirstPage,
+  'guess-the-word': GuessTheWordPage,
   'who-am-i': WhoAmIPage,
 }

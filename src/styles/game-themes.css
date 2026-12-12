@@ -90,6 +90,26 @@
   --on-mint: #062015;
 }
 
+/* Guess the Word: fridge-magnet letters, green for hits and red for misses */
+[data-game='guess-the-word'] {
+  --color-accent: #4ccb7a;
+  --color-accent-hover: #66d68e;
+  --color-on-accent: #07210f;
+  --color-accent-2: #ff6b5f;
+  --color-on-accent-2: #1a0705;
+  --gradient-accent: linear-gradient(135deg, #6fdc96 0%, #4ccb7a 50%, #23874a 100%);
+  --glow-accent: 0 0 0 1px rgb(76 203 122 / 0.35), 0 8px 32px -8px rgb(35 135 74 / 0.5);
+  --glow-ambient: rgb(255 90 80 / 0.16);
+  --glow-ambient-top: rgb(76 203 122 / 0.18);
+  /* The magnet letters cycle through five colours */
+  --magnet-1: #ff6b5f;
+  --magnet-2: #64a6ff;
+  --magnet-3: #ffc93d;
+  --magnet-4: #4ccb7a;
+  --magnet-5: #b48ef2;
+  --key-hit: #16301f;
+}
+
 /* Who Am I: violet cards with a sunny yellow, like the prototype */
 [data-game='who-am-i'] {
   --color-accent: #9b5cff;
