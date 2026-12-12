@@ -286,13 +286,14 @@
   width: 54%;
 }
 
-.number {
+.owner {
   margin-top: auto;
-  font-size: 7rem;
+  font-size: clamp(2.5rem, 13vw, 4rem);
   font-weight: 900;
-  line-height: 0.85;
-  letter-spacing: -0.04em;
-  opacity: 0.16;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  opacity: 0.55;
 }
 
 .hint {

@@ -7,6 +7,8 @@ import { useLocationName } from './useLocationName'
 
 interface DealScreenProps {
   deal: Deal
+  /** Player names, in dealing order. */
+  names: readonly string[]
   onDone: () => void
   onExit: () => void
 }
@@ -24,7 +26,7 @@ function prefersMotion(): boolean {
 }
 
 /** Pass-the-phone dealing: each player opens their card, reads it and closes it. */
-export function DealScreen({ deal, onDone, onExit }: DealScreenProps) {
+export function DealScreen({ deal, names, onDone, onExit }: DealScreenProps) {
   const { t } = useTranslation()
   const { name } = useLocationName()
   const [player, setPlayer] = useState(0)
@@ -61,12 +63,13 @@ export function DealScreen({ deal, onDone, onExit }: DealScreenProps) {
   }
 
   const number = player + 1
+  const playerName = names[player] ?? String(number)
   const spy = isSpy(deal, player)
   const category = categoryOf(deal.location)
   const cardsLeft = Math.min(deal.players - player - 1, 3)
   const label =
     card === 'closed'
-      ? t('spy.cardClosed', { number })
+      ? t('spy.cardClosed', { name: playerName })
       : spy
         ? t('spy.openSpyLabel')
         : t('spy.openLocationLabel', { location: name(deal.location) })
@@ -85,7 +88,7 @@ export function DealScreen({ deal, onDone, onExit }: DealScreenProps) {
         <h1 className={styles.who}>
           <Trans
             i18nKey="spy.progress"
-            values={{ current: number, total: deal.players }}
+            values={{ name: playerName, current: number, total: deal.players }}
             components={{ b: <strong /> }}
           />
         </h1>
@@ -120,14 +123,14 @@ export function DealScreen({ deal, onDone, onExit }: DealScreenProps) {
               <i />
               <i />
             </span>
-            <span className={styles.number}>{number}</span>
+            <span className={styles.owner}>{playerName}</span>
             <span className={styles.hint}>{t('spy.tapToOpen')}</span>
           </span>
           <span className={`${styles.face} ${styles.back}`} aria-hidden="true">
             {card !== 'closed' &&
               (spy ? (
                 <>
-                  <span className={styles.label}>{t('spy.player', { number })}</span>
+                  <span className={styles.label}>{playerName}</span>
                   <span className={styles.stamp}>
                     {t('spy.spyStamp')}
                     <small>{t('spy.spyUnknown')}</small>
@@ -137,7 +140,9 @@ export function DealScreen({ deal, onDone, onExit }: DealScreenProps) {
                 </>
               ) : (
                 <>
-                  <span className={styles.label}>{t('spy.yourLocation', { number })}</span>
+                  <span className={styles.label}>
+                    {t('spy.yourLocation', { name: playerName })}
+                  </span>
                   <span className={styles.place}>{name(deal.location)}</span>
                   <span className={styles.meta}>
                     {category && t('spy.category', { category: t(`spy.categories.${category}`) })}
