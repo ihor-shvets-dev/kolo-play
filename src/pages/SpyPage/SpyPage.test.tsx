@@ -94,4 +94,19 @@ describe('SpyPage', () => {
     openSpy(seven)
     expect(screen.getByRole('status', { name: 'Шпигуни' })).toHaveTextContent('2')
   })
+
+  it('deals with the Space bar and asks before Esc leaves', async () => {
+    const { user } = openSpy()
+    await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
+
+    await user.keyboard(' ')
+    expect(screen.getByRole('button', { name: /^(Ти шпигун|Локація: .+)$/ })).toBeInTheDocument()
+    await user.keyboard(' ')
+    expect(
+      screen.getByRole('button', { name: 'Карта: Петро. Натисни, щоб відкрити' }),
+    ).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('alertdialog', { name: 'Перервати роздачу?' })).toBeInTheDocument()
+  })
 })

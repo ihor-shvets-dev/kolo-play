@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useKeyboard } from '../../hooks/useKeyboard'
 import { playerColor } from '../../players/players'
 import styles from './PickPlayerSheet.module.css'
 
@@ -22,13 +22,10 @@ export function PickPlayerSheet({
 }: PickPlayerSheetProps) {
   const { t } = useTranslation()
 
-  useEffect(() => {
-    const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCancel()
-    }
-    window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
-  }, [onCancel])
+  useKeyboard((event) => {
+    if (event.key === 'Escape') onCancel()
+    else return false
+  })
 
   return (
     <div className={styles.backdrop}>

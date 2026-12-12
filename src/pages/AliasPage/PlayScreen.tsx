@@ -8,6 +8,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
 import type { Game, Round } from '../../games/alias/alias'
+import { useKeyboard } from '../../hooks/useKeyboard'
 import styles from './AliasPage.module.css'
 import { prefersReducedMotion, sounds } from './feedback'
 import type { Alias } from './useAlias'
@@ -126,18 +127,12 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
     }, LEAVE_MS)
   }
 
-  useEffect(() => {
-    const handle = (event: KeyboardEvent) => {
-      if (counting) return
-      if (event.key === 'ArrowUp' && !paused) commit(true)
-      else if (event.key === 'ArrowDown' && !paused) commit(false)
-      else if (event.key === ' ' || event.key === 'Escape') setPaused((value) => !value)
-      else return
-      event.preventDefault()
-    }
-    window.addEventListener('keydown', handle)
-    return () => window.removeEventListener('keydown', handle)
-  })
+  useKeyboard((event) => {
+    if (event.key === 'ArrowUp' && !paused) commit(true)
+    else if (event.key === 'ArrowDown' && !paused) commit(false)
+    else if (event.key === ' ' || event.key === 'Escape') setPaused((value) => !value)
+    else return false
+  }, !counting)
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!canAnswer) return

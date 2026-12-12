@@ -189,7 +189,8 @@
   position: relative;
   width: min(100%, 20.5rem);
   height: min(64vh, 31rem);
-  margin: var(--space-4) auto 0;
+  /* Bottom room for the tilted cards underneath. */
+  margin: var(--space-4) auto var(--space-6);
   perspective: 1200px;
 }
 
