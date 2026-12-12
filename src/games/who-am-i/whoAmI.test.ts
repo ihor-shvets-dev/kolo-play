@@ -8,10 +8,12 @@ import {
   fastResult,
   formatTime,
   markUsed,
+  nextGuesser,
   parseCustom,
   replaceLastResult,
   toggleAnswer,
   toggleTopic,
+  totals,
   wordAt,
   wordPool,
   type Settings,
@@ -85,5 +87,27 @@ describe('who am I rules', () => {
   it('formats times as minutes and seconds', () => {
     expect(formatTime(0)).toBe('0:00')
     expect(formatTime(65_900)).toBe('1:05')
+  })
+})
+
+describe('scores per player', () => {
+  it('adds fast words and yes/no hits per player, with yes/no time as a tie-break', () => {
+    const board = [
+      { mode: 'fast' as const, name: 'Оля', duration: 60, guessed: 4 },
+      { mode: 'yesNo' as const, name: 'Петро', word: 'Кіт', guessed: true, ms: 30_000 },
+      { mode: 'yesNo' as const, name: 'Оля', word: 'Пес', guessed: false, ms: 90_000 },
+      { mode: 'yesNo' as const, name: 'Петро', word: 'Ключ', guessed: true, ms: 15_000 },
+    ]
+    expect(totals(board)).toEqual([
+      { name: 'Оля', score: 4, time: 0, rounds: 2 },
+      { name: 'Петро', score: 2, time: 45_000, rounds: 2 },
+    ])
+  })
+
+  it('passes the phone round the table', () => {
+    const names = ['Оля', 'Петро', 'Іра']
+    expect(nextGuesser(names, 'Оля')).toBe('Петро')
+    expect(nextGuesser(names, 'Іра')).toBe('Оля')
+    expect(nextGuesser(names, 'Хтось')).toBe('Оля')
   })
 })

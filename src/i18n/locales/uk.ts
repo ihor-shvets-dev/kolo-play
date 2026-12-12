@@ -579,6 +579,10 @@ export const uk: Translation = {
     },
   },
   whoAmI: {
+    results: {
+      newGame: 'Нова гра',
+      back: 'Назад у меню',
+    },
     tagline: 'Гра для всієї родини. Усі бачать слово, крім тебе.',
     modes: {
       fast: {
@@ -601,15 +605,14 @@ export const uk: Translation = {
       clear: 'Очистити',
       empty: 'Тут з’являться результати кожного раунду.',
       player: 'Гравець',
-      fast: 'На швидкість, {{seconds}} с',
-      yesNo: 'Так чи ні: {{word}}',
-      guessed: 'Вгадано: {{count}}',
-      notGuessed: 'Не вгадано',
+      rounds: 'Раундів: {{count}}',
+      points: 'Балів: {{count}}',
+      winner: 'Хто переміг?',
     },
     setup: {
       back: 'Назад',
       name: 'Хто вгадує',
-      namePlaceholder: 'Ім’я гравця',
+      editPlayers: 'Змінити список гравців',
       topics: 'Категорії',
       customLabel: 'Свої слова',
       customPlaceholder: 'Бабуся, Наш кіт Мурчик, Дача…',

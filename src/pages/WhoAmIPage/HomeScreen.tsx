@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { formatTime, type Mode, type Result } from '../../games/who-am-i/whoAmI'
+import { formatTime, totals, type Mode, type Total } from '../../games/who-am-i/whoAmI'
+import { standings } from '../../players/scoring'
 import styles from './WhoAmIPage.module.css'
 import type { WhoAmI } from './useWhoAmI'
 
@@ -7,6 +8,7 @@ const MODES: readonly Mode[] = ['fast', 'yesNo']
 
 export function HomeScreen({ game }: { game: WhoAmI }) {
   const { t } = useTranslation()
+  const board = totals(game.board)
 
   return (
     <section className={styles.screen}>
@@ -42,33 +44,35 @@ export function HomeScreen({ game }: { game: WhoAmI }) {
         {game.board.length === 0 ? (
           <p className={styles.muted}>{t('whoAmI.board.empty')}</p>
         ) : (
-          <ul className={styles.rows}>
-            {game.board.map((result, index) => <BoardRow key={index} result={result} />).reverse()}
-          </ul>
+          <>
+            <ul className={styles.rows}>
+              {standings(board).map(({ player }) => {
+                const total = board[player]
+                return total && <TotalRow key={player} total={total} />
+              })}
+            </ul>
+            <button type="button" className={styles.secondary} onClick={game.showResults}>
+              {t('whoAmI.board.winner')}
+            </button>
+          </>
         )}
       </section>
     </section>
   )
 }
 
-function BoardRow({ result }: { result: Result }) {
+function TotalRow({ total }: { total: Total }) {
   const { t } = useTranslation()
-  let what: string
-  let score: string
-  if (result.mode === 'fast') {
-    what = t('whoAmI.board.fast', { seconds: result.duration })
-    score = t('whoAmI.board.guessed', { count: result.guessed })
-  } else {
-    what = t('whoAmI.board.yesNo', { word: result.word })
-    score = result.guessed ? formatTime(result.ms) : t('whoAmI.board.notGuessed')
-  }
   return (
     <li className={styles.row}>
       <span>
-        <span className={styles.who}>{result.name || t('whoAmI.board.player')}</span>
-        <span className={styles.what}>{what}</span>
+        <span className={styles.who}>{total.name || t('whoAmI.board.player')}</span>
+        <span className={styles.what}>{t('whoAmI.board.rounds', { count: total.rounds })}</span>
       </span>
-      <span className={styles.score}>{score}</span>
+      <span className={styles.score}>
+        {t('whoAmI.board.points', { count: total.score })}
+        {total.time > 0 && <small> · {formatTime(total.time)}</small>}
+      </span>
     </li>
   )
 }

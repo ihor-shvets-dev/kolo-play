@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test'
 
-test('who am I: play a timed round, fix an answer and see the score', async ({ page }) => {
+test('who am I: play a timed round, fix an answer and see the winner', async ({ page }) => {
   await page.goto('/games/who-am-i')
   await expect(page.getByRole('heading', { level: 1, name: 'Хто я?' })).toBeVisible()
 
+  // Players come from the shared list; the first one guesses first.
   await page.getByRole('button', { name: /На швидкість/ }).click()
-  await page.getByRole('textbox', { name: 'Хто вгадує' }).fill('Оля')
+  await page.getByRole('button', { name: 'Змінити список гравців' }).click()
+  await page.getByRole('textbox', { name: 'Ім’я гравця 1' }).fill('Оля')
+  await page.getByRole('textbox', { name: 'Ім’я гравця 2' }).fill('Петро')
+  await expect(page.getByRole('button', { name: 'Оля' })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Почати раунд' }).click()
 
   // After the 3-2-1 countdown the other players explain; the guesser swipes or taps.
@@ -25,5 +29,9 @@ test('who am I: play a timed round, fix an answer and see the score', async ({ p
 
   await page.getByRole('button', { name: 'У меню' }).click()
   const board = page.getByRole('region', { name: 'Рахунок вечора' })
-  await expect(board.getByText('Вгадано: 2')).toBeVisible()
+  await expect(board.getByText('Балів: 2')).toBeVisible()
+
+  // The evening ends on the winner.
+  await page.getByRole('button', { name: 'Хто переміг?' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Оля' })).toBeVisible()
 })

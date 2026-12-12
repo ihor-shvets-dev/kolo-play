@@ -579,6 +579,10 @@ export const en = {
     },
   },
   whoAmI: {
+    results: {
+      newGame: 'New game',
+      back: 'Back to the menu',
+    },
     tagline: 'A game for the whole family. Everyone sees the word except you.',
     modes: {
       fast: {
@@ -601,15 +605,14 @@ export const en = {
       clear: 'Clear',
       empty: 'The result of every round will show up here.',
       player: 'Player',
-      fast: 'Against the clock, {{seconds}} s',
-      yesNo: 'Yes or no: {{word}}',
-      guessed: 'Guessed: {{count}}',
-      notGuessed: 'Not guessed',
+      rounds: 'Rounds: {{count}}',
+      points: 'Points: {{count}}',
+      winner: 'See the winner',
     },
     setup: {
       back: 'Back',
       name: 'Who is guessing',
-      namePlaceholder: 'Player name',
+      editPlayers: 'Edit the player list',
       topics: 'Categories',
       customLabel: 'Your words',
       customPlaceholder: 'Grandma, Our cat Whiskers, The cottage…',
