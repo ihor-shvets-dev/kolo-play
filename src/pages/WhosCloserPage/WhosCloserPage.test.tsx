@@ -117,7 +117,7 @@ describe('WhosCloserPage', () => {
     const dialog = screen.getByRole('alertdialog', { name: 'Завершити гру?' })
     await user.click(within(dialog).getByRole('button', { name: 'Завершити' }))
 
-    expect(screen.getByRole('heading', { name: 'Переможця немає' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Без переможця' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Змінити налаштування' }))
     expect(screen.getByRole('button', { name: /Клуб дилетантів/ })).toBeInTheDocument()
   })

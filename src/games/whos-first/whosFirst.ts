@@ -239,21 +239,6 @@ export function leaders(game: Game): number[] {
   return game.players.flatMap((player, index) => (player.score === top ? [index] : []))
 }
 
-export interface Standing {
-  player: number
-  place: number
-}
-
-/** Players by score. Tied players share a place (1, 2, 2, 4). */
-export function standings(game: Game): Standing[] {
-  const score = (index: number) => game.players[index]?.score ?? 0
-  const sorted = game.players.map((_, index) => index).sort((a, b) => score(b) - score(a))
-  return sorted.map((player) => ({
-    player,
-    place: 1 + sorted.filter((other) => score(other) > score(player)).length,
-  }))
-}
-
 /** Rounds actually played: when ending early, the open round doesn't count. */
 export function roundsPlayed(game: Game): number {
   return game.endedEarly ? Math.max(0, game.round - 1) : game.round

@@ -946,27 +946,6 @@
 
 /* End */
 
-.trophy {
-  margin-top: var(--space-3);
-  font-size: 4.5rem;
-  text-align: center;
-  animation: pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
-}
-
-.winner {
-  font-size: clamp(1.75rem, 9vw, 2.6rem);
-  font-weight: 900;
-  line-height: 1.1;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.winnerNote {
-  color: var(--color-text-muted);
-  font-weight: 700;
-  text-align: center;
-}
-
 /* Confirm sheet */
 
 .backdrop {

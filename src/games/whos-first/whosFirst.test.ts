@@ -14,7 +14,6 @@ import {
   reveal,
   roundsPlayed,
   skip,
-  standings,
   startGame,
   swapCategory,
   swapLetter,
@@ -117,14 +116,9 @@ describe("who's first scoring", () => {
     expect(resume(game)).toMatchObject({ over: false, endedEarly: false })
   })
 
-  it('ranks players with shared places and starts a rematch from zero', () => {
+  it('starts a rematch from zero', () => {
     let game = newGame(5)
     for (const player of [0, 1, 1, 2]) game = award(open(game), player, alphabet)
-    expect(standings(game)).toEqual([
-      { player: 1, place: 1 },
-      { player: 0, place: 2 },
-      { player: 2, place: 2 },
-    ])
     const again = rematch(game, alphabet)
     expect(again.players).toEqual([
       { name: 'Ann', score: 0 },

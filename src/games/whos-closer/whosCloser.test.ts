@@ -13,7 +13,6 @@ import {
   nextRound,
   playAgain,
   setOwnQuestion,
-  standings,
   startGame,
   submitAnswer,
   swapQuestion,
@@ -206,26 +205,6 @@ describe('more/less mode', () => {
 
     const exact = judge(submitAnswer(setOwnQuestion(start(), '', 100), 100), 'more')
     expect(exact.points).toEqual({ 0: 1, 1: 0 })
-  })
-})
-
-describe('standings', () => {
-  it('shares places between tied players', () => {
-    const game = {
-      ...startGame(closest(), ['A', 'B', 'C', 'D'], first),
-      players: [
-        { name: 'A', score: 1 },
-        { name: 'B', score: 5 },
-        { name: 'C', score: 3 },
-        { name: 'D', score: 3 },
-      ],
-    }
-    expect(standings(game)).toEqual([
-      { player: 1, place: 1 },
-      { player: 2, place: 2 },
-      { player: 3, place: 2 },
-      { player: 0, place: 4 },
-    ])
   })
 })
 
