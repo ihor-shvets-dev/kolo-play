@@ -14,7 +14,7 @@ export interface GameInfo {
   status: GameStatus
 }
 
-export const GAME_IDS = ['crocodile', 'whos-closer', 'spy', 'alias'] as const
+export const GAME_IDS = ['crocodile', 'whos-closer', 'spy', 'alias', 'whos-first'] as const
 export type GameId = (typeof GAME_IDS)[number]
 
 export const GAMES: readonly GameInfo[] = [
@@ -22,6 +22,7 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'whos-closer', emoji: '🎯', minPlayers: 2, maxPlayers: 12, status: 'available' },
   { id: 'spy', emoji: '🕵️', minPlayers: 3, maxPlayers: 20, status: 'available' },
   { id: 'alias', emoji: '🗣️', minPlayers: 4, status: 'available' },
+  { id: 'whos-first', emoji: '⚡', minPlayers: 2, maxPlayers: 12, status: 'available' },
 ]
 
 export function findGame(id: string | undefined): GameInfo | undefined {
