@@ -25,7 +25,8 @@ type User = ReturnType<typeof setUp>['user']
 /** Goes through the three setup steps with the default players and categories. */
 async function setUpGame(user: User, mode: RegExp, target: string) {
   await user.click(screen.getByRole('button', { name: mode }))
-  expect(screen.getByRole('heading', { level: 1, name: 'Гравці' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Нова гра' }))
+  expect(screen.getByRole('heading', { level: 1, name: 'Хто грає?' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Далі' }))
   expect(screen.getByRole('heading', { level: 1, name: 'Категорії' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Далі' }))
@@ -54,17 +55,23 @@ describe('WhoAmIPage', () => {
     vi.restoreAllMocks()
   })
 
-  it('offers both modes and no running scoreboard', () => {
+  it('offers both modes, the fast one first, and no running scoreboard', () => {
     setUp()
     expect(screen.getByRole('heading', { level: 1, name: 'Хто я?' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /На швидкість/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Так чи ні/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /На швидкість/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: /Так чи ні/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
     expect(screen.queryByRole('button', { name: 'Продовжити гру' })).not.toBeInTheDocument()
   })
 
   it('needs at least one category with words', async () => {
     const { user } = setUp()
-    await user.click(screen.getByRole('button', { name: /На швидкість/ }))
+    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     for (const topic of [/Тварини/, /Їжа/, /Предмети/, /Персонажі/]) {
       await user.click(screen.getByRole('button', { name: topic }))
@@ -82,7 +89,8 @@ describe('WhoAmIPage', () => {
     await setUpGame(user, /На швидкість/, '10')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Вгадує Оля' })).toBeInTheDocument()
-    expect(screen.getByText('Коло 1 · граємо до 10')).toBeInTheDocument()
+    expect(screen.getByText('Раунд 1')).toBeInTheDocument()
+    expect(screen.getByText('Гра до 10')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Почати хід' }))
     countDown()
 
@@ -117,7 +125,7 @@ describe('WhoAmIPage', () => {
 
   it('ends a timed turn when the clock runs out', async () => {
     const { user } = setUp()
-    await user.click(screen.getByRole('button', { name: /На швидкість/ }))
+    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: '30 с' }))
@@ -173,6 +181,13 @@ describe('WhoAmIPage', () => {
 
     renderRoute('/games/who-am-i')
     await user.click(screen.getByRole('button', { name: 'Продовжити гру' }))
-    expect(screen.getByText('Коло 1 · граємо до 5')).toBeInTheDocument()
+    expect(screen.getByText('Гра до 5')).toBeInTheDocument()
+    // The chosen mode is remembered too.
+    await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
+    await user.click(screen.getByRole('button', { name: 'Назад у меню' }))
+    expect(screen.getByRole('button', { name: /Так чи ні/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 })

@@ -587,17 +587,16 @@ export const en = {
         'Against the clock: the others explain, you guess as many words as you can. Yes or no: you ask, the others answer only “yes” or “no”.',
       win: 'The first to reach the target wins. The lap is always finished, so everyone gets the same number of turns.',
     },
+    modeLabel: 'Game mode',
     continue: 'Continue the game',
     modes: {
       fast: {
-        tag: 'Timer',
         title: 'Against the clock',
         description: 'Guess as many words as you can before time runs out. Every word is a point.',
         intro:
           'The others explain the word without saying it. Guess as many as you can while the timer runs. Swipe the card up if you got it, down to skip.',
       },
       yesNo: {
-        tag: 'Stopwatch',
         title: 'Yes or no',
         description:
           'One word each. Ask questions, the others answer only “yes” or “no”. The fastest of each lap gets a point.',
@@ -606,9 +605,7 @@ export const en = {
       },
     },
     setup: {
-      players: 'Players',
       topics: 'Categories',
-      rules: 'Game settings',
       customLabel: 'Your words',
       customPlaceholder: 'Grandma, Our cat Whiskers, The cottage…',
       customHint: 'Separate words with commas or new lines.',
@@ -623,8 +620,6 @@ export const en = {
       noWords: 'Add your own words or pick another category.',
     },
     turn: {
-      scores: 'Scores',
-      lap: 'Lap {{lap}} · playing to {{target}}',
       guesser: '{{name}} guesses',
       hint: 'Pass the phone to {{name}}. Once you’re ready, start and turn the screen to the others.',
       start: 'Start the turn',

@@ -17,6 +17,7 @@ describe('who am I storage', () => {
     const storage = memoryStorage()
     const saved: SavedWhoAmI = {
       settings: {
+        mode: 'yesNo',
         topics: ['food', 'custom'],
         duration: 90,
         custom: 'Grandma',

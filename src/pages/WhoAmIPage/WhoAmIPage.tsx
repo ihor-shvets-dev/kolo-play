@@ -15,7 +15,7 @@ export function WhoAmIPage() {
   const { screen, match } = game
 
   if (screen.name === 'setup') {
-    return <SetupScreen game={game} mode={screen.mode} step={screen.step} />
+    return <SetupScreen game={game} step={screen.step} />
   }
   if (!match || screen.name === 'home') return <HomeScreen game={game} />
 

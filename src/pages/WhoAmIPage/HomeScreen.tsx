@@ -2,42 +2,44 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
-import type { Mode } from '../../games/who-am-i/whoAmI'
-import styles from './WhoAmIPage.module.css'
+import { ModePicker } from '../../components/ModePicker/ModePicker'
+import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
+import { MODES, type Mode } from '../../games/who-am-i/whoAmI'
 import type { WhoAmI } from './useWhoAmI'
 
-const MODES: readonly Mode[] = ['fast', 'yesNo']
+const MODE_EMOJI: Readonly<Record<Mode, string>> = { fast: '⏱️', yesNo: '❓' }
 const RULES = ['turns', 'modes', 'win'] as const
 
-/** The rules and the two modes. Each mode opens its own setup steps. */
+/** The intro, the two modes and the rules, then "New game" opens the setup steps. */
 export function HomeScreen({ game }: { game: WhoAmI }) {
   const { t } = useTranslation()
 
   return (
-    <section className={styles.screen}>
+    <ScreenLayout
+      footer={
+        <>
+          {game.match && (
+            <Button variant="secondary" onClick={game.resume}>
+              {t('whoAmI.continue')}
+            </Button>
+          )}
+          <Button onClick={() => game.openSetup('players')}>{t('ui.newGame')}</Button>
+        </>
+      }
+    >
       <GameIntro title={t('games.who-am-i.name')} tagline={t('whoAmI.tagline')} />
+      <ModePicker
+        label={t('whoAmI.modeLabel')}
+        value={game.settings.mode}
+        modes={MODES.map((mode) => ({
+          value: mode,
+          emoji: MODE_EMOJI[mode],
+          title: t(`whoAmI.modes.${mode}.title`),
+          description: t(`whoAmI.modes.${mode}.description`),
+        }))}
+        onChange={game.pickMode}
+      />
       <HowToPlay steps={RULES.map((rule) => ({ text: t(`whoAmI.rules.${rule}`) }))} />
-
-      {game.match && (
-        <Button variant="secondary" onClick={game.resume}>
-          {t('whoAmI.continue')}
-        </Button>
-      )}
-
-      <div className={styles.modes}>
-        {MODES.map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            className={`${styles.mode} ${mode === 'fast' ? styles.modeFast : styles.modeYesNo}`}
-            onClick={() => game.openSetup(mode)}
-          >
-            <span className={styles.tag}>{t(`whoAmI.modes.${mode}.tag`)}</span>
-            <span className={styles.modeTitle}>{t(`whoAmI.modes.${mode}.title`)}</span>
-            <span className={styles.modeText}>{t(`whoAmI.modes.${mode}.description`)}</span>
-          </button>
-        ))}
-      </div>
-    </section>
+    </ScreenLayout>
   )
 }
