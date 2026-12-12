@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { findDuplicates } from '../../test/wordBank'
 import { LOCATION_CATEGORIES, LOCATIONS } from './locations/bank'
 import { enLocations } from './locations/en'
 import { ukLocations } from './locations/uk'
@@ -94,6 +95,18 @@ describe('locations', () => {
       for (const id of locationPool(LOCATION_CATEGORIES)) {
         expect(names[id].length).toBeGreaterThan(0)
       }
+    }
+  })
+
+  it('offers enough locations in every category for several rounds', () => {
+    for (const category of LOCATION_CATEGORIES) {
+      expect(LOCATIONS[category].length).toBeGreaterThanOrEqual(14)
+    }
+  })
+
+  it('never gives two locations the same name', () => {
+    for (const names of [ukLocations, enLocations]) {
+      expect(findDuplicates({ all: Object.values(names) })).toEqual([])
     }
   })
 })
