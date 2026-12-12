@@ -122,3 +122,16 @@
   --glow-ambient: rgb(155 92 255 / 0.16);
   --glow-ambient-top: rgb(255 201 60 / 0.1);
 }
+
+/* Would You Rather: red against blue, one glow for each side */
+[data-game='would-you-rather'] {
+  --color-accent: #ff3b4f;
+  --color-accent-hover: #ff5d6e;
+  --color-on-accent: #ffffff;
+  --color-accent-2: #3d7bff;
+  --color-on-accent-2: #ffffff;
+  --gradient-accent: linear-gradient(100deg, #ff3b4f 0%, #3d7bff 100%);
+  --glow-accent: 0 10px 40px -12px rgb(160 80 255 / 0.6);
+  --glow-ambient: rgb(61 123 255 / 0.16);
+  --glow-ambient-top: rgb(255 59 79 / 0.18);
+}
