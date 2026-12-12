@@ -14,13 +14,14 @@ export interface GameInfo {
   status: GameStatus
 }
 
-export const GAME_IDS = ['crocodile', 'whos-closer', 'spy', 'guess-the-word'] as const
+export const GAME_IDS = ['crocodile', 'whos-closer', 'spy', 'alias', 'guess-the-word'] as const
 export type GameId = (typeof GAME_IDS)[number]
 
 export const GAMES: readonly GameInfo[] = [
   { id: 'crocodile', emoji: '🐊', minPlayers: 3, status: 'available' },
   { id: 'whos-closer', emoji: '🎯', minPlayers: 2, maxPlayers: 12, status: 'available' },
   { id: 'spy', emoji: '🕵️', minPlayers: 3, maxPlayers: 20, status: 'available' },
+  { id: 'alias', emoji: '🗣️', minPlayers: 4, status: 'available' },
   { id: 'guess-the-word', emoji: '🔤', minPlayers: 2, status: 'available' },
 ]
 
