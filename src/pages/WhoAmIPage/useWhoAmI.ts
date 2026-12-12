@@ -2,16 +2,19 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { loadWhoAmI, saveWhoAmI } from '../../games/who-am-i/storage'
 import {
-  addResult,
+  addTurn,
   checkSetup,
   dealDeck,
-  fastResult,
+  fastTurn,
+  isOver,
   markUsed,
-  nextGuesser,
-  replaceLastResult,
+  rematch,
+  replaceLastTurn,
+  startMatch,
   toggleAnswer,
   wordPool,
   type Answer,
+  type Match,
   type Mode,
   type SetupError,
   type Settings,
@@ -21,12 +24,16 @@ import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../../i18n/language'
 import { usePlayers } from '../../components/PlayerList/usePlayers'
 import { checkPlayers, MAX_PLAYERS, resolveNames, type PlayersError } from '../../players/players'
 
-const MIN_PLAYERS = 2
+export const MIN_PLAYERS = 2
+
+/** Setup runs in three steps: players, categories, then the target and timer. */
+export type SetupStep = 'players' | 'topics' | 'rules'
 
 export type Screen =
   | { name: 'home' }
-  | { name: 'setup'; mode: Mode; error: SetupError | PlayersError | null }
-  | { name: 'stage'; mode: Mode; deck: string[] }
+  | { name: 'setup'; mode: Mode; step: SetupStep }
+  | { name: 'turn' }
+  | { name: 'stage'; deck: string[] }
   | { name: 'fastResult'; answers: Answer[] }
   | { name: 'yesNoResult'; word: string; guessed: boolean; ms: number }
   | { name: 'results' }
@@ -38,27 +45,29 @@ export function useWhoAmI() {
   const lists = WORDS[language]
   const [saved] = useState(loadWhoAmI)
   const [settings, setSettings] = useState(saved.settings)
-  const [board, setBoard] = useState(saved.board)
+  const [match, setMatch] = useState<Match | null>(saved.match)
   const [used, setUsed] = useState(saved.used)
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
   const roster = usePlayers(MIN_PLAYERS)
   const names = resolveNames(roster.names, (number) => t('players.placeholder', { number }))
-  /** Who guesses next: the saved choice while it is still on the list, else the first player. */
-  const guesser = names.includes(settings.name) ? settings.name : (names[0] ?? '')
 
-  useEffect(() => saveWhoAmI({ settings, board, used }), [settings, board, used])
+  useEffect(() => saveWhoAmI({ settings, match, used }), [settings, match, used])
 
-  const openSetup = (mode: Mode) => setScreen({ name: 'setup', mode, error: null })
+  const openSetup = (mode: Mode, step: SetupStep = 'players') =>
+    setScreen({ name: 'setup', mode, step })
+
+  /** Checks one setup step before moving on. */
+  const checkStep = (step: SetupStep): SetupError | PlayersError | null =>
+    step === 'players' ? checkPlayers(names, MAX_PLAYERS) : checkSetup(settings, lists)
 
   const start = (mode: Mode) => {
-    const error = checkPlayers(names, MAX_PLAYERS) ?? checkSetup(settings, lists)
-    if (error) {
-      setScreen({ name: 'setup', mode, error })
-      return
-    }
-    setSettings({ ...settings, name: guesser })
-    setScreen({ name: 'stage', mode, deck: dealDeck(wordPool(settings, lists), used) })
+    setMatch(startMatch(names, mode, settings.targets[mode]))
+    setScreen({ name: 'turn' })
   }
+
+  /** The guesser is ready: deal fresh words and hand the phone to the others. */
+  const beginTurn = () =>
+    setScreen({ name: 'stage', deck: dealDeck(wordPool(settings, lists), used) })
 
   const finishFast = useCallback(
     (answers: Answer[]) => {
@@ -68,65 +77,55 @@ export function useWhoAmI() {
           answers.map((answer) => answer.word),
         ),
       )
-      setBoard((results) => addResult(results, fastResult(settings, answers)))
+      setMatch((current) => current && addTurn(current, fastTurn(answers, settings.duration)))
       setScreen({ name: 'fastResult', answers })
     },
-    [settings],
+    [settings.duration],
   )
 
-  const finishYesNo = useCallback(
-    (word: string, guessed: boolean, ms: number) => {
-      setUsed((words) => markUsed(words, [word]))
-      setBoard((results) =>
-        addResult(results, { mode: 'yesNo', name: settings.name, word, guessed, ms }),
-      )
-      setScreen({ name: 'yesNoResult', word, guessed, ms })
-    },
-    [settings],
-  )
+  const finishYesNo = useCallback((word: string, guessed: boolean, ms: number) => {
+    setUsed((words) => markUsed(words, [word]))
+    setMatch((current) => current && addTurn(current, { guessed: guessed ? 1 : 0, ms }))
+    setScreen({ name: 'yesNoResult', word, guessed, ms })
+  }, [])
 
-  /** After a round the phone goes to the next player. */
-  const passOn = () =>
-    setSettings((current) => ({ ...current, name: nextGuesser(names, current.name) }))
-
-  /** Fixes one answer after a fast round, and the score saved for it. */
+  /** Fixes one answer after a timed turn, and the score saved for it. */
   const fixAnswer = (index: number) => {
-    if (screen.name !== 'fastResult') return
+    if (screen.name !== 'fastResult' || !match) return
     const answers = toggleAnswer(screen.answers, index)
     setScreen({ ...screen, answers })
-    setBoard((results) => replaceLastResult(results, fastResult(settings, answers)))
+    setMatch(replaceLastTurn(match, fastTurn(answers, settings.duration)))
   }
 
   return {
     settings,
+    match,
     names,
-    guesser,
-    board,
     screen,
     lists,
     update: (next: Settings) => setSettings(next),
-    clearBoard: () => setBoard([]),
     home: () => setScreen({ name: 'home' }),
-    pickGuesser: (name: string) => setSettings({ ...settings, name }),
-    showResults: () => setScreen({ name: 'results' }),
-    newGame: () => {
-      setBoard([])
-      setScreen({ name: 'home' })
-    },
-    /** Leaves a round's result: the next player is up, in a new round or on the menu. */
-    nextRound: (mode: Mode) => {
-      passOn()
-      openSetup(mode)
-    },
-    menuAfterRound: () => {
-      passOn()
-      setScreen({ name: 'home' })
-    },
     openSetup,
+    checkStep,
     start,
+    beginTurn,
     finishFast,
     finishYesNo,
     fixAnswer,
+    /** After a turn's result: the next guesser, or the winner once the game is over. */
+    next: () => setScreen(match && isOver(match) ? { name: 'results' } : { name: 'turn' }),
+    resume: () => setScreen({ name: 'turn' }),
+    quitTurn: () => setScreen({ name: 'turn' }),
+    endGame: () => setScreen({ name: 'results' }),
+    playAgain: () => {
+      setMatch((current) => current && rematch(current))
+      setScreen({ name: 'turn' })
+    },
+    /** Leaves the finished game behind and goes back to the menu. */
+    closeGame: () => {
+      setMatch(null)
+      setScreen({ name: 'home' })
+    },
   }
 }
 

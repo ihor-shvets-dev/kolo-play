@@ -20,41 +20,70 @@ function setUp() {
   return { ...view, user: userEvent.setup({ advanceTimers: vi.advanceTimersByTime }) }
 }
 
+type User = ReturnType<typeof setUp>['user']
+
+/** Goes through the three setup steps with the default players and categories. */
+async function setUpGame(user: User, mode: RegExp, target: string) {
+  await user.click(screen.getByRole('button', { name: mode }))
+  expect(screen.getByRole('heading', { level: 1, name: 'Гравці' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Далі' }))
+  expect(screen.getByRole('heading', { level: 1, name: 'Категорії' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Далі' }))
+  expect(screen.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: target }))
+  await user.click(screen.getByRole('button', { name: 'Почати гру' }))
+}
+
+/** Plays one yes/no turn: guessed after `seconds`, or gives up. */
+async function yesNoTurn(user: User, seconds: number | null) {
+  await user.click(screen.getByRole('button', { name: 'Почати хід' }))
+  countDown()
+  wait((seconds ?? 1) * 1000)
+  await user.click(screen.getByRole('button', { name: seconds === null ? 'Здаюсь' : 'Вгадано!' }))
+  wait(1400)
+}
+
 describe('WhoAmIPage', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
+    // The first player on the list guesses first.
+    vi.spyOn(Math, 'random').mockReturnValue(0)
   })
   afterEach(() => {
     vi.useRealTimers()
+    vi.restoreAllMocks()
   })
 
-  it('offers both modes and an empty scoreboard', () => {
+  it('offers both modes and no running scoreboard', () => {
     setUp()
     expect(screen.getByRole('heading', { level: 1, name: 'Хто я?' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /На швидкість/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Так чи ні/ })).toBeInTheDocument()
-    expect(screen.getByText('Тут з’являться результати кожного раунду.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Продовжити гру' })).not.toBeInTheDocument()
   })
 
   it('needs at least one category with words', async () => {
     const { user } = setUp()
     await user.click(screen.getByRole('button', { name: /На швидкість/ }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     for (const topic of [/Тварини/, /Їжа/, /Предмети/, /Персонажі/]) {
       await user.click(screen.getByRole('button', { name: topic }))
     }
-    await user.click(screen.getByRole('button', { name: 'Почати раунд' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Оберіть хоча б одну категорію.')
 
     await user.click(screen.getByRole('button', { name: /Свої слова/ }))
-    await user.click(screen.getByRole('button', { name: 'Почати раунд' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Додайте свої слова')
   })
 
-  it('plays a timed round, lets the guesser fix it and adds it to the scoreboard', async () => {
+  it('takes turns against the clock, lets the guesser fix a turn and ends on the winner', async () => {
     const { user } = setUp()
-    await user.click(screen.getByRole('button', { name: /На швидкість/ }))
-    expect(screen.getByRole('button', { name: 'Оля' })).toHaveAttribute('aria-pressed', 'true')
-    await user.click(screen.getByRole('button', { name: 'Почати раунд' }))
+    await setUpGame(user, /На швидкість/, '10')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Вгадує Оля' })).toBeInTheDocument()
+    expect(screen.getByText('Коло 1 · граємо до 10')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Почати хід' }))
     countDown()
 
     await user.click(screen.getByRole('button', { name: 'Вгадано' }))
@@ -62,64 +91,88 @@ describe('WhoAmIPage', () => {
     wait(600)
     await user.click(screen.getByRole('button', { name: 'Пропуск' }))
     wait(600)
-    await user.click(screen.getByRole('button', { name: 'Завершити раунд' }))
+    await user.click(screen.getByRole('button', { name: 'Завершити хід' }))
     wait(1400)
 
-    // Two answers plus the word left on screen when the round ended.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1Оля: вгадано за раунд')
+    // Two answers plus the word left on screen when the turn ended.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1Оля: вгадано за хід')
     const list = within(screen.getByRole('list'))
-    expect(list.getAllByRole('button', { pressed: true })).toHaveLength(1)
     const answers = list.getAllByRole('button', { pressed: false })
     expect(answers).toHaveLength(2)
     await user.click(answers[0] as HTMLElement)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^2/)
 
-    await user.click(screen.getByRole('button', { name: 'У меню' }))
-    const board = screen.getByRole('region', { name: 'Рахунок вечора' })
-    expect(within(board).getByText('Оля')).toBeInTheDocument()
-    expect(within(board).getByText('Балів: 2')).toBeInTheDocument()
+    // The phone goes to the next player, with the fixed score on the board.
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Вгадує Петро' })).toBeInTheDocument()
+    const scores = within(screen.getByRole('list', { name: 'Рахунок' }))
+    expect(scores.getByText('Оля').parentElement).toHaveTextContent('Оля2')
 
-    // The phone goes to the next player, and the evening ends on the winner.
-    await user.click(screen.getByRole('button', { name: /На швидкість/ }))
-    expect(screen.getByRole('button', { name: 'Петро' })).toHaveAttribute('aria-pressed', 'true')
-    await user.click(screen.getByRole('button', { name: 'Назад' }))
-    await user.click(screen.getByRole('button', { name: 'Хто переміг?' }))
+    await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Оля' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
-    expect(screen.getByText('Тут з’являться результати кожного раунду.')).toBeInTheDocument()
+    expect(screen.getByText(/гру завершено достроково/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Грати ще' }))
+    expect(within(screen.getByRole('list', { name: 'Рахунок' })).getAllByText('0')).toHaveLength(2)
   })
 
-  it('ends a timed round when the clock runs out', async () => {
+  it('ends a timed turn when the clock runs out', async () => {
     const { user } = setUp()
     await user.click(screen.getByRole('button', { name: /На швидкість/ }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: '30 с' }))
-    await user.click(screen.getByRole('button', { name: 'Почати раунд' }))
+    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
+    await user.click(screen.getByRole('button', { name: 'Почати хід' }))
     countDown()
     expect(screen.getByRole('timer')).toHaveTextContent('0:30')
 
     for (let second = 0; second < 31; second++) wait(1000)
-    expect(screen.getByText('Кінець раунду')).toBeInTheDocument()
+    expect(screen.getByText('Час вийшов')).toBeInTheDocument()
     wait(1400)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^0/)
   })
 
-  it('plays yes or no with your own words and reveals the word', async () => {
+  it('gives yes or no points to the fastest of each lap, up to the target', async () => {
     const { user } = setUp()
-    await user.click(screen.getByRole('button', { name: /Так чи ні/ }))
-    for (const topic of [/Тварини/, /Їжа/, /Предмети/, /Персонажі/, /Свої слова/]) {
-      await user.click(screen.getByRole('button', { name: topic }))
-    }
-    await user.type(screen.getByRole('textbox', { name: 'Свої слова' }), 'Бабуся')
-    await user.click(screen.getByRole('button', { name: 'Почати раунд' }))
-    countDown()
+    await setUpGame(user, /Так чи ні/, '3')
 
-    expect(screen.getByText('Бабуся')).toBeInTheDocument()
-    wait(5000)
-    await user.click(screen.getByRole('button', { name: 'Вгадано!' }))
-    wait(1400)
-
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Оля вгадує за 0:05')
+    // Lap 1: Petro is faster.
+    await yesNoTurn(user, 20)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Оля вгадує за 0:20')
     expect(screen.getByText('Слово було')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Наступне слово' })).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    await yesNoTurn(user, 5)
+    expect(screen.getByRole('status')).toHaveTextContent('Найшвидше в цьому колі: Петро, +1 бал')
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+
+    // Lap 2: nobody guesses.
+    await yesNoTurn(user, null)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Оля: цього разу не вийшло')
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    await yesNoTurn(user, null)
+    expect(screen.getByRole('status')).toHaveTextContent('У цьому колі ніхто не вгадав')
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+
+    // Laps 3 and 4: Petro again, which makes 3.
+    for (let lap = 0; lap < 2; lap++) {
+      await yesNoTurn(user, 30)
+      await user.click(screen.getByRole('button', { name: 'Далі' }))
+      await yesNoTurn(user, 10)
+      if (lap === 0) await user.click(screen.getByRole('button', { name: 'Далі' }))
+    }
+    await user.click(screen.getByRole('button', { name: 'Хто переміг?' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
+    expect(screen.getByText(/Раундів: 4/)).toBeInTheDocument()
+  })
+
+  it('keeps a game in progress for later', async () => {
+    const { user, unmount } = setUp()
+    await setUpGame(user, /Так чи ні/, '5')
+    unmount()
+
+    renderRoute('/games/who-am-i')
+    await user.click(screen.getByRole('button', { name: 'Продовжити гру' }))
+    expect(screen.getByText('Коло 1 · граємо до 5')).toBeInTheDocument()
   })
 })

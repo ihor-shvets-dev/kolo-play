@@ -87,75 +87,94 @@
   font-weight: 500;
 }
 
-.board {
-  margin-top: var(--space-6);
-}
+/* Between turns */
 
-.boardHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-}
-
-.sectionTitle {
-  font-size: var(--text-lg);
-  font-weight: 800;
-}
-
-.link {
-  min-height: var(--tap-target);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.rows {
+.scores {
+  display: grid;
+  gap: 6px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.row {
+.chip {
+  position: relative;
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-border);
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: var(--space-1) var(--space-3);
+  overflow: hidden;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
-.row:last-child {
-  border-bottom: 1px solid var(--color-border);
+.leader {
+  border-color: var(--color-accent);
 }
 
-.who {
-  display: block;
-  font-weight: 800;
+/* Whose turn is next. */
+.up {
+  background: var(--color-surface-raised);
 }
 
-.what {
-  display: block;
+.up .chipName {
+  color: var(--color-text);
+}
+
+.chipName {
+  overflow: hidden;
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.score {
-  font-weight: 800;
-  text-align: right;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.score small {
-  color: var(--color-text-muted);
-  font-weight: 700;
+.chipScore {
+  font-size: var(--text-lg);
+  font-weight: 900;
+  line-height: 1.1;
 }
 
-.primary,
+.leader .chipScore {
+  color: var(--color-accent);
+}
+
+.chipBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lap {
+  margin-top: var(--space-6);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.guesser {
+  font-size: var(--text-2xl);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.lapPoint {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  font-weight: 800;
+  text-align: center;
+}
+
 .ghost {
   width: 100%;
   min-height: 3.5rem;
@@ -163,14 +182,6 @@
   font-size: var(--text-lg);
   font-weight: 800;
   cursor: pointer;
-}
-
-.primary {
-  margin-top: var(--space-2);
-  border: 0;
-  background: var(--gradient-accent);
-  color: var(--color-on-accent);
-  box-shadow: var(--glow-accent);
 }
 
 .primarySun {
@@ -486,7 +497,8 @@
     transform: none;
   }
 
-  .card {
+  .card,
+  .chipBar {
     transition: none;
   }
 }

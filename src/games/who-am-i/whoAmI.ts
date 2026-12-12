@@ -1,11 +1,14 @@
+import type { ScoredPlayer } from '../../players/scoring'
 import { shuffle, type RandomSource } from '../shared/shuffle'
 
 /**
- * «Хто я?»: everyone but the guesser sees a word on the phone.
+ * «Хто я?»: everyone but the guesser sees a word on the phone. Players take
+ * turns guessing, round the table, and race to a target score.
  * - Against the clock: the others explain, the guesser names as many words as
- *   possible before time runs out.
- * - Yes or no: one word, the guesser asks yes/no questions and a stopwatch
- *   measures how long it takes.
+ *   possible before time runs out. Every word guessed is a point.
+ * - Yes or no: one word per turn, the guesser asks yes/no questions and a
+ *   stopwatch measures how long it takes. Whoever guesses fastest in a lap
+ *   (everyone has had one turn) gets the point.
  * Pure rules only; timers and swiping live in the React screens.
  */
 
@@ -26,12 +29,14 @@ export const TOPICS: readonly Topic[] = [...CATEGORIES, 'custom']
 
 export type Mode = 'fast' | 'yesNo'
 export const DURATIONS = [30, 60, 90, 120] as const
+/** Points needed to win: words in the timed mode, fastest laps in yes or no. */
+export const TARGETS: Readonly<Record<Mode, readonly number[]>> = {
+  fast: [10, 15, 20, 30],
+  yesNo: [3, 5, 7, 10],
+}
 
-export const MAX_NAME_LENGTH = 24
 export const MAX_CUSTOM_LENGTH = 2000
 const MAX_WORD_LENGTH = 40
-/** Enough for a long evening; the oldest rounds drop off after that. */
-const MAX_BOARD = 200
 const MAX_USED = 1000
 
 export type WordLists = Readonly<Record<Category, readonly string[]>>
@@ -42,26 +47,21 @@ export interface Settings {
   duration: number
   /** The players' own words, separated by commas or new lines. */
   custom: string
-  /** Who is guessing, shown on the scoreboard. Optional. */
-  name: string
+  /** Points needed to win, per mode. */
+  targets: Record<Mode, number>
 }
 
 export const defaultSettings: Settings = {
   topics: ['animals', 'food', 'things', 'heroes'],
   duration: 60,
   custom: '',
-  name: '',
+  targets: { fast: 15, yesNo: 3 },
 }
 
 export interface Answer {
   word: string
   guessed: boolean
 }
-
-/** One line on tonight's scoreboard. */
-export type Result =
-  | { mode: 'fast'; name: string; duration: number; guessed: number }
-  | { mode: 'yesNo'; name: string; word: string; guessed: boolean; ms: number }
 
 export type SetupError = 'noTopics' | 'noWords'
 
@@ -132,55 +132,113 @@ export function toggleAnswer(answers: readonly Answer[], index: number): Answer[
   )
 }
 
-export function fastResult(settings: Settings, answers: readonly Answer[]): Result {
+/** How one turn went: words guessed (0 or 1 in yes or no) and the time it took. */
+export interface Turn {
+  guessed: number
+  ms: number
+}
+
+export interface Match {
+  mode: Mode
+  target: number
+  /** Players in the order they guess. */
+  players: string[]
+  turns: Turn[]
+}
+
+/** A new game: a random player guesses first, then the phone goes round the table. */
+export function startMatch(
+  names: readonly string[],
+  mode: Mode,
+  target: number,
+  random: RandomSource = Math.random,
+): Match {
+  const first = Math.floor(random() * names.length)
   return {
-    mode: 'fast',
-    name: settings.name,
-    duration: settings.duration,
-    guessed: countGuessed(answers),
+    mode,
+    target,
+    players: [...names.slice(first), ...names.slice(0, first)],
+    turns: [],
   }
 }
 
-export function addResult(board: readonly Result[], result: Result): Result[] {
-  return [...board, result].slice(-MAX_BOARD)
+/** The same players and settings, starting over from zero. */
+export function rematch(match: Match, random: RandomSource = Math.random): Match {
+  return startMatch(match.players, match.mode, match.target, random)
 }
 
-/** Swaps the newest result, for when the guesser fixes answers after the round. */
-export function replaceLastResult(board: readonly Result[], result: Result): Result[] {
-  return board.length === 0 ? [result] : [...board.slice(0, -1), result]
+export function guesserIndex(match: Match): number {
+  return match.turns.length % Math.max(1, match.players.length)
 }
 
-/** One player's evening: points, yes/no time (the tie-break) and rounds played. */
-export interface Total {
-  name: string
-  /** Words guessed in fast rounds, plus 1 for each word guessed in yes/no. */
-  score: number
-  /** Time spent on guessed yes/no words. Less is better when points are tied. */
-  time: number
-  rounds: number
+export function currentGuesser(match: Match): string {
+  return match.players[guesserIndex(match)] ?? ''
 }
 
-/** Adds up the scoreboard per player, in the order they first played. */
-export function totals(board: readonly Result[]): Total[] {
-  const byName = new Map<string, Total>()
-  for (const result of board) {
-    const total = byName.get(result.name) ?? { name: result.name, score: 0, time: 0, rounds: 0 }
-    const points = result.mode === 'fast' ? result.guessed : result.guessed ? 1 : 0
-    const time = result.mode === 'yesNo' && result.guessed ? result.ms : 0
-    byName.set(result.name, {
-      ...total,
-      score: total.score + points,
-      time: total.time + time,
-      rounds: total.rounds + 1,
+/** Laps are numbered from 1; a lap ends once everyone has guessed once. */
+export function currentLap(match: Match): number {
+  return Math.floor(match.turns.length / Math.max(1, match.players.length)) + 1
+}
+
+export function addTurn(match: Match, turn: Turn): Match {
+  return { ...match, turns: [...match.turns, turn] }
+}
+
+/** Swaps the newest turn, for when the guesser fixes answers after the turn. */
+export function replaceLastTurn(match: Match, turn: Turn): Match {
+  return { ...match, turns: [...match.turns.slice(0, -1), turn] }
+}
+
+export function fastTurn(answers: readonly Answer[], duration: number): Turn {
+  return { guessed: countGuessed(answers), ms: duration * 1000 }
+}
+
+/** Yes or no: who guessed fastest in one lap, or null if nobody guessed. */
+export function lapWinner(lap: readonly Turn[]): number | null {
+  let best: number | null = null
+  lap.forEach((turn, index) => {
+    const bestTurn = best === null ? undefined : lap[best]
+    if (turn.guessed > 0 && (!bestTurn || turn.ms < bestTurn.ms)) best = index
+  })
+  return best
+}
+
+/** The lap that the newest turn finished, if it finished one. */
+export function finishedLap(match: Match): Turn[] | null {
+  const count = match.players.length
+  const played = match.turns.length
+  if (count === 0 || played === 0 || played % count !== 0) return null
+  return match.turns.slice(played - count)
+}
+
+/** Points per player, in play order. */
+export function matchScores(match: Match): number[] {
+  const count = match.players.length
+  const scores = match.players.map(() => 0)
+  if (match.mode === 'fast') {
+    match.turns.forEach((turn, index) => {
+      scores[index % count] = (scores[index % count] ?? 0) + turn.guessed
     })
+    return scores
   }
-  return [...byName.values()]
+  for (let start = 0; start + count <= match.turns.length; start += count) {
+    const winner = lapWinner(match.turns.slice(start, start + count))
+    if (winner !== null) scores[winner] = (scores[winner] ?? 0) + 1
+  }
+  return scores
 }
 
-/** Whoever guesses after `current`, round the table. */
-export function nextGuesser(names: readonly string[], current: string): string {
-  const index = names.indexOf(current)
-  return names[(index + 1) % names.length] ?? current
+export function scoreboard(match: Match): ScoredPlayer[] {
+  const scores = matchScores(match)
+  return match.players.map((name, index) => ({ name, score: scores[index] ?? 0 }))
+}
+
+/**
+ * The game ends at the end of the lap in which someone reaches the target, so
+ * everyone gets the same number of turns.
+ */
+export function isOver(match: Match): boolean {
+  return finishedLap(match) !== null && Math.max(...matchScores(match)) >= match.target
 }
 
 /** Minutes and seconds, like 1:05. */
