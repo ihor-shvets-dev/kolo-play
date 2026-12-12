@@ -28,6 +28,10 @@ npm run build        # production build with service worker
   `RouteObject[]` so tests can mount them with `createMemoryRouter`.
 - `src/pages/<Name>Page/` holds one screen each: `Name.tsx`, `Name.module.css`, `Name.test.tsx`.
 - `src/components/<Name>/` holds reusable UI, same file layout as pages.
+- Setup and menu screens are built from shared blocks, never per-game copies: `ScreenLayout`,
+  `StepHeader`, `GameIntro`, `HowToPlay`, `SettingsSection`, `Stepper`, `OptionGroup`, `Toggle`,
+  `CategoryPicker`, `TextField`, `FormError`, `Button` and `PlayerList`. Shared strings live
+  under `ui.*` in the locales. A game recolours a `Button` by setting `--button-bg`/`--button-fg`.
 - `src/games/registry.ts` is the game catalogue. Game ids are kebab-case and double as
   URL slugs (`/games/whos-closer`) and translation keys (`games.whos-closer.name`).
 - `src/i18n/` holds i18next setup. `locales/en.ts` is the source of truth for keys; other
