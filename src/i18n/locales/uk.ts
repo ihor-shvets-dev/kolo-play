@@ -51,6 +51,18 @@ export const uk: Translation = {
     comingSoonDescription: 'Ми ще працюємо над цією грою. Заходьте згодом!',
     backToGames: 'До списку ігор',
   },
+  players: {
+    lead: 'У цій грі від {{min}} до {{max}} гравців.',
+    shared: 'Список зберігається для всіх ігор.',
+    placeholder: 'Гравець {{number}}',
+    label: 'Ім’я гравця {{number}}',
+    remove: 'Видалити гравця {{number}}',
+    add: 'Додати гравця',
+    errors: {
+      duplicateNames: 'Імена гравців мають бути різними.',
+      tooMany: 'У цій грі не більше {{max}} гравців. Приберіть когось зі списку.',
+    },
+  },
   crocodile: {
     levels: {
       label: 'Складність слів',
@@ -103,11 +115,6 @@ export const uk: Translation = {
     stepCount: '{{current}}/3',
     players: {
       title: 'Гравці',
-      placeholder: 'Гравець {{number}}',
-      label: 'Ім’я гравця {{number}}',
-      remove: 'Видалити гравця {{number}}',
-      add: 'Додати гравця',
-      clear: 'Очистити ім’я',
     },
     teams: {
       title: 'Команди',
@@ -151,7 +158,6 @@ export const uk: Translation = {
       start: 'Почати гру',
     },
     errors: {
-      duplicatePlayers: 'Імена гравців мають бути різними.',
       duplicateTeams: 'Назви команд мають бути різними.',
       noCategories: 'Оберіть хоча б одну категорію.',
     },
@@ -419,11 +425,6 @@ export const uk: Translation = {
     stepCount: 'Крок {{current}} з 2',
     players: {
       title: 'Хто грає?',
-      lead: 'Додайте від 2 до 12 гравців.',
-      label: 'Ім’я гравця {{number}}',
-      placeholder: 'Гравець {{number}}',
-      remove: 'Видалити гравця {{number}}',
-      add: 'Додати гравця',
     },
     settings: {
       title: 'Налаштування гри',
@@ -455,7 +456,6 @@ export const uk: Translation = {
       misc: 'Різне',
     },
     errors: {
-      duplicateNames: 'Імена гравців мають бути різними.',
       noGroups: 'Оберіть хоча б одну групу категорій.',
     },
     game: {

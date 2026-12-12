@@ -9,6 +9,7 @@
  * Pure functions over plain state, no React, so the rules can be reused in the
  * mobile app. Randomness is injected for deterministic tests.
  */
+import { checkPlayers, type PlayersError } from '../../players/players'
 import { shuffle, type RandomSource } from '../shared/shuffle'
 import { CATEGORIES, QUESTION_BANK, type Category, type QuestionId } from './questions/bank'
 
@@ -25,7 +26,6 @@ export const MAX_TARGET = 50
 
 export interface Settings {
   mode: Mode
-  playerNames: string[]
   teamNames: [string, string]
   categories: CategoryChoice[]
   /** Points needed to win. */
@@ -38,7 +38,6 @@ export interface Settings {
 
 export const defaultSettings: Settings = {
   mode: 'closest',
-  playerNames: ['', ''],
   teamNames: ['', ''],
   categories: [...CATEGORIES],
   target: 10,
@@ -87,7 +86,7 @@ export interface Game {
   used: QuestionId[]
 }
 
-export type SetupError = 'duplicateNames' | 'noCategories'
+export type SetupError = PlayersError | 'noCategories'
 
 export function usesOwnQuestions(categories: readonly CategoryChoice[]): boolean {
   return categories.includes('own')
@@ -109,19 +108,10 @@ export function clampTarget(value: number): number {
   return Math.min(MAX_TARGET, Math.max(MIN_TARGET, Math.round(value)))
 }
 
-/** Names as they will be shown: blanks are filled in with a default like "Player 2". */
-export function resolveNames(settings: Settings, defaultName: (index: number) => string): string[] {
-  const names = settings.mode === 'moreLess' ? settings.teamNames : settings.playerNames
-  return names.map((name, index) => name.trim() || defaultName(index))
-}
-
-export function checkNames(names: readonly string[]): SetupError | null {
-  const lower = names.map((name) => name.toLocaleLowerCase())
-  return new Set(lower).size === lower.length ? null : 'duplicateNames'
-}
-
 export function checkSetup(settings: Settings, names: readonly string[]): SetupError | null {
-  return checkNames(names) ?? (settings.categories.length === 0 ? 'noCategories' : null)
+  return (
+    checkPlayers(names, MAX_PLAYERS) ?? (settings.categories.length === 0 ? 'noCategories' : null)
+  )
 }
 
 export function startGame(

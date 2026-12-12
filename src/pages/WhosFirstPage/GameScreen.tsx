@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
 import { CATEGORIES } from '../../games/whos-first/categories/bank'
 import { leaders, type Game } from '../../games/whos-first/whosFirst'
-import { playerColor } from './playerColor'
+import { playerColor } from '../../players/players'
 import type { WhosFirst } from './useWhosFirst'
 import styles from './WhosFirstPage.module.css'
 

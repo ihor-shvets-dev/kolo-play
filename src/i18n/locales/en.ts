@@ -53,6 +53,18 @@ export const en = {
     comingSoonDescription: "We're still building this game. Check back soon!",
     backToGames: 'Back to games',
   },
+  players: {
+    lead: 'This game takes {{min}} to {{max}} players.',
+    shared: 'The list is saved for every game.',
+    placeholder: 'Player {{number}}',
+    label: 'Player {{number}} name',
+    remove: 'Remove player {{number}}',
+    add: 'Add a player',
+    errors: {
+      duplicateNames: 'Players need different names.',
+      tooMany: 'This game takes up to {{max}} players. Remove someone to start.',
+    },
+  },
   crocodile: {
     levels: {
       label: 'Word difficulty',
@@ -104,11 +116,6 @@ export const en = {
     stepCount: '{{current}}/3',
     players: {
       title: 'Players',
-      placeholder: 'Player {{number}}',
-      label: 'Player {{number}} name',
-      remove: 'Remove player {{number}}',
-      add: 'Add player',
-      clear: 'Clear name',
     },
     teams: {
       title: 'Teams',
@@ -152,7 +159,6 @@ export const en = {
       start: 'Start game',
     },
     errors: {
-      duplicatePlayers: 'Players need different names.',
       duplicateTeams: 'Teams need different names.',
       noCategories: 'Pick at least one category.',
     },
@@ -420,11 +426,6 @@ export const en = {
     stepCount: 'Step {{current}} of 2',
     players: {
       title: 'Who’s playing?',
-      lead: 'Add 2 to 12 players.',
-      label: 'Player {{number}} name',
-      placeholder: 'Player {{number}}',
-      remove: 'Remove player {{number}}',
-      add: 'Add a player',
     },
     settings: {
       title: 'Game settings',
@@ -456,7 +457,6 @@ export const en = {
       misc: 'Mixed bag',
     },
     errors: {
-      duplicateNames: 'Players need different names.',
       noGroups: 'Pick at least one group of categories.',
     },
     game: {

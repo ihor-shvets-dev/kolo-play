@@ -6,6 +6,7 @@
  * Pure functions over plain state, no React, so the rules can be reused in the
  * mobile app. Randomness is injected for deterministic tests.
  */
+import { checkPlayers, type PlayersError } from '../../players/players'
 import { shuffle, type RandomSource } from '../shared/shuffle'
 import { CATEGORIES, GROUPS, type CategoryId, type GroupId } from './categories/bank'
 
@@ -22,14 +23,12 @@ export interface Alphabet {
 }
 
 export interface Settings {
-  playerNames: string[]
   target: number
   hardLetters: boolean
   groups: GroupId[]
 }
 
 export const defaultSettings: Settings = {
-  playerNames: ['', ''],
   target: 10,
   hardLetters: false,
   groups: [...GROUPS],
@@ -69,7 +68,7 @@ export interface Game {
   endedEarly: boolean
 }
 
-export type SetupError = 'duplicateNames' | 'noGroups'
+export type SetupError = PlayersError | 'noGroups'
 
 export function clampTarget(value: number): number {
   return Math.min(MAX_TARGET, Math.max(MIN_TARGET, Math.round(value)))
@@ -90,20 +89,8 @@ export function toggleGroup(groups: readonly GroupId[], group: GroupId): GroupId
 }
 
 /** Names as they will be shown: blanks become a default like "Player 2". */
-export function resolveNames(
-  names: readonly string[],
-  defaultName: (number: number) => string,
-): string[] {
-  return names.map((name, index) => name.trim() || defaultName(index + 1))
-}
-
-export function checkNames(names: readonly string[]): SetupError | null {
-  const lower = names.map((name) => name.toLocaleLowerCase())
-  return new Set(lower).size === lower.length ? null : 'duplicateNames'
-}
-
 export function checkSetup(settings: Settings, names: readonly string[]): SetupError | null {
-  return checkNames(names) ?? (settings.groups.length === 0 ? 'noGroups' : null)
+  return checkPlayers(names, MAX_PLAYERS) ?? (settings.groups.length === 0 ? 'noGroups' : null)
 }
 
 /**
@@ -239,7 +226,7 @@ export function resume(game: Game): Game {
 /** Same players and settings, scores back to zero. */
 export function rematch(game: Game, alphabet: Alphabet, random: RandomSource = Math.random): Game {
   return startGame(
-    { playerNames: [], target: game.target, hardLetters: game.hardLetters, groups: game.groups },
+    { target: game.target, hardLetters: game.hardLetters, groups: game.groups },
     game.players.map((player) => player.name),
     alphabet,
     random,
