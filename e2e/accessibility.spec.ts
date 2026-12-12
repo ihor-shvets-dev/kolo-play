@@ -22,9 +22,16 @@ test('home screen', async ({ page }) => {
   await expectNoViolations(page)
 })
 
-test('crocodile with an open card', async ({ page }) => {
+test('crocodile setup, an open card and the results', async ({ page }) => {
   await page.goto('/games/crocodile')
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Почати гру' }).click()
   await page.getByRole('button', { name: /Закрита картка/ }).click()
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Вгадали!' }).click()
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: /Гравець 2/ }).click()
+  await page.getByRole('button', { name: 'Завершити гру' }).click()
   await expectNoViolations(page)
 })
 

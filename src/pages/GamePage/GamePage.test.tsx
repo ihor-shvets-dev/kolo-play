@@ -6,7 +6,7 @@ describe('GamePage', () => {
   it('opens the screen of a playable game', () => {
     renderRoute('/games/crocodile')
 
-    expect(screen.getByRole('button', { name: /Закрита картка/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Почати гру' })).toBeInTheDocument()
     expect(screen.queryByText('Скоро буде')).not.toBeInTheDocument()
   })
 
