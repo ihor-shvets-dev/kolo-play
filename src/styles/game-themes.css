@@ -114,7 +114,8 @@
 [data-game='who-am-i'] {
   --color-accent: #9b5cff;
   --color-accent-hover: #ad78ff;
-  --color-on-accent: #ffffff;
+  /* Dark text: white on this violet (and its light gradient end) is below 4.5:1. */
+  --color-on-accent: #170a2e;
   --color-accent-2: #ffc93c;
   --color-on-accent-2: #231a00;
   --gradient-accent: linear-gradient(135deg, #b98bff 0%, #9b5cff 50%, #7a2ee0 100%);
@@ -127,7 +128,8 @@
 [data-game='would-you-rather'] {
   --color-accent: #ff3b4f;
   --color-accent-hover: #ff5d6e;
-  --color-on-accent: #ffffff;
+  /* Dark text: white on this red is below 4.5:1. */
+  --color-on-accent: #1a0507;
   --color-accent-2: #3d7bff;
   --color-on-accent-2: #ffffff;
   --gradient-accent: linear-gradient(100deg, #ff3b4f 0%, #3d7bff 100%);

@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties } from 'react'
+import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import { leaders, type Game } from '../../games/alias/alias'
 import styles from './AliasPage.module.css'
@@ -60,12 +61,10 @@ export function EndScreen({ game, alias }: { game: Game; alias: Alias }) {
         />
       </div>
       <div className={styles.footer}>
-        <button type="button" className={styles.primary} onClick={alias.playAgain}>
-          {t('alias.end.playAgain')}
-        </button>
-        <button type="button" className={styles.secondary} onClick={alias.backToSetup}>
+        <Button onClick={alias.playAgain}>{t('alias.end.playAgain')}</Button>
+        <Button variant="secondary" onClick={alias.backToSetup}>
           {t('alias.end.changeSettings')}
-        </button>
+        </Button>
       </div>
     </section>
   )

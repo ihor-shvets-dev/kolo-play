@@ -1,0 +1,58 @@
+/*
+ * Variants only set custom properties, so a game can recolour a button by
+ * setting the same properties in its own class (see `.coral` in Who's First).
+ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3.5rem;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--button-bg);
+  color: var(--button-fg);
+  box-shadow: var(--button-shadow, none);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    filter var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+:where(.primary) {
+  --button-bg: var(--gradient-accent);
+  --button-fg: var(--color-on-accent);
+  --button-shadow: var(--glow-accent);
+}
+
+:where(.secondary) {
+  --button-bg: var(--color-surface-raised);
+  --button-fg: var(--color-text);
+}
+
+:where(.ghost) {
+  --button-bg: none;
+  --button-fg: var(--color-accent);
+}
+
+.ghost {
+  min-height: var(--tap-target);
+  font-size: var(--text-md);
+}

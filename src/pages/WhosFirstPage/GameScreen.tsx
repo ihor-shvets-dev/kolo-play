@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
 import { CATEGORIES } from '../../games/whos-first/categories/bank'
@@ -123,31 +124,21 @@ export function GameScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFir
 
       <div className={styles.actions}>
         {game.phase === 0 && (
-          <button type="button" className={styles.primary} onClick={whosFirst.reveal}>
-            {t('whosFirst.game.openLetter')}
-          </button>
+          <Button onClick={whosFirst.reveal}>{t('whosFirst.game.openLetter')}</Button>
         )}
         {game.phase === 1 && (
-          <button
-            type="button"
-            className={`${styles.primary} ${styles.coral}`}
-            onClick={whosFirst.reveal}
-          >
+          <Button className={styles.coral} onClick={whosFirst.reveal}>
             {t('whosFirst.game.openCategory')}
-          </button>
+          </Button>
         )}
         {game.phase === 2 && (
           <div className={styles.row}>
-            <button type="button" className={styles.secondary} onClick={whosFirst.skip}>
+            <Button variant="secondary" onClick={whosFirst.skip}>
               {t('whosFirst.game.skip')}
-            </button>
-            <button
-              type="button"
-              className={`${styles.primary} ${styles.mint}`}
-              onClick={() => setPicking(true)}
-            >
+            </Button>
+            <Button className={styles.mint} onClick={() => setPicking(true)}>
               {t('whosFirst.game.whoWasFirst')}
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -179,9 +170,9 @@ export function GameScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFir
                 </li>
               ))}
             </ul>
-            <button type="button" className={styles.secondary} onClick={() => setPicking(false)}>
+            <Button variant="secondary" onClick={() => setPicking(false)}>
               {t('whosFirst.award.cancel')}
-            </button>
+            </Button>
           </dialog>
         </div>
       )}
@@ -199,23 +190,17 @@ export function GameScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFir
             </h2>
             <p className={styles.muted}>{t('whosFirst.confirmEnd.text')}</p>
             <div className={styles.row}>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() => setConfirmingEnd(false)}
-              >
+              <Button variant="secondary" onClick={() => setConfirmingEnd(false)}>
                 {t('whosFirst.confirmEnd.cancel')}
-              </button>
-              <button
-                type="button"
-                className={styles.primary}
+              </Button>
+              <Button
                 onClick={() => {
                   setConfirmingEnd(false)
                   whosFirst.endEarly()
                 }}
               >
                 {t('whosFirst.confirmEnd.confirm')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

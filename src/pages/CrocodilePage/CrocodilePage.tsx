@@ -1,8 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '../../components/Button/Button'
+import { FormError } from '../../components/FormError/FormError'
+import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { GameResults } from '../../components/GameResults/GameResults'
+import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { PickPlayerSheet } from '../../components/PickPlayerSheet/PickPlayerSheet'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
+import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
+import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { LEVELS, MIN_PLAYERS } from '../../games/crocodile/crocodile'
 import { MAX_PLAYERS, type PlayersError } from '../../players/players'
 import styles from './CrocodilePage.module.css'
@@ -23,44 +29,52 @@ export function CrocodilePage() {
   return <PlayScreen game={game} />
 }
 
+const RULES = ['act', 'guess', 'skip'] as const
+
 function SetupScreen({ game }: { game: Crocodile }) {
   const { t } = useTranslation()
   const [error, setError] = useState<PlayersError | null>(null)
 
   return (
-    <section className={styles.page}>
-      <h1 className={styles.title}>{t('games.crocodile.name')}</h1>
-      <p className={styles.rules}>{t('crocodile.rules')}</p>
-      <h2 className={styles.subtitle}>{t('crocodile.setup.title')}</h2>
-      <PlayerList minPlayers={MIN_PLAYERS} maxPlayers={MAX_PLAYERS} onEdit={() => setError(null)} />
-      <div className={styles.bottom}>
-        {error && (
-          <p className={styles.error} role="alert">
-            {t(`players.errors.${error}`, { max: MAX_PLAYERS })}
-          </p>
-        )}
-        <button type="button" className={styles.primary} onClick={() => setError(game.start())}>
-          {t('crocodile.setup.start')}
-        </button>
-      </div>
-    </section>
+    <ScreenLayout
+      footer={
+        <>
+          {error && <FormError>{t(`players.errors.${error}`, { max: MAX_PLAYERS })}</FormError>}
+          <Button onClick={() => setError(game.start())}>{t('crocodile.setup.start')}</Button>
+        </>
+      }
+    >
+      <GameIntro art="🐊" title={t('games.crocodile.name')} />
+      <HowToPlay
+        defaultOpen
+        steps={RULES.map((rule) => ({ text: t(`crocodile.rules.${rule}`) }))}
+      />
+      <SettingsSection title={t('crocodile.setup.title')}>
+        <PlayerList
+          minPlayers={MIN_PLAYERS}
+          maxPlayers={MAX_PLAYERS}
+          onEdit={() => setError(null)}
+        />
+      </SettingsSection>
+    </ScreenLayout>
   )
 }
 
 function ResultsScreen({ game }: { game: Crocodile }) {
   const { t } = useTranslation()
   return (
-    <section className={styles.page}>
+    <ScreenLayout
+      footer={
+        <>
+          <Button onClick={game.playAgain}>{t('crocodile.end.playAgain')}</Button>
+          <Button variant="secondary" onClick={game.changePlayers}>
+            {t('crocodile.end.changePlayers')}
+          </Button>
+        </>
+      }
+    >
       <GameResults players={game.state.players} />
-      <div className={styles.bottom}>
-        <button type="button" className={styles.primary} onClick={game.playAgain}>
-          {t('crocodile.end.playAgain')}
-        </button>
-        <button type="button" className={styles.secondary} onClick={game.changePlayers}>
-          {t('crocodile.end.changePlayers')}
-        </button>
-      </div>
-    </section>
+    </ScreenLayout>
   )
 }
 

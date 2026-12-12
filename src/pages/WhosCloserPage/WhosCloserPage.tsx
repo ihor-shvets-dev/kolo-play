@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import { AnswerScreen, AuthorScreen } from './AnswerScreen'
 import { EndScreen } from './EndScreen'
@@ -47,23 +48,17 @@ export function WhosCloserPage() {
                 : t('whosCloser.confirmEnd.midRound')}
             </p>
             <div className={styles.footerRow}>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() => setConfirmingEnd(false)}
-              >
+              <Button variant="secondary" onClick={() => setConfirmingEnd(false)}>
                 {t('whosCloser.confirmEnd.cancel')}
-              </button>
-              <button
-                type="button"
-                className={styles.primary}
+              </Button>
+              <Button
                 onClick={() => {
                   setConfirmingEnd(false)
                   actions.endGame()
                 }}
               >
                 {t('whosCloser.confirmEnd.confirm')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
