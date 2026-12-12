@@ -88,4 +88,19 @@ describe('SpyPage', () => {
     renderRoute('/games/spy')
     expect(screen.getByRole('status', { name: 'Гравці' })).toHaveTextContent('7')
   })
+
+  it('deals with the Space bar and asks before Esc leaves', async () => {
+    const { user } = renderRoute('/games/spy')
+    await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
+
+    await user.keyboard(' ')
+    expect(screen.getByRole('button', { name: /^(Ти шпигун|Локація: .+)$/ })).toBeInTheDocument()
+    await user.keyboard(' ')
+    expect(
+      screen.getByRole('button', { name: 'Карта гравця 2. Натисни, щоб відкрити' }),
+    ).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('alertdialog', { name: 'Перервати роздачу?' })).toBeInTheDocument()
+  })
 })

@@ -1,8 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
+import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { CATEGORIES } from '../../games/whos-first/categories/bank'
 import { leaders, type Game } from '../../games/whos-first/whosFirst'
+import { useKeyboard } from '../../hooks/useKeyboard'
 import { playerColor } from './playerColor'
 import type { WhosFirst } from './useWhosFirst'
 import styles from './WhosFirstPage.module.css'
@@ -26,20 +28,14 @@ export function GameScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFir
   }
 
   // Laptops: Enter opens the next card or the point picker, 1–9 give the point.
-  useEffect(() => {
-    const handle = (event: KeyboardEvent) => {
-      if (confirmingEnd || event.target instanceof HTMLInputElement) return
-      if (event.key === 'Escape') setPicking(false)
-      else if (/^[1-9]$/.test(event.key) && game.phase === 2) give(Number(event.key) - 1)
-      else if (event.key === 'Enter' && !picking && !(event.target instanceof HTMLButtonElement)) {
-        if (game.phase < 2) whosFirst.reveal()
-        else setPicking(true)
-      } else return
-      event.preventDefault()
-    }
-    window.addEventListener('keydown', handle)
-    return () => window.removeEventListener('keydown', handle)
-  })
+  useKeyboard((event) => {
+    if (event.key === 'Escape') setPicking(false)
+    else if (/^[1-9]$/.test(event.key) && game.phase === 2) give(Number(event.key) - 1)
+    else if (event.key === 'Enter' && !picking && !(event.target instanceof HTMLButtonElement)) {
+      if (game.phase < 2) whosFirst.reveal()
+      else setPicking(true)
+    } else return false
+  }, !confirmingEnd)
 
   return (
     <section className={styles.game}>
@@ -151,6 +147,19 @@ export function GameScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFir
           </div>
         )}
       </div>
+
+      <KeyboardHints
+        hints={
+          game.phase < 2
+            ? [{ keys: [t('keyboard.keys.enter')], label: t('keyboard.actions.openCard') }]
+            : [
+                {
+                  keys: [`1–${Math.min(9, game.players.length)}`],
+                  label: t('keyboard.actions.givePoint'),
+                },
+              ]
+        }
+      />
 
       {picking && (
         <div className={styles.backdrop}>
