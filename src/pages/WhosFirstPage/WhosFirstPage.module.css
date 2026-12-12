@@ -259,62 +259,6 @@
   margin-left: auto;
 }
 
-.nameList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.nameRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.nameNumber {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  font-size: var(--text-sm);
-  font-weight: 900;
-}
-
-.nameInput {
-  flex: 1;
-  min-width: 0;
-  height: 3rem;
-  padding: 0 var(--space-4);
-  border: 2px solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-
-.nameInput:focus {
-  border-color: var(--color-accent);
-  outline: none;
-}
-
-.addButton {
-  min-height: 3rem;
-  border: 2px dashed var(--color-border);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-weight: 800;
-  cursor: pointer;
-}
-
 .panel {
   padding: var(--space-4);
   border: 1px solid var(--color-border);

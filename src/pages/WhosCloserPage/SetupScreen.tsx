@@ -1,4 +1,5 @@
 import { Icon } from '../../components/Icon/Icon'
+import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { CATEGORIES, CATEGORY_EMOJI } from '../../games/whos-closer/questions/bank'
@@ -27,7 +28,9 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
   const errorText = (code: SetupError) =>
     code === 'noCategories'
       ? t('whosCloser.errors.noCategories')
-      : t(isTeams ? 'whosCloser.errors.duplicateTeams' : 'whosCloser.errors.duplicatePlayers')
+      : isTeams
+        ? t('whosCloser.errors.duplicateTeams')
+        : t(`players.errors.${code}`, { max: MAX_PLAYERS })
 
   const goTo = (next: SetupStep) => {
     setError(null)
@@ -46,7 +49,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
       const startError = game.start()
       if (startError) {
         setError(startError)
-        if (startError === 'duplicateNames') game.goTo('players')
+        if (startError !== 'noCategories') game.goTo('players')
       }
       return
     }
@@ -200,62 +203,34 @@ function ScoreTile(props: { tone: 'accent' | 'success' | 'danger'; value: string
 
 function PlayersStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void }) {
   const { t } = useTranslation()
-  const isTeams = game.settings.mode === 'moreLess'
-  const names = isTeams ? game.settings.teamNames : game.settings.playerNames
-  const prefix = isTeams ? 'whosCloser.teams' : 'whosCloser.players'
+  if (game.settings.mode === 'closest') {
+    return <PlayerList minPlayers={MIN_PLAYERS} maxPlayers={MAX_PLAYERS} onEdit={onEdit} />
+  }
 
+  const { teamNames } = game.settings
   const setName = (index: number, name: string) => {
     onEdit()
-    if (isTeams) {
-      const teamNames: [string, string] = [...game.settings.teamNames]
-      teamNames[index] = name
-      game.updateSettings({ teamNames })
-    } else {
-      game.updateSettings({
-        playerNames: names.map((current, i) => (i === index ? name : current)),
-      })
-    }
+    const next: [string, string] = [...teamNames]
+    next[index] = name
+    game.updateSettings({ teamNames: next })
   }
 
   return (
-    <>
-      <ul className={styles.nameList}>
-        {names.map((name, index) => (
-          <li key={index} className={styles.nameRow}>
-            <input
-              className={styles.nameInput}
-              value={name}
-              maxLength={20}
-              autoComplete="off"
-              placeholder={t(`${prefix}.placeholder`, { number: index + 1 })}
-              aria-label={t(`${prefix}.label`, { number: index + 1 })}
-              onChange={(event) => setName(index, event.target.value)}
-            />
-            {!isTeams && names.length > MIN_PLAYERS && (
-              <button
-                type="button"
-                className={styles.iconButton}
-                aria-label={t('whosCloser.players.remove', { number: index + 1 })}
-                onClick={() =>
-                  game.updateSettings({ playerNames: names.filter((_, i) => i !== index) })
-                }
-              >
-                <Icon name="close" size={20} />
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {!isTeams && names.length < MAX_PLAYERS && (
-        <button
-          type="button"
-          className={styles.addButton}
-          onClick={() => game.updateSettings({ playerNames: [...names, ''] })}
-        >
-          + {t('whosCloser.players.add')}
-        </button>
-      )}
-    </>
+    <ul className={styles.nameList}>
+      {teamNames.map((name, index) => (
+        <li key={index} className={styles.nameRow}>
+          <input
+            className={styles.nameInput}
+            value={name}
+            maxLength={20}
+            autoComplete="off"
+            placeholder={t('whosCloser.teams.placeholder', { number: index + 1 })}
+            aria-label={t('whosCloser.teams.label', { number: index + 1 })}
+            onChange={(event) => setName(index, event.target.value)}
+          />
+        </li>
+      ))}
+    </ul>
   )
 }
 

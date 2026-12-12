@@ -2,7 +2,6 @@ import { CATEGORIES, QUESTION_BANK, type QuestionId } from './questions/bank'
 import {
   clampTarget,
   defaultSettings,
-  MAX_PLAYERS,
   MIN_PLAYERS,
   type CategoryChoice,
   type Game,
@@ -87,13 +86,6 @@ function parseSettings(value: unknown): Settings {
   if (!isRecord(value)) return defaultSettings
   const settings = { ...defaultSettings }
   if (value.mode === 'closest' || value.mode === 'moreLess') settings.mode = value.mode
-  if (
-    isStringArray(value.playerNames) &&
-    value.playerNames.length >= MIN_PLAYERS &&
-    value.playerNames.length <= MAX_PLAYERS
-  ) {
-    settings.playerNames = value.playerNames
-  }
   if (isStringArray(value.teamNames) && value.teamNames.length === 2) {
     settings.teamNames = [value.teamNames[0] ?? '', value.teamNames[1] ?? '']
   }

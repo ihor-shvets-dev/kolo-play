@@ -10,7 +10,6 @@ import {
   leaders,
   lettersFor,
   rematch,
-  resolveNames,
   resume,
   reveal,
   roundsPlayed,
@@ -37,9 +36,8 @@ function open(game: Game): Game {
 }
 
 describe("who's first setup", () => {
-  it('fills blank names and rejects duplicates or no categories', () => {
-    const names = resolveNames(['Ann', ' '], (number) => `Player ${number}`)
-    expect(names).toEqual(['Ann', 'Player 2'])
+  it('rejects duplicate names or no categories', () => {
+    const names = ['Ann', 'Player 2']
     expect(checkSetup(defaultSettings, names)).toBeNull()
     expect(checkSetup(defaultSettings, ['Ann', 'ann'])).toBe('duplicateNames')
     expect(checkSetup({ ...defaultSettings, groups: [] }, names)).toBe('noGroups')

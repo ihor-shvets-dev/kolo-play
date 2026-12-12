@@ -1,12 +1,5 @@
 import { CATEGORIES, GROUPS, type CategoryId, type GroupId } from './categories/bank'
-import {
-  clampTarget,
-  defaultSettings,
-  MAX_PLAYERS,
-  MIN_PLAYERS,
-  type Game,
-  type Settings,
-} from './whosFirst'
+import { clampTarget, defaultSettings, MIN_PLAYERS, type Game, type Settings } from './whosFirst'
 
 const STORAGE_KEY = 'kolo-play.whos-first'
 
@@ -74,13 +67,6 @@ function parseGroups(value: unknown): GroupId[] | null {
 function parseSettings(value: unknown): Settings {
   if (!isRecord(value)) return defaultSettings
   const settings = { ...defaultSettings }
-  if (
-    isStringArray(value.playerNames) &&
-    value.playerNames.length >= MIN_PLAYERS &&
-    value.playerNames.length <= MAX_PLAYERS
-  ) {
-    settings.playerNames = value.playerNames
-  }
   if (typeof value.target === 'number') settings.target = clampTarget(value.target)
   if (typeof value.hardLetters === 'boolean') settings.hardLetters = value.hardLetters
   settings.groups = parseGroups(value.groups) ?? settings.groups

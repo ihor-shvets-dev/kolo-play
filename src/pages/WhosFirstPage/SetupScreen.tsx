@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
+import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { GROUP_EMOJI, GROUPS } from '../../games/whos-first/categories/bank'
 import type { SetupStep } from '../../games/whos-first/storage'
 import {
@@ -15,7 +16,6 @@ import {
   toggleGroup,
   type SetupError,
 } from '../../games/whos-first/whosFirst'
-import { playerColor } from './playerColor'
 import type { WhosFirst } from './useWhosFirst'
 import styles from './WhosFirstPage.module.css'
 
@@ -28,6 +28,11 @@ export function SetupScreen({ whosFirst }: { whosFirst: WhosFirst }) {
   const [error, setError] = useState<SetupError | null>(null)
   const { step } = whosFirst
   const index = STEPS.indexOf(step)
+
+  const errorText = (code: SetupError) =>
+    code === 'noGroups'
+      ? t('whosFirst.errors.noGroups')
+      : t(`players.errors.${code}`, { max: MAX_PLAYERS })
 
   const goTo = (next: SetupStep) => {
     setError(null)
@@ -42,7 +47,7 @@ export function SetupScreen({ whosFirst }: { whosFirst: WhosFirst }) {
     if (step !== 'settings') return goTo(STEPS[index + 1] ?? 'home')
     const startError = whosFirst.start()
     setError(startError)
-    if (startError === 'duplicateNames') whosFirst.goTo('players')
+    if (startError && startError !== 'noGroups') whosFirst.goTo('players')
   }
 
   return (
@@ -66,7 +71,7 @@ export function SetupScreen({ whosFirst }: { whosFirst: WhosFirst }) {
           </div>
         )}
         {step === 'home' && <HomeStep />}
-        {step === 'players' && <PlayersStep whosFirst={whosFirst} onEdit={() => setError(null)} />}
+        {step === 'players' && <PlayersStep onEdit={() => setError(null)} />}
         {step === 'settings' && (
           <SettingsStep whosFirst={whosFirst} onEdit={() => setError(null)} />
         )}
@@ -76,7 +81,7 @@ export function SetupScreen({ whosFirst }: { whosFirst: WhosFirst }) {
         {step === 'settings' && <Summary whosFirst={whosFirst} />}
         {error && (
           <p className={styles.error} role="alert">
-            {t(`whosFirst.errors.${error}`)}
+            {errorText(error)}
           </p>
         )}
         <button type="button" className={styles.primary} onClick={goForward}>
@@ -119,60 +124,12 @@ function HomeStep() {
   )
 }
 
-function PlayersStep({ whosFirst, onEdit }: { whosFirst: WhosFirst; onEdit: () => void }) {
+function PlayersStep({ onEdit }: { onEdit: () => void }) {
   const { t } = useTranslation()
-  const names = whosFirst.settings.playerNames
-  const setNames = (playerNames: string[]) => {
-    onEdit()
-    whosFirst.updateSettings({ playerNames })
-  }
-
   return (
     <>
       <h1 className={styles.title}>{t('whosFirst.players.title')}</h1>
-      <p className={styles.muted}>{t('whosFirst.players.lead')}</p>
-      <ul className={styles.nameList}>
-        {names.map((name, index) => {
-          const number = index + 1
-          return (
-            <li key={index} className={styles.nameRow}>
-              <span
-                className={styles.nameNumber}
-                style={{ color: playerColor(index) }}
-                aria-hidden="true"
-              >
-                {number}
-              </span>
-              <input
-                className={styles.nameInput}
-                value={name}
-                maxLength={20}
-                autoComplete="off"
-                placeholder={t('whosFirst.players.placeholder', { number })}
-                aria-label={t('whosFirst.players.label', { number })}
-                onChange={(event) =>
-                  setNames(names.map((current, i) => (i === index ? event.target.value : current)))
-                }
-              />
-              {names.length > MIN_PLAYERS && (
-                <button
-                  type="button"
-                  className={styles.iconButton}
-                  aria-label={t('whosFirst.players.remove', { number })}
-                  onClick={() => setNames(names.filter((_, i) => i !== index))}
-                >
-                  <Icon name="close" size={20} />
-                </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      {names.length < MAX_PLAYERS && (
-        <button type="button" className={styles.addButton} onClick={() => setNames([...names, ''])}>
-          + {t('whosFirst.players.add')}
-        </button>
-      )}
+      <PlayerList minPlayers={MIN_PLAYERS} maxPlayers={MAX_PLAYERS} onEdit={onEdit} />
     </>
   )
 }
