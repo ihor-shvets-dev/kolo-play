@@ -44,6 +44,9 @@
     "moduleNameMapper": {
       "^@shared/(.*)$": "<rootDir>/../src/$1",
       "^@/(.*)$": "<rootDir>/src/$1"
-    }
+    },
+    "modulePaths": [
+      "<rootDir>/node_modules"
+    ]
   }
 }
