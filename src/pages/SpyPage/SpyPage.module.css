@@ -32,7 +32,7 @@
 }
 
 .error {
-  color: var(--color-stamp);
+  color: var(--color-danger);
   font-size: var(--text-sm);
 }
 
@@ -128,7 +128,7 @@
 
 .chip[aria-pressed='true'] small {
   color: var(--color-on-manila);
-  opacity: 0.7;
+  opacity: 0.8;
 }
 
 .primary,
@@ -180,6 +180,8 @@
 }
 
 .who {
+  font-size: inherit;
+  font-weight: inherit;
   font-variant-numeric: tabular-nums;
 }
 
@@ -300,7 +302,7 @@
 
 .label {
   font-size: var(--text-sm);
-  opacity: 0.7;
+  opacity: 0.8;
 }
 
 .place {
@@ -349,7 +351,7 @@
 .closeHint {
   margin-top: var(--space-3);
   font-size: var(--text-sm);
-  opacity: 0.65;
+  opacity: 0.8;
 }
 
 .backdrop {

@@ -46,13 +46,10 @@ test.describe('language', () => {
   test('switches to English and remembers it after a reload', async ({ page }) => {
     await page.goto('/')
 
-    await page.getByRole('button', { name: 'English' }).click()
+    await page.getByRole('button', { name: 'EN' }).click()
 
     await expect(page.getByRole('heading', { name: 'Pick a game' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'English' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    await expect(page.getByRole('button', { name: 'EN' })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
     await page.reload()

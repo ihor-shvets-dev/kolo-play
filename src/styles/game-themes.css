@@ -69,6 +69,27 @@
   --on-alias-zone: #1a0e00;
 }
 
+/* Who's First: amber letter card and coral category card, with glows to match */
+[data-game='whos-first'] {
+  --color-accent: #ffb23f;
+  --color-accent-hover: #ffc261;
+  --color-on-accent: #1d1206;
+  --color-accent-2: #ff5d6f;
+  --color-on-accent-2: #ffffff;
+  --gradient-accent: linear-gradient(135deg, #ffb23f 0%, #ff8b1f 100%);
+  --glow-accent: 0 0 0 1px rgb(255 178 63 / 0.35), 0 8px 24px -10px rgb(255 150 40 / 0.6);
+  --glow-ambient: rgb(255 93 111 / 0.2);
+  --glow-ambient-top: rgb(255 178 63 / 0.24);
+  /* The two cards */
+  --first-letter: radial-gradient(120% 90% at 30% 10%, #ffc766 0%, #ffb23f 40%, #ff8b1f 100%);
+  --on-first-letter: #1d1206;
+  --first-category: radial-gradient(120% 90% at 30% 10%, #ff8a8f 0%, #ff5d6f 40%, #e5395a 100%);
+  --on-first-category: #ffffff;
+  --gradient-coral: linear-gradient(135deg, #ff5d6f 0%, #e5395a 100%);
+  --gradient-mint: linear-gradient(135deg, #5fe3a8 0%, #2fb67c 100%);
+  --on-mint: #062015;
+}
+
 /* Guess the Word: fridge-magnet letters, green for hits and red for misses */
 [data-game='guess-the-word'] {
   --color-accent: #4ccb7a;

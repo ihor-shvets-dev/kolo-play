@@ -35,7 +35,7 @@ describe('SpyPage', () => {
       expect(
         screen.getByText(
           (_, element) =>
-            element?.tagName === 'P' && element.textContent === `Гравець ${number} з 3`,
+            element?.tagName === 'H1' && element.textContent === `Гравець ${number} з 3`,
         ),
       ).toBeInTheDocument()
       await user.click(
