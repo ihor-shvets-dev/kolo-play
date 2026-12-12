@@ -4,6 +4,7 @@ import { UKRAINIAN_KEYS } from '../../games/guess-the-word/alphabets'
 import { isLetter, letterCount, type Round } from '../../games/guess-the-word/guessTheWord'
 import styles from './GuessTheWordPage.module.css'
 import { Logo } from './Logo'
+import { ScoreBar } from './PlayersScreens'
 import type { GuessTheWord } from './useGuessTheWord'
 
 interface GameScreenProps {
@@ -12,10 +13,12 @@ interface GameScreenProps {
   /** A sheet is open on top, so the physical keyboard must not guess letters. */
   paused: boolean
   onHost: () => void
+  /** The word is solved: ask who guessed it. */
+  onAward: () => void
 }
 
 /** The word on the "fridge door", the letters that missed, and a keyboard to guess with. */
-export function GameScreen({ game, round, paused, onHost }: GameScreenProps) {
+export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenProps) {
   const { t } = useTranslation()
   const { alphabet } = game
   const misses = round.wrong.length
@@ -27,7 +30,7 @@ export function GameScreen({ game, round, paused, onHost }: GameScreenProps) {
       if (paused || event.ctrlKey || event.metaKey || event.altKey) return
       if (event.key === 'Enter' && round.over) {
         event.preventDefault()
-        game.nextWord()
+        onAward()
         return
       }
       let letter = event.key.toLocaleUpperCase()
@@ -86,7 +89,7 @@ export function GameScreen({ game, round, paused, onHost }: GameScreenProps) {
       </section>
 
       {round.over ? (
-        <Result round={round} game={game} />
+        <Result round={round} onAward={onAward} />
       ) : (
         <fieldset className={styles.keys} aria-label={t('guessTheWord.keyboard')}>
           {alphabet.rows.map((row) => (
@@ -123,6 +126,7 @@ export function GameScreen({ game, round, paused, onHost }: GameScreenProps) {
           {t('guessTheWord.newWord')}
         </button>
       </div>
+      <ScoreBar game={game} />
     </section>
   )
 }
@@ -167,7 +171,7 @@ function Word({ round, game }: { round: Round; game: GuessTheWord }) {
   )
 }
 
-function Result({ round, game }: { round: Round; game: GuessTheWord }) {
+function Result({ round, onAward }: { round: Round; onAward: () => void }) {
   const { t } = useTranslation()
   const misses = round.wrong.length
   const values = { word: round.word, misses }
@@ -181,8 +185,8 @@ function Result({ round, game }: { round: Round; game: GuessTheWord }) {
     <div className={styles.result} aria-live="polite">
       <h2>{title}</h2>
       <p>{text}</p>
-      <button type="button" className={styles.primary} onClick={game.nextWord}>
-        {t('guessTheWord.nextWord')}
+      <button type="button" className={styles.primary} onClick={onAward}>
+        {t('guessTheWord.players.whoGuessed')}
       </button>
     </div>
   )

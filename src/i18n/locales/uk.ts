@@ -51,6 +51,28 @@ export const uk: Translation = {
     comingSoonDescription: 'Ми ще працюємо над цією грою. Заходьте згодом!',
     backToGames: 'До списку ігор',
   },
+  players: {
+    lead: 'У цій грі від {{min}} до {{max}} гравців.',
+    shared: 'Список зберігається для всіх ігор.',
+    placeholder: 'Гравець {{number}}',
+    label: 'Ім’я гравця {{number}}',
+    remove: 'Видалити гравця {{number}}',
+    add: 'Додати гравця',
+    cancel: 'Скасувати',
+    errors: {
+      duplicateNames: 'Імена гравців мають бути різними.',
+      tooMany: 'У цій грі не більше {{max}} гравців. Приберіть когось зі списку.',
+    },
+  },
+  results: {
+    win: { label: 'Переможець', summary: 'Балів: {{count}}' },
+    draw: { label: 'Нічия', summary: 'У кожного: {{count}}' },
+    noPoints: { label: 'Гру завершено', title: 'Без переможця', summary: 'Ніхто не набрав балів' },
+    and: ' і ',
+    table: 'Підсумкова таблиця',
+    rounds: 'Раундів: {{count}}',
+    endedEarly: 'гру завершено достроково',
+  },
   crocodile: {
     levels: {
       label: 'Складність слів',
@@ -70,10 +92,22 @@ export const uk: Translation = {
         'Закрита картка. Торкніться екрана, щоб побачити слово. Дивиться тільки той, хто показує',
       wordLabel: 'Слово: {{word}}',
     },
+    rules:
+      'Один гравець показує слово без жодного звуку. Хто вгадав, отримує бал і показує наступним.',
+    setup: {
+      title: 'Хто грає?',
+      start: 'Почати гру',
+    },
+    actor: 'Показує: {{name}}',
     guessed: 'Вгадали!',
     skip: 'Інше слово',
-    score: 'Вгадано: {{score}}',
-    reset: 'Почати заново',
+    whoGuessed: 'Хто вгадав?',
+    scores: 'Рахунок',
+    end: {
+      button: 'Завершити гру',
+      playAgain: 'Ще раз із тими ж гравцями',
+      changePlayers: 'Змінити гравців',
+    },
   },
   whosCloser: {
     tagline: 'Вікторина, де відповідь — завжди число. Ніхто не знає точно, тож вирішує чуття.',
@@ -103,11 +137,6 @@ export const uk: Translation = {
     stepCount: '{{current}}/3',
     players: {
       title: 'Гравці',
-      placeholder: 'Гравець {{number}}',
-      label: 'Ім’я гравця {{number}}',
-      remove: 'Видалити гравця {{number}}',
-      add: 'Додати гравця',
-      clear: 'Очистити ім’я',
     },
     teams: {
       title: 'Команди',
@@ -151,7 +180,6 @@ export const uk: Translation = {
       start: 'Почати гру',
     },
     errors: {
-      duplicatePlayers: 'Імена гравців мають бути різними.',
       duplicateTeams: 'Назви команд мають бути різними.',
       noCategories: 'Оберіть хоча б одну категорію.',
     },
@@ -216,13 +244,6 @@ export const uk: Translation = {
       toWinner: '🏆 До переможця',
     },
     end: {
-      winner: 'Переможець',
-      winners: 'Переможці',
-      noWinner: 'Переможця немає',
-      noPoints: 'Ніхто не набрав жодного бала',
-      summary: 'Балів: {{points}} · раундів: {{rounds}}',
-      and: ' і ',
-      finalTable: 'Підсумкова таблиця',
       playAgain: 'Ще раз із тими ж гравцями',
       changeSettings: 'Змінити налаштування',
     },
@@ -419,11 +440,6 @@ export const uk: Translation = {
     stepCount: 'Крок {{current}} з 2',
     players: {
       title: 'Хто грає?',
-      lead: 'Додайте від 2 до 12 гравців.',
-      label: 'Ім’я гравця {{number}}',
-      placeholder: 'Гравець {{number}}',
-      remove: 'Видалити гравця {{number}}',
-      add: 'Додати гравця',
     },
     settings: {
       title: 'Налаштування гри',
@@ -455,7 +471,6 @@ export const uk: Translation = {
       misc: 'Різне',
     },
     errors: {
-      duplicateNames: 'Імена гравців мають бути різними.',
       noGroups: 'Оберіть хоча б одну групу категорій.',
     },
     game: {
@@ -490,15 +505,6 @@ export const uk: Translation = {
       confirm: 'Завершити',
     },
     end: {
-      winner: 'Переможець',
-      draw: 'Нічия',
-      over: 'Гру завершено',
-      noWinner: 'Без переможця',
-      and: ' і ',
-      summary: 'Балів: {{points}} · Раундів: {{rounds}}',
-      endedEarly: 'гру завершено достроково',
-      drawSummary: 'По {{points}} · Раундів: {{rounds}}',
-      noPoints: 'Ніхто не набрав балів · Раундів: {{rounds}}',
       rematch: 'Реванш — ті самі гравці',
       newGame: 'Нова гра',
       backToGame: 'Повернутися до гри',
@@ -506,6 +512,16 @@ export const uk: Translation = {
     },
   },
   guessTheWord: {
+    players: {
+      rules: 'Вгадуйте приховане слово літера за літерою. Хто назве його, отримує бал.',
+      title: 'Хто грає?',
+      start: 'Обрати тему',
+      whoGuessed: 'Хто вгадав?',
+      scores: 'Рахунок',
+      end: 'Завершити гру',
+      playAgain: 'Ще раз із тими ж гравцями',
+      change: 'Змінити гравців',
+    },
     chooseTheme: 'Оберіть тему для гри',
     backToGame: 'До гри',
     randomTheme: { name: 'Випадкова тема', note: 'випадкове слово з будь-якої теми' },
@@ -530,7 +546,6 @@ export const uk: Translation = {
     host: 'Ведучому',
     menu: 'Меню',
     newWord: 'Нове слово',
-    nextWord: 'Наступне слово',
     keyboardTip:
       'На комп’ютері літери можна натискати просто на клавіатурі, розкладку перемикати не треба.',
     result: {
