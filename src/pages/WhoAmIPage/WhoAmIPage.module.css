@@ -386,84 +386,34 @@
     min-width: 18rem;
   }
 
-  /* Home: intro and rules on the left, the two modes beside them. */
-  .screen:has(> .modes) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-auto-flow: row dense;
-    align-content: start;
-  }
-
-  .screen:has(> .modes) > * {
-    grid-column: 1;
-  }
-
-  .screen > .modes {
-    grid-column: 2;
-    grid-row: 1 / span 20;
-    align-self: start;
-  }
-
-  .mode {
-    padding: var(--space-6) var(--space-6) var(--space-8);
-  }
-
-  .modeTitle {
-    font-size: var(--text-3xl);
-  }
-
-  /* Between turns: scores across the top, who guesses on the left, buttons on the right. */
-  .screen:has(> .scores) {
+  /* Between turns: top bar and scores across, the guesser on the left, start on the right. */
+  .screen:has(> .guesser) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 22rem;
     align-content: start;
   }
 
-  .screen > .scores {
+  .screen:has(> .guesser) > * {
     grid-column: 1 / -1;
   }
 
-  .chip {
-    min-height: 4rem;
-  }
-
-  .chipName {
-    font-size: var(--text-sm);
-  }
-
-  .chipScore {
-    font-size: var(--text-xl);
-  }
-
-  .screen:has(> .scores) > .lap {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .screen:has(> .scores) > .guesser {
+  .screen > .guesser {
     grid-column: 1;
     grid-row: 3;
+    margin-top: var(--space-6);
     font-size: 4.5rem;
   }
 
-  .screen:has(> .scores) > .lead {
+  .screen > .lead {
     grid-column: 1;
     grid-row: 4;
     font-size: var(--text-lg);
   }
 
-  .screen:has(> .scores) > button {
+  .screen:has(> .guesser) > button {
     grid-column: 2;
-    align-self: end;
-  }
-
-  .screen:has(> .scores) > button:not(.ghost) {
-    grid-row: 3;
-  }
-
-  .screen:has(> .scores) > .ghost {
-    grid-row: 4;
-    align-self: start;
+    grid-row: 3 / span 2;
+    align-self: center;
   }
 
   /* Round result: the big number on the left, the words and next step on the right. */
@@ -506,17 +456,17 @@
   }
 
   /* Winner: the shared results block lays itself out; buttons sit in a row on the right. */
-  .screen:has(> .ghost):not(:has(> .scores)) {
+  .screen:has(> .ghost) {
     flex-flow: row wrap;
     justify-content: flex-end;
     align-content: flex-start;
   }
 
-  .screen:has(> .ghost):not(:has(> .scores)) > :first-child {
+  .screen:has(> .ghost) > :first-child {
     flex: 1 1 100%;
   }
 
-  .screen:has(> .ghost):not(:has(> .scores)) > button {
+  .screen:has(> .ghost) > button {
     width: auto;
     flex: none;
   }
