@@ -1,11 +1,5 @@
-import {
-  initialState,
-  isLevel,
-  LEVELS,
-  MIN_PLAYERS,
-  type CrocodileState,
-  type Player,
-} from './crocodile'
+import { initialState, isLevel, LEVELS, MIN_PLAYERS, type CrocodileState } from './crocodile'
+import { parseScoreboard } from '../../players/scoring'
 
 const STORAGE_KEY = 'kolo-play.crocodile'
 
@@ -35,25 +29,13 @@ export function saveCrocodile(
   }
 }
 
-function parsePlayers(value: unknown): Player[] | null {
-  if (!Array.isArray(value) || value.length < MIN_PLAYERS) return null
-  const players = value.flatMap((player: unknown) => {
-    if (typeof player !== 'object' || player === null) return []
-    const { name, score } = player as Record<string, unknown>
-    return typeof name === 'string' && typeof score === 'number' && Number.isInteger(score)
-      ? [{ name, score }]
-      : []
-  })
-  return players.length === value.length ? players : null
-}
-
 function parseSaved(raw: unknown): Partial<SavedState> {
   if (typeof raw !== 'object' || raw === null) return {}
   const record = raw as Record<string, unknown>
   const saved: Partial<SavedState> = {}
 
   if (isLevel(record.level)) saved.level = record.level
-  const players = parsePlayers(record.players)
+  const players = parseScoreboard(record.players, MIN_PLAYERS)
   if (players && (record.phase === 'play' || record.phase === 'over')) {
     const actor = typeof record.actor === 'number' ? record.actor : 0
     saved.phase = record.phase

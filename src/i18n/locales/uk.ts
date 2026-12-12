@@ -512,6 +512,16 @@ export const uk: Translation = {
     },
   },
   guessTheWord: {
+    players: {
+      rules: 'Вгадуйте приховане слово літера за літерою. Хто назве його, отримує бал.',
+      title: 'Хто грає?',
+      start: 'Обрати тему',
+      whoGuessed: 'Хто вгадав?',
+      scores: 'Рахунок',
+      end: 'Завершити гру',
+      playAgain: 'Ще раз із тими ж гравцями',
+      change: 'Змінити гравців',
+    },
     chooseTheme: 'Оберіть тему для гри',
     backToGame: 'До гри',
     randomTheme: { name: 'Випадкова тема', note: 'випадкове слово з будь-якої теми' },
@@ -536,7 +546,6 @@ export const uk: Translation = {
     host: 'Ведучому',
     menu: 'Меню',
     newWord: 'Нове слово',
-    nextWord: 'Наступне слово',
     keyboardTip:
       'На комп’ютері літери можна натискати просто на клавіатурі, розкладку перемикати не треба.',
     result: {

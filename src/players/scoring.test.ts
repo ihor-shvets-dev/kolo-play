@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { outcome, standings, winners } from './scoring'
+import { addPoint, newScoreboard, outcome, parseScoreboard, standings, winners } from './scoring'
 
 const scores = (...values: number[]) => values.map((score) => ({ score }))
 
@@ -29,5 +29,29 @@ describe('scoring', () => {
     expect(outcome(scores(4, 2, 4))).toBe('draw')
     expect(winners(scores(0, 0))).toEqual([])
     expect(outcome(scores(0, -1))).toBe('noPoints')
+  })
+
+  it('keeps a scoreboard', () => {
+    const board = addPoint(addPoint(newScoreboard(['Ann', 'Bo']), 1), 1)
+    expect(board).toEqual([
+      { name: 'Ann', score: 0 },
+      { name: 'Bo', score: 2 },
+    ])
+  })
+
+  it('reads back only a valid saved scoreboard', () => {
+    const board = newScoreboard(['Ann', 'Bo'])
+    expect(parseScoreboard(JSON.parse(JSON.stringify(board)), 2)).toEqual(board)
+    expect(parseScoreboard(board, 3)).toBeNull()
+    expect(
+      parseScoreboard(
+        [
+          { name: 'Ann', score: 1.5 },
+          { name: 'Bo', score: 0 },
+        ],
+        2,
+      ),
+    ).toBeNull()
+    expect(parseScoreboard('nope', 2)).toBeNull()
   })
 })

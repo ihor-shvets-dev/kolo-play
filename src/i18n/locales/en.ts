@@ -513,6 +513,16 @@ export const en = {
     },
   },
   guessTheWord: {
+    players: {
+      rules: 'Guess the hidden word letter by letter. Whoever names it gets a point.',
+      title: 'Who’s playing?',
+      start: 'Choose a theme',
+      whoGuessed: 'Who guessed it?',
+      scores: 'Scores',
+      end: 'End game',
+      playAgain: 'Play again with the same players',
+      change: 'Change players',
+    },
     chooseTheme: 'Pick a theme to play',
     backToGame: 'Back to the game',
     randomTheme: { name: 'Random theme', note: 'a word from any theme' },
@@ -537,7 +547,6 @@ export const en = {
     host: 'For the host',
     menu: 'Menu',
     newWord: 'New word',
-    nextWord: 'Next word',
     keyboardTip: 'On a laptop, just type the letters.',
     result: {
       whole: 'They got the whole word!',
