@@ -50,6 +50,25 @@
   --glow-ambient-top: rgb(255 244 220 / 0.05);
 }
 
+/* Alias: hot orange with a cool blue glow, and a sunny yellow word circle */
+[data-game='alias'] {
+  --color-accent: #ff8a1f;
+  --color-accent-hover: #ff9f47;
+  --color-on-accent: #1a0e00;
+  --color-accent-2: #4fb8ff;
+  --color-on-accent-2: #0f0f0f;
+  --gradient-accent: linear-gradient(135deg, #ffb057 0%, #ff8a1f 50%, #f06a0a 100%);
+  --glow-accent: 0 0 0 1px rgb(255 138 31 / 0.35), 0 8px 32px -8px rgb(255 128 20 / 0.5);
+  --glow-ambient: rgb(255 128 20 / 0.2);
+  --glow-ambient-top: rgb(56 170 255 / 0.16);
+  /* The word circle and its two swipe zones: up is blue (got it), down is orange (skip) */
+  --alias-puck: #ffd45c;
+  --on-alias-puck: #1a0e00;
+  --alias-yes: #4fb8ff;
+  --alias-no: #ff9a3c;
+  --on-alias-zone: #1a0e00;
+}
+
 /* Who's First: amber letter card and coral category card, with glows to match */
 [data-game='whos-first'] {
   --color-accent: #ffb23f;

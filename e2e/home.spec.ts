@@ -1,0 +1,72 @@
+import { expect, test } from '@playwright/test'
+
+test.describe('home screen', () => {
+  test('lists the first release games in Ukrainian', async ({ page }) => {
+    await page.goto('/')
+
+    await expect(page).toHaveTitle(/Kolo Play/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Граймо разом' })).toBeVisible()
+    for (const name of ['Крокодил', 'Хто ближче', 'Шпигун']) {
+      await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible()
+    }
+  })
+
+  test('fits a phone screen without sideways scrolling', async ({ page }) => {
+    await page.goto('/')
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow).toBe(0)
+  })
+
+  test('opens a game and comes back', async ({ page }) => {
+    await page.goto('/')
+
+    await page.getByRole('link', { name: /Шпигун/ }).click()
+    await expect(page).toHaveURL('/games/spy')
+    await expect(page.getByRole('heading', { level: 1, name: 'Шпигун' })).toBeVisible()
+
+    await page.getByRole('link', { name: 'Kolo Play' }).click()
+    await expect(page).toHaveURL('/')
+  })
+
+  test('shows a not-found screen for an unknown address', async ({ page }) => {
+    await page.goto('/no-such-page')
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Сторінку не знайдено' }),
+    ).toBeVisible()
+    await page.getByRole('link', { name: 'На головну' }).click()
+    await expect(page).toHaveURL('/')
+  })
+})
+
+test.describe('language', () => {
+  test('switches to English and remembers it after a reload', async ({ page }) => {
+    await page.goto('/')
+
+    await page.getByRole('button', { name: 'English' }).click()
+
+    await expect(page.getByRole('heading', { name: 'Pick a game' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'English' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Pick a game' })).toBeVisible()
+  })
+
+  test.describe('with an English browser', () => {
+    test.use({ locale: 'en-US' })
+
+    test('starts in English', async ({ page }) => {
+      await page.goto('/')
+
+      await expect(page.getByRole('heading', { name: 'Pick a game' })).toBeVisible()
+      await expect(page.getByRole('link', { name: /Crocodile/ })).toBeVisible()
+    })
+  })
+})
