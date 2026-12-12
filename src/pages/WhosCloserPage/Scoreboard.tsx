@@ -1,5 +1,5 @@
 import { standings, type Game } from '../../games/whos-closer/whosCloser'
-import { playerColor } from './playerColor'
+import { playerColor } from '../../players/players'
 import styles from './WhosCloserPage.module.css'
 
 /** Players by score, with a progress bar towards the target. */

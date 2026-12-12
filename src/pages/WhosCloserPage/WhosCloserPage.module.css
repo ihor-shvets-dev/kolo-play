@@ -337,21 +337,6 @@
   outline: none;
 }
 
-.nameRow .iconButton {
-  width: 3.25rem;
-  height: 3.25rem;
-}
-
-.addButton {
-  min-height: 3.25rem;
-  border: 2px solid var(--color-accent-2);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-accent-2) 12%, transparent);
-  color: var(--color-accent-2);
-  font-weight: 800;
-  cursor: pointer;
-}
-
 .categoriesBar {
   display: flex;
   align-items: center;

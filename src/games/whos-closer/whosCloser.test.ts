@@ -12,7 +12,6 @@ import {
   leaders,
   nextRound,
   playAgain,
-  resolveNames,
   setOwnQuestion,
   standings,
   startGame,
@@ -36,18 +35,13 @@ function withAnswer100(game: Game): Game {
 }
 
 describe('setup', () => {
-  it('fills blank names with defaults', () => {
-    const settings = closest({ playerNames: ['Ann', ' ', 'Bo'] })
-    expect(resolveNames(settings, (i) => `Player ${i + 1}`)).toEqual(['Ann', 'Player 2', 'Bo'])
-  })
-
-  it('uses team names in more/less mode', () => {
-    const settings = closest({ mode: 'moreLess', teamNames: ['', 'Owls'] })
-    expect(resolveNames(settings, (i) => `Team ${i + 1}`)).toEqual(['Team 1', 'Owls'])
-  })
-
   it('rejects duplicate names, ignoring case', () => {
     expect(checkSetup(closest(), ['Ann', 'ann'])).toBe('duplicateNames')
+  })
+
+  it('takes at most 12 players', () => {
+    const thirteen = Array.from({ length: 13 }, (_, i) => `P${i}`)
+    expect(checkSetup(closest(), thirteen)).toBe('tooMany')
   })
 
   it('needs at least one category', () => {
