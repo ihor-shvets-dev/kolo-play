@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
+import { PlayerList } from '../../components/PlayerList/PlayerList'
+import { MAX_PLAYERS, type PlayersError } from '../../players/players'
 import {
   DURATIONS,
   MAX_CUSTOM_LENGTH,
-  MAX_NAME_LENGTH,
   parseCustom,
   toggleTopic,
   TOPICS,
@@ -16,13 +18,18 @@ import type { WhoAmI } from './useWhoAmI'
 interface SetupScreenProps {
   game: WhoAmI
   mode: Mode
-  error: SetupError | null
+  error: SetupError | PlayersError | null
 }
 
 export function SetupScreen({ game, mode, error }: SetupScreenProps) {
   const { t } = useTranslation()
   const { settings, lists, update } = game
   const hasCustom = settings.topics.includes('custom')
+  const [editingPlayers, setEditingPlayers] = useState(false)
+  const errorText = (code: SetupError | PlayersError) =>
+    code === 'duplicateNames' || code === 'tooMany'
+      ? t(`players.errors.${code}`, { max: MAX_PLAYERS })
+      : t(`whoAmI.setup.${code}`)
 
   return (
     <section className={styles.screen}>
@@ -33,21 +40,31 @@ export function SetupScreen({ game, mode, error }: SetupScreenProps) {
       <h1 className={styles.setupTitle}>{t(`whoAmI.modes.${mode}.title`)}</h1>
       <p className={styles.lead}>{t(`whoAmI.modes.${mode}.intro`)}</p>
 
-      <div className={styles.field}>
-        <label htmlFor="who-am-i-name" className={styles.label}>
-          {t('whoAmI.setup.name')}
-        </label>
-        <input
-          id="who-am-i-name"
-          className={styles.input}
-          type="text"
-          autoComplete="off"
-          maxLength={MAX_NAME_LENGTH}
-          placeholder={t('whoAmI.setup.namePlaceholder')}
-          value={settings.name}
-          onChange={(event) => update({ ...settings, name: event.target.value })}
-        />
-      </div>
+      <fieldset className={styles.fieldset}>
+        <legend className={styles.label}>{t('whoAmI.setup.name')}</legend>
+        <div className={styles.chips}>
+          {game.names.map((name, index) => (
+            <button
+              key={index}
+              type="button"
+              className={styles.chip}
+              aria-pressed={name === game.guesser}
+              onClick={() => game.pickGuesser(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={styles.link}
+          aria-expanded={editingPlayers}
+          onClick={() => setEditingPlayers(!editingPlayers)}
+        >
+          {t('whoAmI.setup.editPlayers')}
+        </button>
+        {editingPlayers && <PlayerList minPlayers={2} maxPlayers={MAX_PLAYERS} />}
+      </fieldset>
 
       <fieldset className={styles.fieldset}>
         <legend className={styles.label}>{t('whoAmI.setup.topics')}</legend>
@@ -116,7 +133,7 @@ export function SetupScreen({ game, mode, error }: SetupScreenProps) {
       </button>
       {error && (
         <p className={styles.error} role="alert">
-          {t(`whoAmI.setup.${error}`)}
+          {errorText(error)}
         </p>
       )}
     </section>
