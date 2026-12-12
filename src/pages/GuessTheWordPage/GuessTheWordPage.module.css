@@ -44,30 +44,6 @@
   flex: 1;
 }
 
-/* Buttons */
-
-.primary,
-.secondary {
-  min-height: 3.25rem;
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-lg);
-  font-size: var(--text-md);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.primary {
-  background: var(--gradient-accent);
-  color: var(--color-on-accent);
-  box-shadow: var(--glow-accent);
-}
-
-.secondary {
-  background: var(--color-surface-raised);
-  box-shadow: 0 4px 0 var(--color-bg);
-}
-
 .ghost {
   min-height: var(--tap-target);
   padding: 0 var(--space-1);
@@ -173,7 +149,6 @@
 }
 
 .tile:active,
-.secondary:active,
 .key:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--color-bg);
@@ -561,27 +536,6 @@
   .missLetter {
     animation: none;
   }
-}
-
-/* Players and scores */
-
-.subtitle {
-  margin-top: var(--space-2);
-  font-size: var(--text-lg);
-  font-weight: 800;
-}
-
-.bottom {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-}
-
-.bottom .error {
-  margin: 0;
-  text-align: center;
 }
 
 .scoreBar {

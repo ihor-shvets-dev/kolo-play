@@ -1,13 +1,18 @@
 import { useTranslation } from 'react-i18next'
+import { Button } from '../../components/Button/Button'
+import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
+import { GameIntro } from '../../components/GameIntro/GameIntro'
+import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
+import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import {
   CATEGORIES,
   questionCount,
-  toggleAll,
-  toggleCategory,
   type Category,
   type QuestionBank,
 } from '../../games/would-you-rather/wouldYouRather'
 import styles from './WouldYouRatherPage.module.css'
+
+const RULES = ['read', 'pick', 'argue'] as const
 
 interface MenuScreenProps {
   bank: QuestionBank
@@ -19,49 +24,36 @@ interface MenuScreenProps {
 export function MenuScreen({ bank, categories, onChange, onStart }: MenuScreenProps) {
   const { t } = useTranslation()
   const total = questionCount(bank, categories)
-  const allSelected = categories.length === CATEGORIES.length
 
   return (
-    <section className={styles.screen}>
-      <h1 className={styles.title}>
-        {t('wouldYouRather.titleTop')}
-        <span className={styles.titleBottom}>{t('wouldYouRather.titleBottom')}</span>
-      </h1>
-      <p className={styles.lead}>{t('wouldYouRather.tagline')}</p>
-
-      <div className={styles.row}>
-        <h2 className={styles.sectionTitle}>{t('wouldYouRather.categoriesTitle')}</h2>
-        <button
-          type="button"
-          className={styles.link}
-          onClick={() => onChange(toggleAll(categories))}
-        >
-          {allSelected ? t('wouldYouRather.clearAll') : t('wouldYouRather.selectAll')}
-        </button>
-      </div>
-      <div className={styles.chips}>
-        {CATEGORIES.map((category) => (
-          <button
-            key={category}
-            type="button"
-            className={styles.chip}
-            aria-pressed={categories.includes(category)}
-            onClick={() => onChange(toggleCategory(categories, category))}
-          >
-            {t(`wouldYouRather.categories.${category}`)}
-            <small>{bank[category].length}</small>
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.startBar}>
-        <button type="button" className={styles.start} disabled={total === 0} onClick={onStart}>
+    <ScreenLayout
+      footer={
+        <Button disabled={total === 0} onClick={onStart}>
           {total === 0 ? t('wouldYouRather.noCategories') : t('wouldYouRather.start')}
-        </button>
-        {total > 0 && (
-          <p className={styles.count}>{t('wouldYouRather.questionCount', { count: total })}</p>
-        )}
-      </div>
-    </section>
+        </Button>
+      }
+    >
+      <GameIntro
+        title={
+          <>
+            {t('wouldYouRather.titleTop')}
+            <span className={styles.titleBottom}>{t('wouldYouRather.titleBottom')}</span>
+          </>
+        }
+        tagline={t('wouldYouRather.tagline')}
+      />
+      <HowToPlay steps={RULES.map((rule) => ({ text: t(`wouldYouRather.rules.${rule}`) }))} />
+      <CategoryPicker
+        title={t('wouldYouRather.categoriesTitle')}
+        items={CATEGORIES.map((category) => ({
+          id: category,
+          name: t(`wouldYouRather.categories.${category}`),
+          count: bank[category].length,
+        }))}
+        selected={categories}
+        summary={t('wouldYouRather.questionCount', { count: total })}
+        onChange={(next) => onChange(CATEGORIES.filter((category) => next.includes(category)))}
+      />
+    </ScreenLayout>
   )
 }

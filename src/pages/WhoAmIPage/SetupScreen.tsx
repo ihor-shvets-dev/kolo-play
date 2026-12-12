@@ -1,13 +1,20 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Icon } from '../../components/Icon/Icon'
+import { Button } from '../../components/Button/Button'
+import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
+import { FormError } from '../../components/FormError/FormError'
+import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
+import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
+import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
+import { StepHeader } from '../../components/StepHeader/StepHeader'
+import { TextField } from '../../components/TextField/TextField'
 import { MAX_PLAYERS, type PlayersError } from '../../players/players'
 import {
+  CATEGORIES,
   DURATIONS,
   MAX_CUSTOM_LENGTH,
   parseCustom,
-  toggleTopic,
   TOPICS,
   type Mode,
   type SetupError,
@@ -32,110 +39,89 @@ export function SetupScreen({ game, mode, error }: SetupScreenProps) {
       : t(`whoAmI.setup.${code}`)
 
   return (
-    <section className={styles.screen}>
-      <button type="button" className={styles.back} onClick={game.home}>
-        <Icon name="back" size={20} />
-        {t('whoAmI.setup.back')}
-      </button>
-      <h1 className={styles.setupTitle}>{t(`whoAmI.modes.${mode}.title`)}</h1>
+    <ScreenLayout
+      header={<StepHeader title={t(`whoAmI.modes.${mode}.title`)} onBack={game.home} />}
+      footer={
+        <>
+          {error && <FormError>{errorText(error)}</FormError>}
+          <Button
+            className={mode === 'fast' ? undefined : styles.primarySun}
+            onClick={() => game.start(mode)}
+          >
+            {t('whoAmI.setup.start')}
+          </Button>
+        </>
+      }
+    >
       <p className={styles.lead}>{t(`whoAmI.modes.${mode}.intro`)}</p>
 
-      <fieldset className={styles.fieldset}>
-        <legend className={styles.label}>{t('whoAmI.setup.name')}</legend>
-        <div className={styles.chips}>
-          {game.names.map((name, index) => (
-            <button
-              key={index}
-              type="button"
-              className={styles.chip}
-              aria-pressed={name === game.guesser}
-              onClick={() => game.pickGuesser(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className={styles.link}
-          aria-expanded={editingPlayers}
-          onClick={() => setEditingPlayers(!editingPlayers)}
-        >
-          {t('whoAmI.setup.editPlayers')}
-        </button>
+      <SettingsSection
+        title={t('whoAmI.setup.name')}
+        aside={
+          <button
+            type="button"
+            className={styles.link}
+            aria-expanded={editingPlayers}
+            onClick={() => setEditingPlayers(!editingPlayers)}
+          >
+            {t('whoAmI.setup.editPlayers')}
+          </button>
+        }
+      >
+        <OptionGroup
+          label={t('whoAmI.setup.name')}
+          value={game.guesser}
+          options={game.names.map((name) => ({ value: name, label: name }))}
+          onChange={game.pickGuesser}
+        />
         {editingPlayers && <PlayerList minPlayers={2} maxPlayers={MAX_PLAYERS} />}
-      </fieldset>
+      </SettingsSection>
 
-      <fieldset className={styles.fieldset}>
-        <legend className={styles.label}>{t('whoAmI.setup.topics')}</legend>
-        <div className={styles.chips}>
-          {TOPICS.map((topic) => (
-            <button
-              key={topic}
-              type="button"
-              className={styles.chip}
-              aria-pressed={settings.topics.includes(topic)}
-              onClick={() => update(toggleTopic(settings, topic))}
-            >
-              {t(`whoAmI.topics.${topic}`)}
-              <small>
-                {topic === 'custom' ? parseCustom(settings.custom).length : lists[topic].length}
-              </small>
-            </button>
-          ))}
-        </div>
-        {hasCustom && (
-          <>
-            <label htmlFor="who-am-i-custom" className={styles.srOnly}>
-              {t('whoAmI.setup.customLabel')}
-            </label>
-            <textarea
-              id="who-am-i-custom"
-              className={`${styles.input} ${styles.textarea}`}
-              maxLength={MAX_CUSTOM_LENGTH}
-              placeholder={t('whoAmI.setup.customPlaceholder')}
-              value={settings.custom}
-              aria-describedby="who-am-i-custom-hint"
-              onChange={(event) => update({ ...settings, custom: event.target.value })}
-            />
-            <p id="who-am-i-custom-hint" className={styles.muted}>
-              {t('whoAmI.setup.customHint')}
-            </p>
-          </>
-        )}
-      </fieldset>
+      <CategoryPicker
+        title={t('whoAmI.setup.topics')}
+        items={CATEGORIES.map((topic) => ({
+          id: topic,
+          name: t(`whoAmI.topics.${topic}`),
+          count: lists[topic].length,
+        }))}
+        extras={[
+          {
+            id: 'custom',
+            name: t('whoAmI.topics.custom'),
+            emoji: '✍️',
+            count: parseCustom(settings.custom).length,
+          },
+        ]}
+        selected={settings.topics}
+        onChange={(topics) =>
+          update({ ...settings, topics: TOPICS.filter((topic) => topics.includes(topic)) })
+        }
+      />
+      {hasCustom && (
+        <TextField
+          multiline
+          label={t('whoAmI.setup.customLabel')}
+          hint={t('whoAmI.setup.customHint')}
+          maxLength={MAX_CUSTOM_LENGTH}
+          placeholder={t('whoAmI.setup.customPlaceholder')}
+          value={settings.custom}
+          onChange={(event) => update({ ...settings, custom: event.target.value })}
+        />
+      )}
 
       {mode === 'fast' && (
-        <fieldset className={styles.fieldset}>
-          <legend className={styles.label}>{t('whoAmI.setup.duration')}</legend>
-          <div className={styles.chips}>
-            {DURATIONS.map((seconds) => (
-              <button
-                key={seconds}
-                type="button"
-                className={styles.chip}
-                aria-pressed={settings.duration === seconds}
-                onClick={() => update({ ...settings, duration: seconds })}
-              >
-                {t('whoAmI.setup.seconds', { seconds })}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <SettingsSection title={t('whoAmI.setup.duration')}>
+          <OptionGroup
+            label={t('whoAmI.setup.duration')}
+            value={settings.duration}
+            options={DURATIONS.map((seconds) => ({
+              value: seconds,
+              label: t('whoAmI.setup.seconds', { seconds }),
+            }))}
+            onChange={(duration) => update({ ...settings, duration })}
+          />
+        </SettingsSection>
       )}
-
-      <button
-        type="button"
-        className={mode === 'fast' ? styles.primary : `${styles.primary} ${styles.primarySun}`}
-        onClick={() => game.start(mode)}
-      >
-        {t('whoAmI.setup.start')}
-      </button>
-      {error && (
-        <p className={styles.error} role="alert">
-          {errorText(error)}
-        </p>
-      )}
-    </section>
+    </ScreenLayout>
   )
 }

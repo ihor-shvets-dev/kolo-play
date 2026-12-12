@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import type { Deal } from '../../games/spy/spy'
 import styles from './SpyPage.module.css'
@@ -58,9 +59,7 @@ export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps
         </button>
       )}
 
-      <button type="button" className={styles.primary} onClick={onAgain}>
-        {t('spy.done.again')}
-      </button>
+      <Button onClick={onAgain}>{t('spy.done.again')}</Button>
       <button type="button" className={styles.ghost} onClick={onSettings}>
         {t('spy.done.settings')}
       </button>

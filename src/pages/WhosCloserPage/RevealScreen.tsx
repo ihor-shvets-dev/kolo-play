@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../games/whos-closer/numberInput'
 import { layoutRuler } from '../../games/whos-closer/ruler'
@@ -63,17 +64,13 @@ export function RevealScreen({
 
       <div className={styles.footerRow}>
         {over ? (
-          <button type="button" className={styles.primary} onClick={actions.endGame}>
-            {t('whosCloser.reveal.toWinner')}
-          </button>
+          <Button onClick={actions.endGame}>{t('whosCloser.reveal.toWinner')}</Button>
         ) : (
           <>
-            <button type="button" className={styles.secondary} onClick={onAskEnd}>
+            <Button variant="secondary" onClick={onAskEnd}>
               {t('whosCloser.reveal.finish')}
-            </button>
-            <button type="button" className={styles.primary} onClick={actions.nextRound}>
-              {t('whosCloser.reveal.continue')}
-            </button>
+            </Button>
+            <Button onClick={actions.nextRound}>{t('whosCloser.reveal.continue')}</Button>
           </>
         )}
       </div>

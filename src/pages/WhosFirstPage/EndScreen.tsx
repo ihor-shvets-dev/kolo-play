@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Button } from '../../components/Button/Button'
 import { GameResults } from '../../components/GameResults/GameResults'
 import { roundsPlayed, type Game } from '../../games/whos-first/whosFirst'
 import type { WhosFirst } from './useWhosFirst'
@@ -16,12 +17,10 @@ export function EndScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFirs
         <GameResults players={game.players} note={note} />
       </div>
       <div className={styles.footer}>
-        <button type="button" className={styles.primary} onClick={whosFirst.rematch}>
-          {t('whosFirst.end.rematch')}
-        </button>
-        <button type="button" className={styles.secondary} onClick={whosFirst.newGame}>
+        <Button onClick={whosFirst.rematch}>{t('whosFirst.end.rematch')}</Button>
+        <Button variant="secondary" onClick={whosFirst.newGame}>
           {t('whosFirst.end.newGame')}
-        </button>
+        </Button>
         <button
           type="button"
           className={styles.textButton}

@@ -12,14 +12,6 @@
   padding: var(--space-4) 0 var(--space-6);
 }
 
-.title {
-  margin-top: var(--space-2);
-  font-size: clamp(3rem, 17vw, 4.5rem);
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-}
-
 .sub {
   max-width: 34ch;
   margin-bottom: var(--space-3);
@@ -31,107 +23,11 @@
   font-size: var(--text-sm);
 }
 
-.error {
-  color: var(--color-danger);
-  font-size: var(--text-sm);
-}
-
-/* Setup */
-
-.rows {
-  display: flex;
-  flex-direction: column;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) 0;
-  border-top: 1px solid var(--color-border);
-}
-
-.row:last-child {
-  border-bottom: 1px solid var(--color-border);
-}
-
 .rowTitle {
   font-size: var(--text-lg);
   font-weight: 700;
 }
 
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.stepper button {
-  display: grid;
-  place-items: center;
-  width: var(--tap-target);
-  height: var(--tap-target);
-  border: 1.5px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface);
-  font-size: var(--text-lg);
-  cursor: pointer;
-}
-
-.stepper button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.stepper output {
-  min-width: 3rem;
-  font-size: var(--text-xl);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-.categoriesHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-top: var(--space-4);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--tap-target);
-  padding: 0 var(--space-4);
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  cursor: pointer;
-}
-
-.chip small {
-  color: var(--color-text-muted);
-}
-
-.chip[aria-pressed='true'] {
-  border-color: var(--color-manila-edge);
-  background: var(--color-manila);
-  color: var(--color-on-manila);
-}
-
-.chip[aria-pressed='true'] small {
-  color: var(--color-on-manila);
-  opacity: 0.8;
-}
-
-.primary,
 .ghost {
   width: 100%;
   min-height: 3.5rem;
@@ -139,19 +35,6 @@
   font-size: var(--text-lg);
   font-weight: 700;
   cursor: pointer;
-}
-
-.primary {
-  margin-top: var(--space-4);
-  border: 0;
-  background: var(--gradient-accent);
-  color: var(--color-on-accent);
-  box-shadow: var(--glow-accent);
-}
-
-.primary:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 
 .ghost {

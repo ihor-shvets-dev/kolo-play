@@ -1,10 +1,14 @@
 import { useTranslation } from 'react-i18next'
+import { Button } from '../../components/Button/Button'
+import { GameIntro } from '../../components/GameIntro/GameIntro'
+import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { formatTime, totals, type Mode, type Total } from '../../games/who-am-i/whoAmI'
 import { standings } from '../../players/scoring'
 import styles from './WhoAmIPage.module.css'
 import type { WhoAmI } from './useWhoAmI'
 
 const MODES: readonly Mode[] = ['fast', 'yesNo']
+const RULES = ['who', 'modes', 'score'] as const
 
 export function HomeScreen({ game }: { game: WhoAmI }) {
   const { t } = useTranslation()
@@ -12,8 +16,8 @@ export function HomeScreen({ game }: { game: WhoAmI }) {
 
   return (
     <section className={styles.screen}>
-      <h1 className={styles.title}>{t('games.who-am-i.name')}</h1>
-      <p className={styles.lead}>{t('whoAmI.tagline')}</p>
+      <GameIntro title={t('games.who-am-i.name')} tagline={t('whoAmI.tagline')} />
+      <HowToPlay steps={RULES.map((rule) => ({ text: t(`whoAmI.rules.${rule}`) }))} />
 
       <div className={styles.modes}>
         {MODES.map((mode) => (
@@ -51,9 +55,9 @@ export function HomeScreen({ game }: { game: WhoAmI }) {
                 return total && <TotalRow key={player} total={total} />
               })}
             </ul>
-            <button type="button" className={styles.secondary} onClick={game.showResults}>
+            <Button variant="secondary" onClick={game.showResults}>
               {t('whoAmI.board.winner')}
-            </button>
+            </Button>
           </>
         )}
       </section>

@@ -1,22 +1,34 @@
-import { Icon } from '../../components/Icon/Icon'
-import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { Button } from '../../components/Button/Button'
+import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
+import { FormError } from '../../components/FormError/FormError'
+import { GameIntro } from '../../components/GameIntro/GameIntro'
+import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
+import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
+import { PlayerList } from '../../components/PlayerList/PlayerList'
+import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
+import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
+import { StepHeader } from '../../components/StepHeader/StepHeader'
+import { Stepper } from '../../components/Stepper/Stepper'
+import { TextField } from '../../components/TextField/TextField'
+import { Toggle } from '../../components/Toggle/Toggle'
 import { CATEGORIES, CATEGORY_EMOJI } from '../../games/whos-closer/questions/bank'
 import type { SetupStep } from '../../games/whos-closer/storage'
 import {
-  clampTarget,
   MAX_PLAYERS,
+  MAX_TARGET,
   MIN_PLAYERS,
+  MIN_TARGET,
   toggleCategory,
   usesOwnQuestions,
-  type CategoryChoice,
   type SetupError,
 } from '../../games/whos-closer/whosCloser'
 import type { WhosCloser } from './useWhosCloser'
 import styles from './WhosCloserPage.module.css'
 
 const STEPS: readonly SetupStep[] = ['home', 'players', 'categories', 'options']
+const TARGET_PRESETS = [5, 10, 15, 20] as const
 
 /** The four setup steps: mode and rules, players, categories, options. */
 export function SetupScreen({ game }: { game: WhosCloser }) {
@@ -24,6 +36,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
   const [error, setError] = useState<SetupError | null>(null)
   const { step, settings } = game
   const isTeams = settings.mode === 'moreLess'
+  const index = STEPS.indexOf(step)
 
   const errorText = (code: SetupError) =>
     code === 'noCategories'
@@ -53,53 +66,44 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
       }
       return
     }
-    goTo(STEPS[STEPS.indexOf(step) + 1] ?? 'home')
+    goTo(STEPS[index + 1] ?? 'home')
   }
 
+  const title =
+    step === 'players'
+      ? isTeams
+        ? t('whosCloser.teams.title')
+        : t('whosCloser.players.title')
+      : step === 'categories'
+        ? t('whosCloser.categories.title')
+        : t('whosCloser.options.title')
+
   return (
-    <section className={styles.screen}>
-      <div className={styles.scroll}>
-        {step !== 'home' && (
-          <div className={styles.stepHeader}>
-            <button
-              type="button"
-              className={styles.iconButton}
-              aria-label={t('whosCloser.back')}
-              onClick={() => goTo(STEPS[STEPS.indexOf(step) - 1] ?? 'home')}
-            >
-              <Icon name="back" />
-            </button>
-            <h1 className={styles.stepTitle}>{stepTitle(step, isTeams, t)}</h1>
-            <span className={styles.muted}>
-              {t('whosCloser.stepCount', { current: STEPS.indexOf(step) })}
-            </span>
-          </div>
-        )}
-        {step === 'home' && <HomeStep game={game} />}
-        {step === 'players' && <PlayersStep game={game} onEdit={() => setError(null)} />}
-        {step === 'categories' && <CategoriesStep game={game} onEdit={() => setError(null)} />}
-        {step === 'options' && <OptionsStep game={game} />}
-      </div>
-
-      <div className={styles.footer}>
-        {error && (
-          <p className={styles.error} role="alert">
-            {errorText(error)}
-          </p>
-        )}
-        <button type="button" className={styles.primary} onClick={goForward}>
-          {step === 'options' ? t('whosCloser.options.start') : t('whosCloser.next')}
-        </button>
-      </div>
-    </section>
+    <ScreenLayout
+      header={
+        step !== 'home' && (
+          <StepHeader
+            title={title}
+            step={{ current: index, total: 3 }}
+            onBack={() => goTo(STEPS[index - 1] ?? 'home')}
+          />
+        )
+      }
+      footer={
+        <>
+          {error && <FormError>{errorText(error)}</FormError>}
+          <Button onClick={goForward}>
+            {step === 'options' ? t('whosCloser.options.start') : t('ui.next')}
+          </Button>
+        </>
+      }
+    >
+      {step === 'home' && <HomeStep game={game} />}
+      {step === 'players' && <PlayersStep game={game} onEdit={() => setError(null)} />}
+      {step === 'categories' && <CategoriesStep game={game} onEdit={() => setError(null)} />}
+      {step === 'options' && <OptionsStep game={game} />}
+    </ScreenLayout>
   )
-}
-
-function stepTitle(step: SetupStep, isTeams: boolean, t: ReturnType<typeof useTranslation>['t']) {
-  if (step === 'players')
-    return isTeams ? t('whosCloser.teams.title') : t('whosCloser.players.title')
-  if (step === 'categories') return t('whosCloser.categories.title')
-  return t('whosCloser.options.title')
 }
 
 function HomeStep({ game }: { game: WhosCloser }) {
@@ -109,85 +113,66 @@ function HomeStep({ game }: { game: WhosCloser }) {
 
   return (
     <>
-      <h1 className={styles.logo}>
-        {t('games.whos-closer.name')}
-        <span className={styles.logoMark} aria-hidden="true">
-          ?
-        </span>
-      </h1>
-      <p className={styles.tagline}>{t('whosCloser.tagline')}</p>
-
-      <div className={styles.modes}>
-        {(['closest', 'moreLess'] as const).map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            className={styles.mode}
-            aria-pressed={game.settings.mode === mode}
-            onClick={() => game.updateSettings({ mode })}
-          >
-            <strong>{t(`whosCloser.modes.${mode}.name`)}</strong>
-            <span>{t(`whosCloser.modes.${mode}.players`)}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.rules}>
-        <h2 className={styles.rulesTitle}>{t('whosCloser.howToPlay')}</h2>
-        {isTeams ? (
+      <GameIntro
+        title={
           <>
-            <ol className={styles.steps}>
-              <li>
-                <span>{t('whosCloser.moreLessRules.step1')}</span>
-              </li>
-              <li>
-                <span>
-                  <Trans i18nKey="whosCloser.moreLessRules.step2" components={bold} />
-                </span>
-              </li>
-              <li>
-                <span>{t('whosCloser.moreLessRules.step3')}</span>
-              </li>
-            </ol>
-            <div className={styles.scoreTiles}>
-              <ScoreTile
-                tone="success"
-                value="+1"
-                label={t('whosCloser.moreLessRules.judgedRight')}
-              />
-              <ScoreTile
-                tone="accent"
-                value="+1"
-                label={t('whosCloser.moreLessRules.judgedWrong')}
-              />
-            </div>
-            <p className={styles.rulesNote}>{t('whosCloser.moreLessRules.note')}</p>
+            {t('games.whos-closer.name')}
+            <span className={styles.logoMark} aria-hidden="true">
+              ?
+            </span>
           </>
-        ) : (
-          <>
-            <ol className={styles.steps}>
-              <li>
-                <span>
-                  <Trans i18nKey="whosCloser.closestRules.step1" components={bold} />
-                </span>
-              </li>
-              <li>
-                <span>{t('whosCloser.closestRules.step2')}</span>
-              </li>
-              <li>
-                <span>{t('whosCloser.closestRules.step3')}</span>
-              </li>
-            </ol>
-            <div className={styles.scoreTiles}>
-              <ScoreTile tone="accent" value="+2" label={t('whosCloser.closestRules.bullseye')} />
-              <ScoreTile tone="success" value="+1" label={t('whosCloser.closestRules.closest')} />
-              {game.settings.penalty && (
-                <ScoreTile tone="danger" value="−1" label={t('whosCloser.closestRules.furthest')} />
-              )}
-            </div>
-          </>
-        )}
-      </div>
+        }
+        tagline={t('whosCloser.tagline')}
+      />
+
+      <OptionGroup
+        label={t('whosCloser.modeLabel')}
+        value={game.settings.mode}
+        options={(['closest', 'moreLess'] as const).map((mode) => ({
+          value: mode,
+          label: t(`whosCloser.modes.${mode}.name`),
+          note: t(`whosCloser.modes.${mode}.players`),
+        }))}
+        onChange={(mode) => game.updateSettings({ mode })}
+      />
+
+      {isTeams ? (
+        <HowToPlay
+          defaultOpen
+          steps={[
+            { text: t('whosCloser.moreLessRules.step1') },
+            { text: <Trans i18nKey="whosCloser.moreLessRules.step2" components={bold} /> },
+            { text: t('whosCloser.moreLessRules.step3') },
+          ]}
+        >
+          <div className={styles.scoreTiles}>
+            <ScoreTile
+              tone="success"
+              value="+1"
+              label={t('whosCloser.moreLessRules.judgedRight')}
+            />
+            <ScoreTile tone="accent" value="+1" label={t('whosCloser.moreLessRules.judgedWrong')} />
+          </div>
+          <p className={styles.rulesNote}>{t('whosCloser.moreLessRules.note')}</p>
+        </HowToPlay>
+      ) : (
+        <HowToPlay
+          defaultOpen
+          steps={[
+            { text: <Trans i18nKey="whosCloser.closestRules.step1" components={bold} /> },
+            { text: t('whosCloser.closestRules.step2') },
+            { text: t('whosCloser.closestRules.step3') },
+          ]}
+        >
+          <div className={styles.scoreTiles}>
+            <ScoreTile tone="accent" value="+2" label={t('whosCloser.closestRules.bullseye')} />
+            <ScoreTile tone="success" value="+1" label={t('whosCloser.closestRules.closest')} />
+            {game.settings.penalty && (
+              <ScoreTile tone="danger" value="−1" label={t('whosCloser.closestRules.furthest')} />
+            )}
+          </div>
+        </HowToPlay>
+      )}
     </>
   )
 }
@@ -215,127 +200,67 @@ function PlayersStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void })
     game.updateSettings({ teamNames: next })
   }
 
-  return (
-    <ul className={styles.nameList}>
-      {teamNames.map((name, index) => (
-        <li key={index} className={styles.nameRow}>
-          <input
-            className={styles.nameInput}
-            value={name}
-            maxLength={20}
-            autoComplete="off"
-            placeholder={t('whosCloser.teams.placeholder', { number: index + 1 })}
-            aria-label={t('whosCloser.teams.label', { number: index + 1 })}
-            onChange={(event) => setName(index, event.target.value)}
-          />
-        </li>
-      ))}
-    </ul>
-  )
+  return teamNames.map((name, index) => (
+    <TextField
+      key={index}
+      hideLabel
+      label={t('whosCloser.teams.label', { number: index + 1 })}
+      value={name}
+      maxLength={20}
+      placeholder={t('whosCloser.teams.placeholder', { number: index + 1 })}
+      onChange={(event) => setName(index, event.target.value)}
+    />
+  ))
 }
 
 function CategoriesStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void }) {
   const { t } = useTranslation()
   const { categories } = game.settings
-  const allSelected = CATEGORIES.every((category) => categories.includes(category))
-  const choices: readonly CategoryChoice[] = [...CATEGORIES, 'own']
-
-  const update = (next: CategoryChoice[]) => {
-    onEdit()
-    game.updateSettings({ categories: next })
-  }
 
   return (
-    <>
-      <div className={styles.categoriesBar}>
-        <span className={styles.muted}>
-          {usesOwnQuestions(categories)
-            ? t('whosCloser.categories.ownSelected')
-            : t('whosCloser.categories.selected', {
-                selected: categories.length,
-                total: CATEGORIES.length,
-              })}
-        </span>
-        <button
-          type="button"
-          className={styles.textButton}
-          onClick={() => update(allSelected ? [] : [...CATEGORIES])}
-        >
-          {allSelected ? t('whosCloser.categories.clearAll') : t('whosCloser.categories.selectAll')}
-        </button>
-      </div>
-      <div className={styles.tiles}>
-        {choices.map((choice) => (
-          <button
-            key={choice}
-            type="button"
-            className={choice === 'own' ? `${styles.tile} ${styles.ownTile}` : styles.tile}
-            aria-pressed={categories.includes(choice)}
-            onClick={() => update(toggleCategory(categories, choice))}
-          >
-            <span className={styles.tileEmoji} aria-hidden="true">
-              {choice === 'own' ? '✍️' : CATEGORY_EMOJI[choice]}
-            </span>
-            <span>{t(`whosCloser.categories.names.${choice}`)}</span>
-          </button>
-        ))}
-      </div>
-    </>
+    <CategoryPicker
+      title={t('whosCloser.categories.title')}
+      items={CATEGORIES.map((category) => ({
+        id: category,
+        name: t(`whosCloser.categories.names.${category}`),
+        emoji: CATEGORY_EMOJI[category],
+      }))}
+      extras={[{ id: 'own', name: t('whosCloser.categories.names.own'), emoji: '✍️' }]}
+      selected={categories}
+      summary={usesOwnQuestions(categories) ? t('whosCloser.categories.ownSelected') : undefined}
+      toggle={toggleCategory}
+      onChange={(next) => {
+        onEdit()
+        game.updateSettings({ categories: next })
+      }}
+    />
   )
 }
 
 function OptionsStep({ game }: { game: WhosCloser }) {
   const { t } = useTranslation()
   const { settings } = game
-  const [draft, setDraft] = useState(String(settings.target))
-
-  const setTarget = (value: number) => {
-    const target = clampTarget(value)
-    setDraft(String(target))
-    game.updateSettings({ target })
-  }
 
   return (
     <>
-      <h2 className={styles.sectionTitle}>{t('whosCloser.options.target')}</h2>
-      <div className={`${styles.card} ${styles.stepper}`}>
-        <button
-          type="button"
-          className={styles.iconButton}
-          aria-label={t('whosCloser.options.fewer')}
-          onClick={() => setTarget(settings.target - 1)}
-        >
-          <Icon name="minus" size={26} />
-        </button>
-        <input
-          className={styles.stepperValue}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={50}
-          value={draft}
-          aria-label={t('whosCloser.options.target')}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={() => setTarget(Number(draft) || settings.target)}
+      <SettingsSection title={t('whosCloser.options.target')}>
+        <Stepper
+          label={t('whosCloser.options.target')}
+          value={settings.target}
+          min={MIN_TARGET}
+          max={MAX_TARGET}
+          presets={TARGET_PRESETS}
+          onChange={(target) => game.updateSettings({ target })}
         />
-        <button
-          type="button"
-          className={styles.iconButton}
-          aria-label={t('whosCloser.options.more')}
-          onClick={() => setTarget(settings.target + 1)}
-        >
-          <Icon name="plus" size={26} />
-        </button>
-      </div>
+      </SettingsSection>
 
       {settings.mode === 'moreLess' ? (
         <p className={styles.hint}>{t('whosCloser.options.teamsNote')}</p>
       ) : (
-        <>
-          <h2 className={styles.sectionTitle}>{t('whosCloser.options.order')}</h2>
-          <Switch
+        <SettingsSection title={t('whosCloser.options.rulesTitle')}>
+          <Toggle
             label={t('whosCloser.options.shuffle')}
-            hint={
+            note={
               settings.shuffleOrder
                 ? t('whosCloser.options.shuffleOn')
                 : t('whosCloser.options.shuffleOff')
@@ -343,10 +268,9 @@ function OptionsStep({ game }: { game: WhosCloser }) {
             checked={settings.shuffleOrder}
             onChange={(shuffleOrder) => game.updateSettings({ shuffleOrder })}
           />
-          <h2 className={styles.sectionTitle}>{t('whosCloser.options.penaltyTitle')}</h2>
-          <Switch
+          <Toggle
             label={t('whosCloser.options.penalty')}
-            hint={
+            note={
               settings.penalty
                 ? t('whosCloser.options.penaltyOn')
                 : t('whosCloser.options.penaltyOff')
@@ -354,32 +278,8 @@ function OptionsStep({ game }: { game: WhosCloser }) {
             checked={settings.penalty}
             onChange={(penalty) => game.updateSettings({ penalty })}
           />
-        </>
+        </SettingsSection>
       )}
     </>
-  )
-}
-
-function Switch(props: {
-  label: string
-  hint: string
-  checked: boolean
-  onChange: (checked: boolean) => void
-}) {
-  return (
-    <div className={`${styles.card} ${styles.switchRow}`}>
-      <div>
-        <strong>{props.label}</strong>
-        <p className={styles.hint}>{props.hint}</p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        className={styles.switch}
-        aria-checked={props.checked}
-        aria-label={props.label}
-        onClick={() => props.onChange(!props.checked)}
-      />
-    </div>
   )
 }

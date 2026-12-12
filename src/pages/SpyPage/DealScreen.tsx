@@ -1,4 +1,5 @@
 import { Icon } from '../../components/Icon/Icon'
+import { Button } from '../../components/Button/Button'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -189,9 +190,7 @@ export function DealScreen({ deal, names, onDone, onExit }: DealScreenProps) {
               {t('spy.exitTitle')}
             </h2>
             <p className={styles.muted}>{t('spy.exitText')}</p>
-            <button type="button" className={styles.primary} onClick={onExit}>
-              {t('spy.exitConfirm')}
-            </button>
+            <Button onClick={onExit}>{t('spy.exitConfirm')}</Button>
             <button type="button" className={styles.ghost} onClick={() => setConfirmingExit(false)}>
               {t('spy.exitCancel')}
             </button>

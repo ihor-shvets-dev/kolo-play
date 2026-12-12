@@ -46,7 +46,7 @@ describe('AliasPage', () => {
 
   it('plays a round: swipe words, fix one in review, and score it', async () => {
     const { user } = await setUpGame()
-    await user.click(screen.getByRole('checkbox', { name: /Звуки й вібрація/ }))
+    await user.click(screen.getByRole('switch', { name: /Звуки й вібрація/ }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 
     expect(screen.getByRole('heading', { name: 'Кмітливі їжаки' })).toBeInTheDocument()

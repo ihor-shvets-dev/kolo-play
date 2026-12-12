@@ -14,7 +14,7 @@ describe('SpyPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Шпигун' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Ім’я гравця 3' })).toHaveValue('Іра')
-    expect(screen.getByRole('button', { name: 'Більше шпигунів' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Більше: Шпигуни' })).toBeDisabled()
     expect(screen.getByText('Для цієї кількості гравців — 1')).toBeInTheDocument()
   })
 
@@ -88,7 +88,7 @@ describe('SpyPage', () => {
   it('remembers the settings', async () => {
     const seven = ['А', 'Б', 'В', 'Г', 'Ґ', 'Д', 'Е']
     const first = openSpy(seven)
-    await first.user.click(screen.getByRole('button', { name: 'Більше шпигунів' }))
+    await first.user.click(screen.getByRole('button', { name: 'Більше: Шпигуни' }))
     first.unmount()
 
     openSpy(seven)

@@ -74,3 +74,31 @@ test('guess the word setup, a solved word and who guessed it', async ({ page }) 
   await page.getByRole('button', { name: 'Хто вгадав?' }).click()
   await expectNoViolations(page)
 })
+
+test('setup screens of the other games, with the rules open', async ({ page }) => {
+  const openRules = () => page.getByText('Як грати').click()
+
+  await page.goto('/games/alias')
+  await openRules()
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Нова гра' }).click()
+  await page.getByRole('button', { name: 'Далі' }).click()
+  await expectNoViolations(page)
+
+  await page.goto('/games/whos-first')
+  await openRules()
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Нова гра' }).click()
+  await page.getByRole('button', { name: 'Далі' }).click()
+  await expectNoViolations(page)
+
+  await page.goto('/games/who-am-i')
+  await openRules()
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: /На швидкість/ }).click()
+  await expectNoViolations(page)
+
+  await page.goto('/games/would-you-rather')
+  await openRules()
+  await expectNoViolations(page)
+})
