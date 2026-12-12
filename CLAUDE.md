@@ -53,7 +53,11 @@ npm run build        # production build with service worker
   `data-game`, which `GamePage` sets on `<html>`. Game screens use the tokens, never fixed
   game colours, and the gray-black base never changes.
 - **Mobile-first.** Design for a ~390px wide phone held in portrait; tap targets at least
-  44px (`--tap-target`). Larger screens get a centred column.
+  44px (`--tap-target`).
+- **Desktop uses the whole screen.** From `64rem` wide, every screen lays out in columns
+  (never one narrow centred column): shared blocks handle it in their own CSS, and each
+  game's play screens get one `@media (min-width: 64rem)` block at the end of the game's
+  CSS module. Playwright runs every spec on a phone and on a 1440×900 desktop.
 - **Offline and private by default.** No network calls, analytics or accounts in game
   flows. Anything a game needs (word lists, locations) ships with the app.
 - **Accessible.** Use semantic HTML and real buttons and links. Tests query by role and

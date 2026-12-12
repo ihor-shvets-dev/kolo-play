@@ -38,13 +38,15 @@ export function RevealScreen({
   return (
     <section className={styles.screen}>
       <div className={styles.scroll}>
-        <h1 className={styles.revealQuestion}>{question.text}</h1>
-        <div className={styles.truth}>
-          <p className={styles.muted}>{t('whosCloser.reveal.correct')}</p>
-          <p className={styles.truthNumber}>{format(correct)}</p>
-          {question.unit && <p className={styles.muted}>{question.unit}</p>}
+        <div className={styles.revealMain}>
+          <h1 className={styles.revealQuestion}>{question.text}</h1>
+          <div className={styles.truth}>
+            <p className={styles.muted}>{t('whosCloser.reveal.correct')}</p>
+            <p className={styles.truthNumber}>{format(correct)}</p>
+            {question.unit && <p className={styles.muted}>{question.unit}</p>}
+          </div>
+          {question.fact && <p className={styles.revealQuestion}>💡 {question.fact}</p>}
         </div>
-        {question.fact && <p className={styles.revealQuestion}>💡 {question.fact}</p>}
 
         {game.mode === 'moreLess' ? (
           <MoreLessResult game={game} correct={correct} format={format} />

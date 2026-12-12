@@ -419,3 +419,66 @@
     animation: none;
   }
 }
+
+/* Desktop. */
+@media (min-width: 64rem) {
+  /*
+   * The round: letter and category side by side as two big cards the whole table can
+   * read, with the score above and the buttons under them on the right.
+   */
+  .game {
+    gap: var(--space-4);
+    padding-top: var(--space-6);
+  }
+
+  .cards {
+    flex-direction: row;
+    gap: var(--space-6);
+    min-height: min(calc(100dvh - 27rem), 34rem);
+  }
+
+  .card,
+  .category {
+    flex: 1;
+  }
+
+  .bigLetter {
+    font-size: min(16rem, 30vh);
+  }
+
+  .questionMark {
+    font-size: 6rem;
+  }
+
+  .categoryEmoji {
+    font-size: 5rem;
+  }
+
+  .categoryText {
+    font-size: clamp(2rem, 2.8vw, 3rem);
+  }
+
+  .actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .actions > *,
+  .actions .row {
+    min-width: 18rem;
+  }
+
+  .actions .row {
+    width: 40rem;
+  }
+
+  .footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .footer > button:not(.textButton) {
+    min-width: 18rem;
+  }
+}

@@ -411,6 +411,12 @@
   text-align: center;
 }
 
+.revealMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .truth {
   text-align: center;
 }
@@ -608,4 +614,88 @@
   position: static;
   padding-bottom: 0;
   background: none;
+}
+
+/* Desktop. */
+@media (min-width: 64rem) {
+  /*
+   * Answering and judging: the question large on the left, the number pad or the
+   * more/less buttons on the right, next to the hand on the keyboard or mouse.
+   */
+  .answer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    align-items: end;
+    gap: var(--space-12);
+    padding-top: var(--space-6);
+  }
+
+  .answerTop {
+    align-self: stretch;
+    gap: var(--space-6);
+  }
+
+  .question {
+    font-size: 3rem;
+    line-height: 1.2;
+  }
+
+  .display {
+    min-height: 6rem;
+    font-size: 3rem;
+  }
+
+  .pad {
+    margin: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  .choices {
+    padding-bottom: 0;
+  }
+
+  /*
+   * The reveal: question and right answer large on the left; the number line,
+   * everyone's answers and the scoreboard on the right.
+   */
+  .scroll:has(> .revealMain) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    align-content: start;
+    gap: var(--space-3) var(--space-12);
+    padding-top: var(--space-6);
+  }
+
+  .scroll:has(> .revealMain) > * {
+    grid-column: 2;
+  }
+
+  .scroll > .revealMain {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    align-self: start;
+    gap: var(--space-6);
+  }
+
+  .revealMain .revealQuestion:first-child {
+    color: var(--color-text);
+    font-size: var(--text-2xl);
+  }
+
+  .truthNumber {
+    font-size: 6rem;
+  }
+
+  .footer,
+  .footerRow {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .footer > *,
+  .footerRow > * {
+    flex: none;
+    min-width: 18rem;
+  }
 }

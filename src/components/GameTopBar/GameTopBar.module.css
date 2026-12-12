@@ -31,3 +31,14 @@
   background: var(--color-surface-raised);
   cursor: pointer;
 }
+
+/* Desktop: a bigger heading for a screen read from across the table. */
+@media (min-width: 64rem) {
+  .title {
+    font-size: var(--text-2xl);
+  }
+
+  .subtitle {
+    font-size: var(--text-md);
+  }
+}

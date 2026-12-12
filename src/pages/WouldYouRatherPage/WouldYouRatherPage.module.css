@@ -376,6 +376,76 @@
   padding-bottom: var(--space-6);
 }
 
+/*
+ * Desktop: the two options face each other left and right, split by a vertical line,
+ * like a real either-or. The finished list fills two columns.
+ */
+@media (min-width: 64rem) {
+  .play {
+    flex-direction: row;
+  }
+
+  /* The keyboard hints float above the bottom bar instead of taking a third column. */
+  .play > ul:last-child {
+    position: absolute;
+    z-index: 3;
+    bottom: var(--space-4);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .half {
+    padding: 6rem 4rem;
+  }
+
+  .middle {
+    width: 0;
+    height: auto;
+  }
+
+  .middle::before {
+    top: 6rem;
+    right: auto;
+    bottom: 6rem;
+    left: 0;
+    width: 1px;
+    height: auto;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-accent) 50%, transparent),
+      var(--color-border) 50%,
+      color-mix(in srgb, var(--color-accent-2) 50%, transparent)
+    );
+  }
+
+  .or {
+    top: 50%;
+    left: 0;
+  }
+
+  .pickedA .or {
+    transform: translate(-50%, -50%) translateX(14px) scale(0.9);
+  }
+
+  .pickedB .or {
+    transform: translate(-50%, -50%) translateX(-14px) scale(0.9);
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+
+  .actions {
+    justify-content: flex-end;
+  }
+
+  .actions > * {
+    min-width: 18rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glow,
   .half,

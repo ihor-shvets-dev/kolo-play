@@ -189,3 +189,54 @@
 .skip {
   background: var(--color-surface-raised);
 }
+
+/*
+ * Desktop: the top bar runs across; the card fills the left of the screen, big enough to
+ * read from across the room; score, level and the answer buttons sit on the right.
+ * Every block except the card goes to the right column, so new blocks land there too.
+ */
+@media (min-width: 64rem) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-auto-rows: min-content;
+    align-content: start;
+    gap: var(--space-4) var(--space-12);
+    padding-top: var(--space-6);
+  }
+
+  .page > * {
+    grid-column: 2;
+  }
+
+  .page > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .card {
+    grid-column: 1;
+    grid-row: 2 / span 20;
+    height: min(calc(100dvh - 14rem), 44rem);
+  }
+
+  .actions {
+    grid-template-columns: 1fr;
+    min-height: calc(2 * 3.875rem + var(--space-3));
+  }
+
+  .wordXl {
+    font-size: 7rem;
+  }
+
+  .wordLg {
+    font-size: 5.5rem;
+  }
+
+  .wordMd {
+    font-size: 4rem;
+  }
+
+  .wordSm {
+    font-size: 3rem;
+  }
+}
