@@ -255,6 +255,8 @@ export const en = {
       work: 'Work',
       travel: 'Travel',
       ukrainian: 'Ukrainian',
+      fantasy: 'Fairy tale and sci-fi',
+      home: 'Home and family',
     },
     noCategories: 'Pick at least one category.',
     deal: 'Deal the cards',
