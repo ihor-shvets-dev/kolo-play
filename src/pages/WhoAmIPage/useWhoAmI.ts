@@ -31,7 +31,7 @@ export type SetupStep = 'players' | 'topics' | 'rules'
 
 export type Screen =
   | { name: 'home' }
-  | { name: 'setup'; mode: Mode; step: SetupStep }
+  | { name: 'setup'; step: SetupStep }
   | { name: 'turn' }
   | { name: 'stage'; deck: string[] }
   | { name: 'fastResult'; answers: Answer[] }
@@ -53,15 +53,14 @@ export function useWhoAmI() {
 
   useEffect(() => saveWhoAmI({ settings, match, used }), [settings, match, used])
 
-  const openSetup = (mode: Mode, step: SetupStep = 'players') =>
-    setScreen({ name: 'setup', mode, step })
+  const openSetup = (step: SetupStep) => setScreen({ name: 'setup', step })
 
   /** Checks one setup step before moving on. */
   const checkStep = (step: SetupStep): SetupError | PlayersError | null =>
     step === 'players' ? checkPlayers(names, MAX_PLAYERS) : checkSetup(settings, lists)
 
-  const start = (mode: Mode) => {
-    setMatch(startMatch(names, mode, settings.targets[mode]))
+  const start = () => {
+    setMatch(startMatch(names, settings.mode, settings.targets[settings.mode]))
     setScreen({ name: 'turn' })
   }
 
@@ -104,6 +103,7 @@ export function useWhoAmI() {
     screen,
     lists,
     update: (next: Settings) => setSettings(next),
+    pickMode: (mode: Mode) => setSettings({ ...settings, mode }),
     home: () => setScreen({ name: 'home' }),
     openSetup,
     checkStep,

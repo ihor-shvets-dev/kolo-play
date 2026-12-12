@@ -3,6 +3,7 @@ import {
   defaultSettings,
   DURATIONS,
   MAX_CUSTOM_LENGTH,
+  MODES,
   TARGETS,
   TOPICS,
   type Match,
@@ -12,7 +13,6 @@ import {
 } from './whoAmI'
 
 const STORAGE_KEY = 'kolo-play.who-am-i'
-const MODES: readonly Mode[] = ['fast', 'yesNo']
 
 export interface SavedWhoAmI {
   settings: Settings
@@ -44,6 +44,7 @@ function readSettings(value: unknown): Settings {
   const duration = DURATIONS.find((seconds) => seconds === value.duration)
   const targets = isRecord(value.targets) ? value.targets : {}
   return {
+    mode: isMode(value.mode) ? value.mode : defaultSettings.mode,
     topics: Array.isArray(value.topics)
       ? TOPICS.filter((topic) => saved.includes(topic))
       : defaultSettings.topics,

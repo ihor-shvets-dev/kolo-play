@@ -28,6 +28,7 @@ export type Topic = Category | 'custom'
 export const TOPICS: readonly Topic[] = [...CATEGORIES, 'custom']
 
 export type Mode = 'fast' | 'yesNo'
+export const MODES: readonly Mode[] = ['fast', 'yesNo']
 export const DURATIONS = [30, 60, 90, 120] as const
 /** Points needed to win: words in the timed mode, fastest laps in yes or no. */
 export const TARGETS: Readonly<Record<Mode, readonly number[]>> = {
@@ -42,6 +43,7 @@ const MAX_USED = 1000
 export type WordLists = Readonly<Record<Category, readonly string[]>>
 
 export interface Settings {
+  mode: Mode
   topics: Topic[]
   /** Round length in seconds, for the "against the clock" mode. */
   duration: number
@@ -52,6 +54,7 @@ export interface Settings {
 }
 
 export const defaultSettings: Settings = {
+  mode: 'fast',
   topics: ['animals', 'food', 'things', 'heroes'],
   duration: 60,
   custom: '',

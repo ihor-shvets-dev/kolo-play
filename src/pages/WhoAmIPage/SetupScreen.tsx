@@ -36,15 +36,16 @@ const TOPIC_EMOJI: Readonly<Record<Category, string>> = {
 
 const STEPS: readonly SetupStep[] = ['players', 'topics', 'rules']
 
-interface SetupScreenProps {
-  game: WhoAmI
-  mode: Mode
-  step: SetupStep
-}
+const STEP_TITLES = {
+  players: 'ui.players',
+  topics: 'whoAmI.setup.topics',
+  rules: 'ui.settings',
+} as const
 
 /** Three steps before the game: players, categories, then the target and timer. */
-export function SetupScreen({ game, mode, step }: SetupScreenProps) {
+export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
   const { t } = useTranslation()
+  const { mode } = game.settings
   const [error, setError] = useState<SetupError | PlayersError | null>(null)
   const index = STEPS.indexOf(step)
   const last = index === STEPS.length - 1
@@ -56,14 +57,14 @@ export function SetupScreen({ game, mode, step }: SetupScreenProps) {
 
   const goTo = (next: SetupStep | undefined) => {
     setError(null)
-    if (next) game.openSetup(mode, next)
+    if (next) game.openSetup(next)
     else game.home()
   }
 
   const goForward = () => {
     const stepError = game.checkStep(step)
     if (stepError) return setError(stepError)
-    if (last) game.start(mode)
+    if (last) game.start()
     else goTo(STEPS[index + 1])
   }
 
@@ -71,7 +72,7 @@ export function SetupScreen({ game, mode, step }: SetupScreenProps) {
     <ScreenLayout
       header={
         <StepHeader
-          title={t(`whoAmI.setup.${step}`)}
+          title={t(STEP_TITLES[step])}
           step={{ current: index + 1, total: STEPS.length }}
           onBack={() => goTo(STEPS[index - 1])}
         />

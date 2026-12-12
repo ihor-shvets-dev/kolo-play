@@ -4,8 +4,12 @@ test('who am I: take timed turns, fix an answer and see the winner', async ({ pa
   await page.goto('/games/who-am-i')
   await expect(page.getByRole('heading', { level: 1, name: 'Хто я?' })).toBeVisible()
 
-  // Setup in three steps: players, categories, then the target.
-  await page.getByRole('button', { name: /На швидкість/ }).click()
+  // Pick a mode, then set up in three steps: players, categories, then the target.
+  await expect(page.getByRole('button', { name: /На швидкість/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('textbox', { name: 'Ім’я гравця 1' }).fill('Оля')
   await page.getByRole('textbox', { name: 'Ім’я гравця 2' }).fill('Петро')
   await page.getByRole('button', { name: 'Далі' }).click()
