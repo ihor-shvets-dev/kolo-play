@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../games/whos-closer/numberInput'
 import type { Game } from '../../games/whos-closer/whosCloser'
+import { useKeyboard } from '../../hooks/useKeyboard'
 import { PlayerAvatar } from './PlayerAvatar'
 import { useShownQuestion } from './questionText'
 import type { WhosCloser } from './useWhosCloser'
@@ -15,16 +15,11 @@ export function JudgeScreen({ game, actions }: { game: Game; actions: WhosCloser
   const claim = game.answers[numberTeam] ?? 0
   const { judge } = actions
 
-  useEffect(() => {
-    const handle = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowUp') judge('more')
-      else if (event.key === 'ArrowDown') judge('less')
-      else return
-      event.preventDefault()
-    }
-    window.addEventListener('keydown', handle)
-    return () => window.removeEventListener('keydown', handle)
-  }, [judge])
+  useKeyboard((event) => {
+    if (event.key === 'ArrowUp') judge('more')
+    else if (event.key === 'ArrowDown') judge('less')
+    else return false
+  })
 
   return (
     <div className={styles.answer}>

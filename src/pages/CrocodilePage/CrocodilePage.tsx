@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { LEVELS } from '../../games/crocodile/crocodile'
+import { useKeyboard } from '../../hooks/useKeyboard'
 import styles from './CrocodilePage.module.css'
 import { useCrocodile } from './useCrocodile'
 
@@ -16,6 +18,14 @@ export function CrocodilePage() {
   const game = useCrocodile()
   const { level, score, current } = game.state
   const isOpen = current !== null
+
+  // Laptops: Space opens the card, ↑ and ↓ answer, like the buttons under it.
+  useKeyboard((event) => {
+    if (event.key === ' ' && !isOpen) game.reveal()
+    else if (event.key === 'ArrowUp' && isOpen) game.markGuessed()
+    else if (event.key === 'ArrowDown' && isOpen) game.skip()
+    else return false
+  })
 
   return (
     <section className={styles.page}>
@@ -79,6 +89,17 @@ export function CrocodilePage() {
           </>
         )}
       </div>
+
+      <KeyboardHints
+        hints={
+          isOpen
+            ? [
+                { keys: ['↑'], label: t('keyboard.actions.guessed') },
+                { keys: ['↓'], label: t('keyboard.actions.skip') },
+              ]
+            : [{ keys: [t('keyboard.keys.space')], label: t('keyboard.actions.openCard') }]
+        }
+      />
 
       <footer className={styles.footer}>
         <span>{t('crocodile.score', { score })}</span>

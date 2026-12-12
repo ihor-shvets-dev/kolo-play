@@ -7,6 +7,8 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
+import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
+import { useKeyboard } from '../../hooks/useKeyboard'
 import {
   countGuessed,
   formatTime,
@@ -136,19 +138,11 @@ export function StageScreen({
     else if (!over && outcome === null) onQuit()
   }
 
-  useEffect(() => {
-    const handle = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'Enter') {
-        answer(true)
-      } else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') {
-        answer(false)
-      } else if (event.key === 'Escape') {
-        quit()
-      } else return
-      event.preventDefault()
-    }
-    window.addEventListener('keydown', handle)
-    return () => window.removeEventListener('keydown', handle)
+  useKeyboard((event) => {
+    if (event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'Enter') answer(true)
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') answer(false)
+    else if (event.key === 'Escape') quit()
+    else return false
   })
 
   return (
@@ -206,6 +200,17 @@ export function StageScreen({
           </div>
         </>
       )}
+
+      <KeyboardHints
+        hints={[
+          { keys: ['↑', '→'], label: t('keyboard.actions.guessed') },
+          {
+            keys: ['↓', '←'],
+            label: t(fast ? 'keyboard.actions.skip' : 'keyboard.actions.giveUp'),
+          },
+          { keys: [t('keyboard.keys.esc')], label: t('keyboard.actions.exit') },
+        ]}
+      />
 
       {shown && (
         <p className={`${styles.flash} ${styles[`flash_${shown.tone}`]}`} aria-live="assertive">

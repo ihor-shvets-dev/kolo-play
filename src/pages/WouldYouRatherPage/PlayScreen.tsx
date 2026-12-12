@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
+import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
+import { useKeyboard } from '../../hooks/useKeyboard'
 import {
   back,
   currentQuestion,
@@ -69,18 +71,13 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
   const onSkip = () => picked === null && onChange(skip(game))
   const onBack = () => picked === null && onChange(back(game))
 
-  useEffect(() => {
-    const handle = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowUp' || event.key === '1') choose('a')
-      else if (event.key === 'ArrowDown' || event.key === '2') choose('b')
-      else if (event.key === 'ArrowRight' || event.key === ' ') onSkip()
-      else if (event.key === 'ArrowLeft' || event.key === 'Backspace') onBack()
-      else if (event.key === 'Escape') onExit()
-      else return
-      event.preventDefault()
-    }
-    window.addEventListener('keydown', handle)
-    return () => window.removeEventListener('keydown', handle)
+  useKeyboard((event) => {
+    if (event.key === 'ArrowUp' || event.key === '1') choose('a')
+    else if (event.key === 'ArrowDown' || event.key === '2') choose('b')
+    else if (event.key === 'ArrowRight' || event.key === ' ') onSkip()
+    else if (event.key === 'ArrowLeft' || event.key === 'Backspace') onBack()
+    else if (event.key === 'Escape') onExit()
+    else return false
   })
 
   if (!question) return null
@@ -143,6 +140,15 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
           {t('wouldYouRather.play.skip')}
         </button>
       </div>
+
+      <KeyboardHints
+        hints={[
+          { keys: ['↑', '1'], label: t('keyboard.actions.first') },
+          { keys: ['↓', '2'], label: t('keyboard.actions.second') },
+          { keys: ['→'], label: t('keyboard.actions.skip') },
+          { keys: ['←'], label: t('keyboard.actions.back') },
+        ]}
+      />
     </section>
   )
 }

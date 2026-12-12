@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PadKey } from '../../games/whos-closer/numberInput'
+import { useKeyboard } from '../../hooks/useKeyboard'
+import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import styles from './WhosCloserPage.module.css'
 
 interface NumberPadProps {
@@ -23,22 +24,15 @@ export function NumberPad({ onKey, onConfirm, confirmLabel, canConfirm, onPass }
   const { t, i18n } = useTranslation()
   const decimalSign = i18n.language === 'uk' ? ',' : '.'
 
-  useEffect(() => {
-    const handle = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement)
-        return
-      if (/^\d$/.test(event.key)) onKey(event.key as PadKey)
-      else if (event.key === ',' || event.key === '.') onKey('.')
-      else if (event.key === '-') onKey('±')
-      else if (event.key === 'Backspace') onKey('⌫')
-      else if (event.key === 'Enter' && canConfirm) onConfirm()
-      else if (event.key === ' ' && onPass && !event.repeat) onPass()
-      else return
-      event.preventDefault()
-    }
-    window.addEventListener('keydown', handle)
-    return () => window.removeEventListener('keydown', handle)
-  }, [onKey, onConfirm, canConfirm, onPass])
+  useKeyboard((event) => {
+    if (/^\d$/.test(event.key)) onKey(event.key as PadKey)
+    else if (event.key === ',' || event.key === '.') onKey('.')
+    else if (event.key === '-') onKey('±')
+    else if (event.key === 'Backspace') onKey('⌫')
+    else if (event.key === 'Enter' && canConfirm) onConfirm()
+    else if (event.key === ' ' && onPass && !event.repeat) onPass()
+    else return false
+  })
 
   const key = (value: PadKey, label: string, extra = '') => (
     <button
@@ -81,6 +75,15 @@ export function NumberPad({ onKey, onConfirm, confirmLabel, canConfirm, onPass }
           {confirmLabel} ✓
         </button>
       </div>
+      <KeyboardHints
+        hints={[
+          { keys: ['0–9'], label: t('keyboard.actions.typeNumber') },
+          { keys: [t('keyboard.keys.enter')], label: t('keyboard.actions.confirm') },
+          ...(onPass
+            ? [{ keys: [t('keyboard.keys.space')], label: t('keyboard.actions.pass') }]
+            : []),
+        ]}
+      />
     </div>
   )
 }
