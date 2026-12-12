@@ -683,6 +683,8 @@ export const en = {
       fun: 'Films, music, games',
       people: 'People and relationships',
       time: 'Time and the world',
+      kids: 'For kids',
+      holidays: 'Holidays and traditions',
     },
     play: {
       exit: 'Back to categories',

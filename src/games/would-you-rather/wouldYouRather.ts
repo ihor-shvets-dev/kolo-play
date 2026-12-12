@@ -19,6 +19,8 @@ export const CATEGORIES = [
   'fun',
   'people',
   'time',
+  'kids',
+  'holidays',
 ] as const
 export type Category = (typeof CATEGORIES)[number]
 
