@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Kolo Play",
+    "slug": "kolo-play",
+    "scheme": "kolo-play",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#141210",
+    "ios": {
+      "bundleIdentifier": "dev.koloplay.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "dev.koloplay.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#141210",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": ["uk", "en"],
+            "android": ["uk", "en"]
+          }
+        }
+      ],
+      "expo-sqlite"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

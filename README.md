@@ -80,6 +80,7 @@ src/
 ├── styles/       # Design tokens and global styles
 └── test/         # Test setup and helpers
 e2e/              # Playwright tests: full games played on a phone-sized screen
+mobile/           # iOS and Android app (Expo), sharing src/games and src/i18n
 ```
 
 Unit and screen tests sit next to the code they cover (`*.test.ts(x)`). End-to-end tests
@@ -99,4 +100,4 @@ sitting around a fire with friends. All colors, spacing and type sizes are token
 - [ ] Who's Closer
 - [ ] Spy
 - [ ] Deploy the web app
-- [ ] React Native / Expo app
+- [ ] React Native / Expo app (started in [`mobile/`](mobile/), plan in [docs/mobile-app.md](docs/mobile-app.md))
