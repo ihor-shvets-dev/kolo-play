@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { FullscreenButton } from '../FullscreenButton/FullscreenButton'
 import { LanguageSwitcher } from '../LanguageSwitcher/LanguageSwitcher'
 import styles from './AppHeader.module.css'
 
@@ -12,7 +13,10 @@ export function AppHeader() {
         <img src="/favicon.svg" alt="" width={36} height={36} className={styles.logo} />
         <span>{t('app.name')}</span>
       </Link>
-      <LanguageSwitcher />
+      <div className={styles.tools}>
+        <LanguageSwitcher />
+        <FullscreenButton />
+      </div>
     </header>
   )
 }

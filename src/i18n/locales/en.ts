@@ -5,6 +5,10 @@
 export const en = {
   app: {
     name: 'Kolo Play',
+    fullscreen: {
+      enter: 'Full screen',
+      exit: 'Exit full screen',
+    },
   },
   home: {
     heroTitle: 'Play together',

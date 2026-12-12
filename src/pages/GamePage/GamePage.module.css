@@ -1,0 +1,12 @@
+/*
+ * A game always plays in one centred column, even on a wide screen: the layouts are
+ * built for a phone held in portrait, and a narrow column keeps eyes and buttons close.
+ */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+}
