@@ -10,12 +10,10 @@ import {
   leaders,
   lettersFor,
   rematch,
-  resolveNames,
   resume,
   reveal,
   roundsPlayed,
   skip,
-  standings,
   startGame,
   swapCategory,
   swapLetter,
@@ -37,9 +35,8 @@ function open(game: Game): Game {
 }
 
 describe("who's first setup", () => {
-  it('fills blank names and rejects duplicates or no categories', () => {
-    const names = resolveNames(['Ann', ' '], (number) => `Player ${number}`)
-    expect(names).toEqual(['Ann', 'Player 2'])
+  it('rejects duplicate names or no categories', () => {
+    const names = ['Ann', 'Player 2']
     expect(checkSetup(defaultSettings, names)).toBeNull()
     expect(checkSetup(defaultSettings, ['Ann', 'ann'])).toBe('duplicateNames')
     expect(checkSetup({ ...defaultSettings, groups: [] }, names)).toBe('noGroups')
@@ -119,14 +116,9 @@ describe("who's first scoring", () => {
     expect(resume(game)).toMatchObject({ over: false, endedEarly: false })
   })
 
-  it('ranks players with shared places and starts a rematch from zero', () => {
+  it('starts a rematch from zero', () => {
     let game = newGame(5)
     for (const player of [0, 1, 1, 2]) game = award(open(game), player, alphabet)
-    expect(standings(game)).toEqual([
-      { player: 1, place: 1 },
-      { player: 0, place: 2 },
-      { player: 2, place: 2 },
-    ])
     const again = rematch(game, alphabet)
     expect(again.players).toEqual([
       { name: 'Ann', score: 0 },

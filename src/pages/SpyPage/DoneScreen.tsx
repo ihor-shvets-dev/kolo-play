@@ -6,16 +6,18 @@ import { useLocationName } from './useLocationName'
 
 interface DoneScreenProps {
   deal: Deal
+  names: readonly string[]
   onAgain: () => void
   onSettings: () => void
 }
 
 /** After the deal: who asks first, the location cheat sheet and the final reveal. */
-export function DoneScreen({ deal, onAgain, onSettings }: DoneScreenProps) {
+export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps) {
   const { t } = useTranslation()
   const { name, locale } = useLocationName()
   const [reveal, setReveal] = useState<'hidden' | 'armed' | 'shown'>('hidden')
-  const spies = deal.spies.map((spy) => spy + 1).join(', ')
+  const nameOf = (player: number) => names[player] ?? String(player + 1)
+  const spies = deal.spies.map(nameOf).join(', ')
   const locations = deal.pool.map(name).sort((a, b) => a.localeCompare(b, locale))
 
   return (
@@ -25,7 +27,7 @@ export function DoneScreen({ deal, onAgain, onSettings }: DoneScreenProps) {
 
       <div className={styles.starter}>
         <p className={styles.muted}>{t('spy.done.starter')}</p>
-        <strong>{t('spy.player', { number: deal.starter + 1 })}</strong>
+        <strong>{nameOf(deal.starter)}</strong>
       </div>
 
       <h2 className={styles.rowTitle}>{t('spy.done.locationsTitle')}</h2>

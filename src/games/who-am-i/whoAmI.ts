@@ -21,7 +21,8 @@ export const DURATIONS = [30, 60, 90, 120] as const
 export const MAX_NAME_LENGTH = 24
 export const MAX_CUSTOM_LENGTH = 2000
 const MAX_WORD_LENGTH = 40
-const MAX_BOARD = 50
+/** Enough for a long evening; the oldest rounds drop off after that. */
+const MAX_BOARD = 200
 const MAX_USED = 1000
 
 export type WordLists = Readonly<Record<Category, readonly string[]>>
@@ -138,6 +139,39 @@ export function addResult(board: readonly Result[], result: Result): Result[] {
 /** Swaps the newest result, for when the guesser fixes answers after the round. */
 export function replaceLastResult(board: readonly Result[], result: Result): Result[] {
   return board.length === 0 ? [result] : [...board.slice(0, -1), result]
+}
+
+/** One player's evening: points, yes/no time (the tie-break) and rounds played. */
+export interface Total {
+  name: string
+  /** Words guessed in fast rounds, plus 1 for each word guessed in yes/no. */
+  score: number
+  /** Time spent on guessed yes/no words. Less is better when points are tied. */
+  time: number
+  rounds: number
+}
+
+/** Adds up the scoreboard per player, in the order they first played. */
+export function totals(board: readonly Result[]): Total[] {
+  const byName = new Map<string, Total>()
+  for (const result of board) {
+    const total = byName.get(result.name) ?? { name: result.name, score: 0, time: 0, rounds: 0 }
+    const points = result.mode === 'fast' ? result.guessed : result.guessed ? 1 : 0
+    const time = result.mode === 'yesNo' && result.guessed ? result.ms : 0
+    byName.set(result.name, {
+      ...total,
+      score: total.score + points,
+      time: total.time + time,
+      rounds: total.rounds + 1,
+    })
+  }
+  return [...byName.values()]
+}
+
+/** Whoever guesses after `current`, round the table. */
+export function nextGuesser(names: readonly string[], current: string): string {
+  const index = names.indexOf(current)
+  return names[(index + 1) % names.length] ?? current
 }
 
 /** Minutes and seconds, like 1:05. */

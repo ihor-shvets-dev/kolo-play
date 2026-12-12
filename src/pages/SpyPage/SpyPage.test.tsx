@@ -2,21 +2,30 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderRoute } from '../../test/renderRoute'
 
+/** Opens Spy with these players on the shared list. */
+function openSpy(names = ['Оля', 'Петро', 'Іра']) {
+  localStorage.setItem('kolo-play.players', JSON.stringify(names))
+  return renderRoute('/games/spy')
+}
+
 describe('SpyPage', () => {
-  it('limits spies to a minority of players', async () => {
-    const { user } = renderRoute('/games/spy')
+  it('takes players from the shared list and limits spies to a minority', () => {
+    openSpy()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Шпигун' })).toBeInTheDocument()
-    for (let i = 0; i < 3; i++)
-      await user.click(screen.getByRole('button', { name: 'Менше гравців' }))
-
-    expect(screen.getByRole('status', { name: 'Гравці' })).toHaveTextContent('3')
+    expect(screen.getByRole('textbox', { name: 'Ім’я гравця 3' })).toHaveValue('Іра')
     expect(screen.getByRole('button', { name: 'Більше шпигунів' })).toBeDisabled()
     expect(screen.getByText('Для цієї кількості гравців — 1')).toBeInTheDocument()
   })
 
+  it('needs different names', async () => {
+    const { user } = openSpy(['Оля', 'оля', 'Іра'])
+    await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Імена гравців мають бути різними.')
+  })
+
   it('needs at least one location category', async () => {
-    const { user } = renderRoute('/games/spy')
+    const { user } = openSpy()
 
     await user.click(screen.getByRole('button', { name: /Класика/ }))
 
@@ -24,22 +33,20 @@ describe('SpyPage', () => {
     expect(screen.getByRole('button', { name: 'Роздати карти' })).toBeDisabled()
   })
 
-  it('deals one card per player with exactly one spy', async () => {
-    const { user } = renderRoute('/games/spy')
-    for (let i = 0; i < 3; i++)
-      await user.click(screen.getByRole('button', { name: 'Менше гравців' }))
+  it('deals one card per player, by name, with exactly one spy', async () => {
+    const { user } = openSpy()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
 
     const seen: string[] = []
-    for (let number = 1; number <= 3; number++) {
+    for (const [index, name] of ['Оля', 'Петро', 'Іра'].entries()) {
       expect(
         screen.getByText(
           (_, element) =>
-            element?.tagName === 'H1' && element.textContent === `Гравець ${number} з 3`,
+            element?.tagName === 'H1' && element.textContent === `${name} · ${index + 1} з 3`,
         ),
       ).toBeInTheDocument()
       await user.click(
-        screen.getByRole('button', { name: `Карта гравця ${number}. Натисни, щоб відкрити` }),
+        screen.getByRole('button', { name: `Карта: ${name}. Натисни, щоб відкрити` }),
       )
       const card = screen.getByRole('button', { name: /^(Ти шпигун|Локація: .+)$/ })
       seen.push(card.getAttribute('aria-label') ?? '')
@@ -52,9 +59,7 @@ describe('SpyPage', () => {
   })
 
   it('reveals the answer only after a second tap', async () => {
-    const { user } = renderRoute('/games/spy')
-    for (let i = 0; i < 3; i++)
-      await user.click(screen.getByRole('button', { name: 'Менше гравців' }))
+    const { user } = openSpy()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
     for (let number = 1; number <= 3; number++) {
       await user.click(screen.getByRole('button', { name: /Натисни, щоб відкрити/ }))
@@ -63,14 +68,14 @@ describe('SpyPage', () => {
 
     expect(screen.getByRole('list')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Показати локацію і шпигунів' }))
-    expect(screen.queryByText(/Шпигун: гравець/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Шпигун:/)).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Гру завершено? Натисни ще раз' }))
-    expect(screen.getByText(/Шпигун: гравець [123]/)).toBeInTheDocument()
+    expect(screen.getByText(/Шпигун: (Оля|Петро|Іра)/)).toBeInTheDocument()
   })
 
   it('can stop dealing and go back to settings', async () => {
-    const { user } = renderRoute('/games/spy')
+    const { user } = openSpy()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
     await user.click(screen.getByRole('button', { name: 'Вийти' }))
 
@@ -81,11 +86,12 @@ describe('SpyPage', () => {
   })
 
   it('remembers the settings', async () => {
-    const first = renderRoute('/games/spy')
-    await first.user.click(screen.getByRole('button', { name: 'Більше гравців' }))
+    const seven = ['А', 'Б', 'В', 'Г', 'Ґ', 'Д', 'Е']
+    const first = openSpy(seven)
+    await first.user.click(screen.getByRole('button', { name: 'Більше шпигунів' }))
     first.unmount()
 
-    renderRoute('/games/spy')
-    expect(screen.getByRole('status', { name: 'Гравці' })).toHaveTextContent('7')
+    openSpy(seven)
+    expect(screen.getByRole('status', { name: 'Шпигуни' })).toHaveTextContent('2')
   })
 })
