@@ -20,6 +20,7 @@ export const GAME_IDS = [
   'spy',
   'alias',
   'whos-first',
+  'guess-the-word',
   'would-you-rather',
 ] as const
 export type GameId = (typeof GAME_IDS)[number]
@@ -30,6 +31,7 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'spy', emoji: '🕵️', minPlayers: 3, maxPlayers: 20, status: 'available' },
   { id: 'alias', emoji: '🗣️', minPlayers: 4, status: 'available' },
   { id: 'whos-first', emoji: '⚡', minPlayers: 2, maxPlayers: 12, status: 'available' },
+  { id: 'guess-the-word', emoji: '🔤', minPlayers: 2, status: 'available' },
   { id: 'would-you-rather', emoji: '⚖️', minPlayers: 2, status: 'available' },
 ]
 
