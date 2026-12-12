@@ -16,7 +16,8 @@ clean, small and easy to follow. Prefer clarity over cleverness.
 ```bash
 npm run dev          # dev server
 npm run check        # typecheck + lint + format check + tests (run before every commit)
-npm test             # tests only
+npm test             # unit and screen tests only
+npm run test:e2e     # Playwright e2e on a phone viewport (needs `npm run build` first)
 npm run format       # fix formatting
 npm run build        # production build with service worker
 ```
@@ -53,7 +54,8 @@ npm run build        # production build with service worker
   `import type` for type-only imports (enforced by lint).
 - **Tests.** Cover game logic with unit tests (pure functions, no React) and screens
   with Testing Library from the player's point of view. Use `renderRoute()` from
-  `src/test/renderRoute.tsx` for screen tests.
+  `src/test/renderRoute.tsx` for screen tests. Every game also gets one happy-path
+  Playwright test in `e2e/<id>.spec.ts` that plays a full round on a phone viewport.
 
 ## Adding a game
 
