@@ -11,6 +11,10 @@ const THEME_EMOJI: Readonly<Record<ThemeId, string>> = {
   nature: '🌈',
   transport: '🚲',
   jobs: '👩‍🚒',
+  sport: '⚽',
+  school: '🎒',
+  clothes: '👕',
+  space: '🚀',
 }
 
 /** Theme tiles: a random word, one theme, or a word the host types in. */

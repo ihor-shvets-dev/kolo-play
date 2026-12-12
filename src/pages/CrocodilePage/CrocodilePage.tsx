@@ -5,11 +5,13 @@ import { FormError } from '../../components/FormError/FormError'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { GameResults } from '../../components/GameResults/GameResults'
 import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
+import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { PickPlayerSheet } from '../../components/PickPlayerSheet/PickPlayerSheet'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { LEVELS, MIN_PLAYERS } from '../../games/crocodile/crocodile'
+import { useKeyboard } from '../../hooks/useKeyboard'
 import { MAX_PLAYERS, type PlayersError } from '../../players/players'
 import styles from './CrocodilePage.module.css'
 import { useCrocodile, type Crocodile } from './useCrocodile'
@@ -85,6 +87,14 @@ function PlayScreen({ game }: { game: Crocodile }) {
   const isOpen = current !== null
   const actorName = players[actor]?.name ?? ''
 
+  // Laptops: Space opens the card, ↑ and ↓ answer, like the buttons under it.
+  useKeyboard((event) => {
+    if (event.key === ' ' && !isOpen) game.reveal()
+    else if (event.key === 'ArrowUp' && isOpen) setPicking(true)
+    else if (event.key === 'ArrowDown' && isOpen) game.skip()
+    else return false
+  }, !picking)
+
   return (
     <section className={styles.page}>
       <header className={styles.header}>
@@ -149,6 +159,17 @@ function PlayScreen({ game }: { game: Crocodile }) {
           </>
         )}
       </div>
+
+      <KeyboardHints
+        hints={
+          isOpen
+            ? [
+                { keys: ['↑'], label: t('keyboard.actions.guessed') },
+                { keys: ['↓'], label: t('keyboard.actions.skip') },
+              ]
+            : [{ keys: [t('keyboard.keys.space')], label: t('keyboard.actions.openCard') }]
+        }
+      />
 
       <footer className={styles.footer}>
         <ul className={styles.scores} aria-label={t('crocodile.scores')}>

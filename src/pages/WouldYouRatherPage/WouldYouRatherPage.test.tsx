@@ -1,7 +1,12 @@
 import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { QUESTIONS } from '../../games/would-you-rather/questions'
 import { renderRoute } from '../../test/renderRoute'
+
+const total = Object.values(QUESTIONS.uk).flat().length
+const work = QUESTIONS.uk.work.length
+const time = QUESTIONS.uk.time.length
 
 function setUp() {
   const view = renderRoute('/games/would-you-rather')
@@ -36,12 +41,12 @@ describe('WouldYouRatherPage', () => {
     const { user } = setUp()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Течи те')
     expect(screen.getByRole('button', { name: /Їжа/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('Запитань: 168')).toBeInTheDocument()
+    expect(screen.getByText(`Запитань: ${total}`)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
     expect(screen.getByRole('button', { name: 'Обери категорію' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: /Робота й гроші/ }))
-    expect(screen.getByText('Запитань: 10')).toBeInTheDocument()
+    expect(screen.getByText(`Запитань: ${work}`)).toBeInTheDocument()
   })
 
   it('plays one category through and lists the choices', async () => {
@@ -50,21 +55,21 @@ describe('WouldYouRatherPage', () => {
     await user.click(screen.getByRole('button', { name: /Час і світ/ }))
     await user.click(screen.getByRole('button', { name: 'Почати' }))
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Час і світ1 з 10')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(`Час і світ1 з ${time}`)
     expect(screen.getByRole('button', { name: 'Назад' })).toBeDisabled()
     const picked = halves().top.textContent
     await chooseTop(user)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2 з 10')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(`2 з ${time}`)
 
     await user.click(screen.getByRole('button', { name: 'Пропустити' }))
     await user.click(screen.getByRole('button', { name: 'Назад' }))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2 з 10')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(`2 з ${time}`)
 
-    for (let question = 2; question <= 10; question++) await chooseTop(user)
+    for (let question = 2; question <= time; question++) await chooseTop(user)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Готово' })).toBeInTheDocument()
-    expect(screen.getByText('Обрано: 10. Пропущено: 0.')).toBeInTheDocument()
-    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(10)
+    expect(screen.getByText(`Обрано: ${time}. Пропущено: 0.`)).toBeInTheDocument()
+    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(time)
     expect(screen.getAllByText(picked ?? '')[0]).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Категорії' }))
@@ -81,9 +86,9 @@ describe('WouldYouRatherPage', () => {
     act(() => {
       vi.advanceTimersByTime(600)
     })
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2 з 168')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(`2 з ${total}`)
     await user.keyboard('{ArrowRight}')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('3 з 168')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(`3 з ${total}`)
     await user.keyboard('{Escape}')
     expect(screen.getByRole('button', { name: 'Почати' })).toBeInTheDocument()
   })

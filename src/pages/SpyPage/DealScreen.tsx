@@ -1,8 +1,10 @@
 import { Icon } from '../../components/Icon/Icon'
 import { Button } from '../../components/Button/Button'
+import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { categoryOf, isSpy, type Deal } from '../../games/spy/spy'
+import { useKeyboard } from '../../hooks/useKeyboard'
 import styles from './SpyPage.module.css'
 import { useLocationName } from './useLocationName'
 
@@ -62,6 +64,13 @@ export function DealScreen({ deal, names, onDone, onExit }: DealScreenProps) {
       })
     }
   }
+
+  // Laptops: Space flips the card, Esc asks to leave. The exit sheet keeps its own buttons.
+  useKeyboard((event) => {
+    if (event.key === ' ' && !event.repeat) tap()
+    else if (event.key === 'Escape') setConfirmingExit(true)
+    else return false
+  }, !confirmingExit)
 
   const number = player + 1
   const playerName = names[player] ?? String(number)
@@ -156,6 +165,18 @@ export function DealScreen({ deal, names, onDone, onExit }: DealScreenProps) {
           </span>
         </button>
       </div>
+
+      <KeyboardHints
+        hints={[
+          {
+            keys: [t('keyboard.keys.space')],
+            label: t(
+              card === 'closed' ? 'keyboard.actions.openCard' : 'keyboard.actions.closeCard',
+            ),
+          },
+          { keys: [t('keyboard.keys.esc')], label: t('keyboard.actions.exit') },
+        ]}
+      />
 
       {confirmingExit && (
         <div className={styles.backdrop}>

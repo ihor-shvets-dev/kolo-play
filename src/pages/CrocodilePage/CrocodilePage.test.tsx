@@ -132,4 +132,32 @@ describe('CrocodilePage', () => {
     const label = screen.getByRole('button', { name: /^Word: / }).getAttribute('aria-label')
     expect(WORDS.en.easy).toContain(label?.replace('Word: ', ''))
   })
+
+  it('plays from a laptop keyboard', async () => {
+    const { user } = await startGame()
+
+    await user.keyboard(' ')
+    expect(WORDS.uk.easy).toContain(shownWord())
+
+    const before = shownWord()
+    await user.keyboard('{ArrowDown}')
+    expect(shownWord()).not.toBe(before)
+
+    await user.keyboard('{ArrowUp}')
+    const sheet = screen.getByRole('dialog', { name: 'Хто вгадав?' })
+    await user.click(within(sheet).getByRole('button', { name: /Петро/ }))
+    expect(scores()).toEqual(['Оля 0', 'Петро 1', 'Іра 0'])
+    expect(closedCard()).toBeInTheDocument()
+  })
+
+  it('lists its keyboard shortcuts', async () => {
+    const { user } = await startGame()
+
+    const hints = screen.getByRole('list', { name: 'Клавіші' })
+    expect(hints).toHaveTextContent('Пробілвідкрити картку')
+
+    await user.keyboard(' ')
+    expect(hints).toHaveTextContent('↑вгадали')
+    expect(hints).toHaveTextContent('↓пропустити')
+  })
 })

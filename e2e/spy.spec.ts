@@ -19,6 +19,8 @@ test('spy: deal cards to three players by name and reveal the spy', async ({ pag
     await page.getByRole('button', { name: `Карта: ${name}. Натисни, щоб відкрити` }).click()
     const card = page.getByRole('button', { name: /^(Ти шпигун|Локація: .+)$/ })
     seen.push((await card.getAttribute('aria-label')) ?? '')
+    // The card ignores a close that comes right after it opened, so wait like a player would.
+    await page.waitForTimeout(500)
     await card.click()
   }
 

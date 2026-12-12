@@ -9,7 +9,16 @@ import { shuffle, type RandomSource } from '../shared/shuffle'
  * Pure rules only; timers and swiping live in the React screens.
  */
 
-export const CATEGORIES = ['animals', 'food', 'things', 'jobs', 'heroes', 'famous'] as const
+export const CATEGORIES = [
+  'animals',
+  'food',
+  'things',
+  'jobs',
+  'heroes',
+  'famous',
+  'sports',
+  'countries',
+] as const
 export type Category = (typeof CATEGORIES)[number]
 /** A category from the app, or the players' own words. */
 export type Topic = Category | 'custom'

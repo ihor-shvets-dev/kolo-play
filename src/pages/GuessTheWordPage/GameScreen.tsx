@@ -1,8 +1,10 @@
-import { useEffect, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { Button } from '../../components/Button/Button'
 import { Trans, useTranslation } from 'react-i18next'
 import { UKRAINIAN_KEYS } from '../../games/guess-the-word/alphabets'
 import { isLetter, letterCount, type Round } from '../../games/guess-the-word/guessTheWord'
+import { useKeyboard } from '../../hooks/useKeyboard'
+import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import styles from './GuessTheWordPage.module.css'
 import { Logo } from './Logo'
 import { ScoreBar } from './PlayersScreens'
@@ -26,24 +28,14 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
   const widestRow = Math.max(...alphabet.rows.map((row) => [...row].length))
 
   // Laptops: type letters directly. Ukrainian works even with an English system layout.
-  useEffect(() => {
-    const handle = (event: KeyboardEvent) => {
-      if (paused || event.ctrlKey || event.metaKey || event.altKey) return
-      if (event.key === 'Enter' && round.over) {
-        event.preventDefault()
-        onAward()
-        return
-      }
-      let letter = event.key.toLocaleUpperCase()
-      if (!isLetter(alphabet, letter) && game.language === 'uk')
-        letter = UKRAINIAN_KEYS[event.code] ?? ''
-      if (!isLetter(alphabet, letter)) return
-      event.preventDefault()
-      game.guess(letter)
-    }
-    window.addEventListener('keydown', handle)
-    return () => window.removeEventListener('keydown', handle)
-  })
+  useKeyboard((event) => {
+    if (event.key === 'Enter' && round.over) return onAward()
+    let letter = event.key.toLocaleUpperCase()
+    if (!isLetter(alphabet, letter) && game.language === 'uk')
+      letter = UKRAINIAN_KEYS[event.code] ?? ''
+    if (!isLetter(alphabet, letter)) return false
+    game.guess(letter)
+  }, !paused)
 
   return (
     <section className={styles.screen}>
@@ -128,6 +120,14 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
         </Button>
       </div>
       <ScoreBar game={game} />
+
+      <KeyboardHints
+        hints={
+          round.over
+            ? [{ keys: [t('keyboard.keys.enter')], label: t('keyboard.actions.next') }]
+            : [{ keys: [t('keyboard.keys.letters')], label: t('keyboard.actions.typeLetters') }]
+        }
+      />
     </section>
   )
 }
