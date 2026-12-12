@@ -6,6 +6,7 @@ import { LEVELS, MIN_PLAYERS } from '@shared/games/crocodile/crocodile'
 import { MAX_PLAYERS, type PlayersError } from '@shared/players/players'
 import { Button } from '@/components/Button/Button'
 import { GameResults } from '@/components/GameResults/GameResults'
+import { HowToPlay } from '@/components/HowToPlay/HowToPlay'
 import { PickPlayerSheet } from '@/components/PickPlayerSheet/PickPlayerSheet'
 import { PlayerList } from '@/components/PlayerList/PlayerList'
 import { useCrocodile, type Crocodile } from './useCrocodile'
@@ -13,6 +14,7 @@ import { gameTheme } from '@/theme/gameThemes'
 import { colors, radius, space, tapTarget, text } from '@/theme/tokens'
 
 const theme = gameTheme('crocodile')
+const RULES = ['act', 'guess', 'skip'] as const
 
 /** Long words get a smaller font so they always fit on the card. */
 function wordSize(word: string): number {
@@ -36,7 +38,10 @@ function SetupScreen({ game }: { game: Crocodile }) {
   return (
     <SafeAreaView style={styles.page} edges={['bottom', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={styles.rules}>{t('crocodile.rules')}</Text>
+        <HowToPlay
+          accent={theme.accent}
+          steps={RULES.map((rule) => t(`crocodile.rules.${rule}`))}
+        />
         <Text accessibilityRole="header" style={styles.subtitle}>
           {t('crocodile.setup.title')}
         </Text>
@@ -187,7 +192,6 @@ function PlayScreen({ game }: { game: Crocodile }) {
 const styles = StyleSheet.create({
   page: { flex: 1, padding: space[4], gap: space[3], backgroundColor: colors.bg },
   scroll: { gap: space[3], paddingBottom: space[4] },
-  rules: { color: colors.textMuted, fontSize: text.md, lineHeight: 22 },
   subtitle: { color: colors.text, fontSize: text.lg, fontWeight: '700' },
   error: { color: colors.danger, fontSize: text.sm, textAlign: 'center' },
   actor: { color: theme.accent, fontSize: text.md, fontWeight: '700', textAlign: 'center' },
