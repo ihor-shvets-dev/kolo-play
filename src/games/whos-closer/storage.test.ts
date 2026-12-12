@@ -15,7 +15,7 @@ function memoryStorage(initial: string | null = null) {
 describe('whos-closer storage', () => {
   it('restores settings and a game in progress', () => {
     const storage = memoryStorage()
-    const settings = { ...defaultSettings, playerNames: ['Ann', 'Bo'], target: 5 }
+    const settings = { ...defaultSettings, target: 5 }
     const game = submitAnswer(
       startGame(settings, ['Ann', 'Bo'], () => 0),
       42,
