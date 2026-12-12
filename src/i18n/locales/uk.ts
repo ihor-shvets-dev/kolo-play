@@ -276,6 +276,8 @@ export const uk: Translation = {
       work: 'Робота',
       travel: 'Подорожі',
       ukrainian: 'По-українськи',
+      fantasy: 'Казка й фантастика',
+      home: 'Дім і родина',
     },
     noCategories: 'Обери хоча б одну категорію.',
     deal: 'Роздати карти',
