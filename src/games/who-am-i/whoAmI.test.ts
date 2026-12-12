@@ -25,6 +25,8 @@ const lists: WordLists = {
   jobs: [],
   heroes: [],
   famous: [],
+  sports: [],
+  countries: [],
 }
 const settings = (patch: Partial<Settings>): Settings => ({ ...defaultSettings, ...patch })
 const first = () => 0
