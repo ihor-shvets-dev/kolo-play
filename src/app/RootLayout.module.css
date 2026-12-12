@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: var(--content-max-width);
+  max-width: var(--page-max-width);
   min-height: 100dvh;
   margin: 0 auto;
   padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right))

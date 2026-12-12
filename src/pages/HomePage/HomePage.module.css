@@ -40,10 +40,35 @@
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  /* One column on a phone; on a laptop all eight games fit in two rows of four. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Cards in one row share its height. */
+.list > li {
+  display: grid;
+}
+
+@media (min-width: 64rem) {
+  .page {
+    gap: var(--space-12);
+    padding-top: var(--space-12);
+  }
+
+  .title {
+    font-size: var(--text-3xl);
+  }
+
+  .tagline {
+    max-width: 36rem;
+  }
+
+  .list {
+    gap: var(--space-4);
+  }
 }
