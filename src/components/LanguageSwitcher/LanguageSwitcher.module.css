@@ -10,6 +10,7 @@
 }
 
 .option {
+  position: relative;
   min-width: var(--tap-target);
   min-height: 2.25rem;
   padding: 0 var(--space-3);
@@ -24,6 +25,13 @@
   transition:
     background-color var(--duration-fast),
     color var(--duration-fast);
+}
+
+/* Reaches into the pill's padding so the tap area is a full 44px tall. */
+.option::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-1)) 0;
 }
 
 .option:hover {

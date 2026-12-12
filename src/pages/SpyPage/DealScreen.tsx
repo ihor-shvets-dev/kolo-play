@@ -82,13 +82,13 @@ export function DealScreen({ deal, onDone, onExit }: DealScreenProps) {
         >
           <Icon name="exit" />
         </button>
-        <p className={styles.who}>
+        <h1 className={styles.who}>
           <Trans
             i18nKey="spy.progress"
             values={{ current: number, total: deal.players }}
             components={{ b: <strong /> }}
           />
-        </p>
+        </h1>
       </div>
 
       <div className={styles.table}>
