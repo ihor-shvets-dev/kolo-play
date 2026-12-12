@@ -7,13 +7,13 @@ import {
   type SetupStep,
 } from '../../games/whos-closer/storage'
 import {
-  checkNames,
   checkSetup,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
   endGame,
   judge,
   nextRound,
   playAgain,
-  resolveNames,
   setOwnQuestion,
   startGame,
   submitAnswer,
@@ -23,26 +23,23 @@ import {
   type SetupError,
   type Settings,
 } from '../../games/whos-closer/whosCloser'
+import { usePlayers } from '../../components/PlayerList/usePlayers'
+import { checkPlayers, resolveNames } from '../../players/players'
 
 /** Connects the pure Who's Closer rules to React state and local storage. */
 export function useWhosCloser() {
   const { t } = useTranslation()
   const [saved, setSaved] = useState<Saved>(loadWhosCloser)
   const { settings, game } = saved
+  const players = usePlayers(MIN_PLAYERS)
 
   useEffect(() => saveWhosCloser(saved), [saved])
 
+  /** Who plays: two teams in "more or less", the shared player list otherwise. */
   const names = () =>
-    resolveNames(settings, (index) =>
-      t(
-        settings.mode === 'moreLess'
-          ? 'whosCloser.teams.placeholder'
-          : 'whosCloser.players.placeholder',
-        {
-          number: index + 1,
-        },
-      ),
-    )
+    settings.mode === 'moreLess'
+      ? resolveNames(settings.teamNames, (number) => t('whosCloser.teams.placeholder', { number }))
+      : resolveNames(players.names, (number) => t('players.placeholder', { number }))
   const updateGame = (update: (current: Game) => Game) =>
     setSaved((current) => (current.game ? { ...current, game: update(current.game) } : current))
 
@@ -53,7 +50,7 @@ export function useWhosCloser() {
     updateSettings: (patch: Partial<Settings>) =>
       setSaved((current) => ({ ...current, settings: { ...current.settings, ...patch } })),
     goTo: (step: SetupStep) => setSaved((current) => ({ ...current, step })),
-    checkNames: (): SetupError | null => checkNames(names()),
+    checkNames: (): SetupError | null => checkPlayers(names(), MAX_PLAYERS),
     start: (): SetupError | null => {
       const resolved = names()
       const error = checkSetup(settings, resolved)
@@ -69,18 +66,8 @@ export function useWhosCloser() {
     nextRound: () => updateGame((current) => nextRound(current)),
     endGame: () => updateGame(endGame),
     playAgain: () => updateGame((current) => playAgain(current)),
-    /** Leaves the game for the setup screens, keeping the names that were played with. */
-    backToSetup: () =>
-      setSaved((current) => {
-        const playedNames = current.game?.players.map((player) => player.name) ?? []
-        const next = { ...current.settings }
-        if (next.mode === 'moreLess') {
-          next.teamNames = [playedNames[0] ?? '', playedNames[1] ?? '']
-        } else if (playedNames.length > 0) {
-          next.playerNames = playedNames
-        }
-        return { settings: next, step: 'home', game: null }
-      }),
+    /** Leaves the game for the setup screens. */
+    backToSetup: () => setSaved((current) => ({ ...current, step: 'home', game: null })),
   }
 }
 

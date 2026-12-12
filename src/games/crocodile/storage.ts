@@ -1,8 +1,9 @@
-import { initialState, isLevel, LEVELS, type CrocodileState } from './crocodile'
+import { initialState, isLevel, LEVELS, MIN_PLAYERS, type CrocodileState } from './crocodile'
+import { parseScoreboard } from '../../players/scoring'
 
 const STORAGE_KEY = 'kolo-play.crocodile'
 
-/** What survives a reload: level, score and decks. The open card does not, so no word leaks. */
+/** What survives a reload: everything but the open card, so no word leaks. */
 type SavedState = Omit<CrocodileState, 'current'>
 
 export function loadCrocodile(
@@ -20,9 +21,9 @@ export function saveCrocodile(
   state: CrocodileState,
   storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage,
 ): void {
-  const saved: SavedState = { level: state.level, score: state.score, decks: state.decks }
+  const { current: _current, ...saved } = state
   try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(saved))
+    storage?.setItem(STORAGE_KEY, JSON.stringify(saved satisfies SavedState))
   } catch {
     // Storage can be full or blocked in private browsing; the game still works without it.
   }
@@ -34,8 +35,12 @@ function parseSaved(raw: unknown): Partial<SavedState> {
   const saved: Partial<SavedState> = {}
 
   if (isLevel(record.level)) saved.level = record.level
-  if (typeof record.score === 'number' && Number.isInteger(record.score) && record.score >= 0) {
-    saved.score = record.score
+  const players = parseScoreboard(record.players, MIN_PLAYERS)
+  if (players && (record.phase === 'play' || record.phase === 'over')) {
+    const actor = typeof record.actor === 'number' ? record.actor : 0
+    saved.phase = record.phase
+    saved.players = players
+    saved.actor = Number.isInteger(actor) && actor >= 0 && actor < players.length ? actor : 0
   }
   if (typeof record.decks === 'object' && record.decks !== null) {
     const decks: SavedState['decks'] = {}

@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
+  changePlayers,
   chooseLevel,
+  endGame,
   initialState,
   LEVELS,
   markGuessed,
-  reset,
+  playAgain,
   reveal,
   skip,
+  startGame,
   type WordList,
 } from './crocodile'
 import { enWords } from './words/en'
@@ -20,8 +23,20 @@ const words: WordList = {
 const first = () => 0
 
 describe('crocodile rules', () => {
-  it('starts face down at the easy level with no score', () => {
-    expect(initialState).toMatchObject({ level: 'easy', score: 0, current: null })
+  it('starts on player setup, face down, at the easy level', () => {
+    expect(initialState).toMatchObject({ phase: 'setup', level: 'easy', current: null })
+  })
+
+  it('starts a game with everyone on zero and the first player acting', () => {
+    const state = startGame(initialState, ['Ann', 'Bo', 'Cy'])
+
+    expect(state.phase).toBe('play')
+    expect(state.actor).toBe(0)
+    expect(state.players).toEqual([
+      { name: 'Ann', score: 0 },
+      { name: 'Bo', score: 0 },
+      { name: 'Cy', score: 0 },
+    ])
   })
 
   it('reveals a word from the current level', () => {
@@ -52,15 +67,32 @@ describe('crocodile rules', () => {
     expect(state.decks.easy).toHaveLength(2)
   })
 
-  it('scores a guessed word and turns the card face down', () => {
-    const state = markGuessed(reveal(initialState, words, first))
+  it('gives the guesser a point and makes them act next', () => {
+    const playing = startGame(initialState, ['Ann', 'Bo', 'Cy'])
+    const state = markGuessed(reveal(playing, words, first), 2)
 
-    expect(state.score).toBe(1)
+    expect(state.players.map((player) => player.score)).toEqual([0, 0, 1])
+    expect(state.actor).toBe(2)
     expect(state.current).toBeNull()
   })
 
-  it('does not score while the card is face down', () => {
-    expect(markGuessed(initialState)).toBe(initialState)
+  it('does not score a closed card, the actor, or an unknown player', () => {
+    const playing = startGame(initialState, ['Ann', 'Bo', 'Cy'])
+    const open = reveal(playing, words, first)
+
+    expect(markGuessed(playing, 1)).toBe(playing)
+    expect(markGuessed(open, 0)).toBe(open)
+    expect(markGuessed(open, 7)).toBe(open)
+  })
+
+  it('ends, replays from zero, or goes back to the player list', () => {
+    const playing = startGame(initialState, ['Ann', 'Bo', 'Cy'])
+    const over = endGame(markGuessed(reveal(playing, words, first), 1))
+
+    expect(over).toMatchObject({ phase: 'over', current: null })
+    expect(playAgain(over)).toMatchObject({ phase: 'play', actor: 0 })
+    expect(playAgain(over).players.every((player) => player.score === 0)).toBe(true)
+    expect(changePlayers(over).phase).toBe('setup')
   })
 
   it('draws from the new level when the level changes on an open card', () => {
@@ -82,12 +114,6 @@ describe('crocodile rules', () => {
     const state = reveal(fromOtherLanguage, words, first)
 
     expect(words.easy).toContain(state.current)
-  })
-
-  it('resets score and decks but keeps the level', () => {
-    const played = markGuessed(reveal({ ...initialState, level: 'hard' }, words, first))
-
-    expect(reset(played)).toEqual({ ...initialState, level: 'hard' })
   })
 })
 

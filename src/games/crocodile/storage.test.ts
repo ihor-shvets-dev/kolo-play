@@ -13,23 +13,29 @@ function memoryStorage(initial: string | null = null) {
 }
 
 describe('crocodile storage', () => {
-  it('round-trips level, score and decks but never the open word', () => {
+  it('round-trips the game but never the open word', () => {
     const storage = memoryStorage()
-    saveCrocodile({ level: 'hard', score: 4, current: 'echo', decks: { hard: ['ghost'] } }, storage)
+    const players = [
+      { name: 'Ann', score: 2 },
+      { name: 'Bo', score: 0 },
+      { name: 'Cy', score: 1 },
+    ]
+    const state = { phase: 'play' as const, level: 'hard' as const, players, actor: 2 }
+    saveCrocodile({ ...state, current: 'echo', decks: { hard: ['ghost'] } }, storage)
 
-    expect(loadCrocodile(storage)).toEqual({
-      level: 'hard',
-      score: 4,
-      current: null,
-      decks: { hard: ['ghost'] },
-    })
+    expect(loadCrocodile(storage)).toEqual({ ...state, current: null, decks: { hard: ['ghost'] } })
+  })
+
+  it('goes back to setup when the saved players do not check out', () => {
+    const saved = '{"phase":"play","players":[{"name":"Ann","score":1}],"actor":0}'
+    expect(loadCrocodile(memoryStorage(saved))).toEqual(initialState)
   })
 
   it('falls back to a fresh game on missing or broken data', () => {
     expect(loadCrocodile(memoryStorage())).toEqual(initialState)
     expect(loadCrocodile(memoryStorage('{not json'))).toEqual(initialState)
     expect(
-      loadCrocodile(memoryStorage('{"level":"insane","score":-1,"decks":{"easy":[1]}}')),
+      loadCrocodile(memoryStorage('{"level":"insane","phase":"over","decks":{"easy":[1]}}')),
     ).toEqual(initialState)
   })
 

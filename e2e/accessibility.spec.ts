@@ -22,9 +22,16 @@ test('home screen', async ({ page }) => {
   await expectNoViolations(page)
 })
 
-test('crocodile with an open card', async ({ page }) => {
+test('crocodile setup, an open card and the results', async ({ page }) => {
   await page.goto('/games/crocodile')
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Почати гру' }).click()
   await page.getByRole('button', { name: /Закрита картка/ }).click()
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Вгадали!' }).click()
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: /Гравець 2/ }).click()
+  await page.getByRole('button', { name: 'Завершити гру' }).click()
   await expectNoViolations(page)
 })
 
@@ -51,5 +58,19 @@ test('spy setup and a dealt card', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Роздати карти' }).click()
   await page.getByRole('button', { name: /Натисни, щоб відкрити/ }).click()
+  await expectNoViolations(page)
+})
+
+test('guess the word setup, a solved word and who guessed it', async ({ page }) => {
+  await page.goto('/games/guess-the-word')
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Обрати тему' }).click()
+  await page.getByRole('button', { name: /Загадати своє слово/ }).click()
+  await page.getByRole('textbox', { name: 'Слово' }).fill('ой')
+  await page.getByRole('button', { name: 'Почати гру' }).click()
+  await page.getByRole('button', { name: 'О', exact: true }).click()
+  await page.getByRole('button', { name: 'Й', exact: true }).click()
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Хто вгадав?' }).click()
   await expectNoViolations(page)
 })

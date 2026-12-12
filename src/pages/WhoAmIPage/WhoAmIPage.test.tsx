@@ -15,6 +15,7 @@ function countDown() {
 }
 
 function setUp() {
+  localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'Петро']))
   const view = renderRoute('/games/who-am-i')
   return { ...view, user: userEvent.setup({ advanceTimers: vi.advanceTimersByTime }) }
 }
@@ -52,7 +53,7 @@ describe('WhoAmIPage', () => {
   it('plays a timed round, lets the guesser fix it and adds it to the scoreboard', async () => {
     const { user } = setUp()
     await user.click(screen.getByRole('button', { name: /На швидкість/ }))
-    await user.type(screen.getByRole('textbox', { name: 'Хто вгадує' }), 'Оля')
+    expect(screen.getByRole('button', { name: 'Оля' })).toHaveAttribute('aria-pressed', 'true')
     await user.click(screen.getByRole('button', { name: 'Почати раунд' }))
     countDown()
 
@@ -76,7 +77,16 @@ describe('WhoAmIPage', () => {
     await user.click(screen.getByRole('button', { name: 'У меню' }))
     const board = screen.getByRole('region', { name: 'Рахунок вечора' })
     expect(within(board).getByText('Оля')).toBeInTheDocument()
-    expect(within(board).getByText('Вгадано: 2')).toBeInTheDocument()
+    expect(within(board).getByText('Балів: 2')).toBeInTheDocument()
+
+    // The phone goes to the next player, and the evening ends on the winner.
+    await user.click(screen.getByRole('button', { name: /На швидкість/ }))
+    expect(screen.getByRole('button', { name: 'Петро' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'Назад' }))
+    await user.click(screen.getByRole('button', { name: 'Хто переміг?' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Оля' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
+    expect(screen.getByText('Тут з’являться результати кожного раунду.')).toBeInTheDocument()
   })
 
   it('ends a timed round when the clock runs out', async () => {
@@ -108,7 +118,7 @@ describe('WhoAmIPage', () => {
     await user.click(screen.getByRole('button', { name: 'Вгадано!' }))
     wait(1400)
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Вгадано за 0:05')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Оля вгадує за 0:05')
     expect(screen.getByText('Слово було')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Наступне слово' })).toBeInTheDocument()
   })

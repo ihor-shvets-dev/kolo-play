@@ -1,9 +1,14 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { GameResults } from '../../components/GameResults/GameResults'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
-import { LEVELS } from '../../games/crocodile/crocodile'
+import { PickPlayerSheet } from '../../components/PickPlayerSheet/PickPlayerSheet'
+import { PlayerList } from '../../components/PlayerList/PlayerList'
+import { LEVELS, MIN_PLAYERS } from '../../games/crocodile/crocodile'
 import { useKeyboard } from '../../hooks/useKeyboard'
+import { MAX_PLAYERS, type PlayersError } from '../../players/players'
 import styles from './CrocodilePage.module.css'
-import { useCrocodile } from './useCrocodile'
+import { useCrocodile, type Crocodile } from './useCrocodile'
 
 /** Long words get a smaller font so they always fit on the card. */
 function wordSize(word: string): string {
@@ -14,18 +19,67 @@ function wordSize(word: string): string {
 }
 
 export function CrocodilePage() {
-  const { t } = useTranslation()
   const game = useCrocodile()
-  const { level, score, current } = game.state
+  if (game.state.phase === 'setup') return <SetupScreen game={game} />
+  if (game.state.phase === 'over') return <ResultsScreen game={game} />
+  return <PlayScreen game={game} />
+}
+
+function SetupScreen({ game }: { game: Crocodile }) {
+  const { t } = useTranslation()
+  const [error, setError] = useState<PlayersError | null>(null)
+
+  return (
+    <section className={styles.page}>
+      <h1 className={styles.title}>{t('games.crocodile.name')}</h1>
+      <p className={styles.rules}>{t('crocodile.rules')}</p>
+      <h2 className={styles.subtitle}>{t('crocodile.setup.title')}</h2>
+      <PlayerList minPlayers={MIN_PLAYERS} maxPlayers={MAX_PLAYERS} onEdit={() => setError(null)} />
+      <div className={styles.bottom}>
+        {error && (
+          <p className={styles.error} role="alert">
+            {t(`players.errors.${error}`, { max: MAX_PLAYERS })}
+          </p>
+        )}
+        <button type="button" className={styles.primary} onClick={() => setError(game.start())}>
+          {t('crocodile.setup.start')}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+function ResultsScreen({ game }: { game: Crocodile }) {
+  const { t } = useTranslation()
+  return (
+    <section className={styles.page}>
+      <GameResults players={game.state.players} />
+      <div className={styles.bottom}>
+        <button type="button" className={styles.primary} onClick={game.playAgain}>
+          {t('crocodile.end.playAgain')}
+        </button>
+        <button type="button" className={styles.secondary} onClick={game.changePlayers}>
+          {t('crocodile.end.changePlayers')}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+function PlayScreen({ game }: { game: Crocodile }) {
+  const { t } = useTranslation()
+  const [picking, setPicking] = useState(false)
+  const { level, current, players, actor } = game.state
   const isOpen = current !== null
+  const actorName = players[actor]?.name ?? ''
 
   // Laptops: Space opens the card, ↑ and ↓ answer, like the buttons under it.
   useKeyboard((event) => {
     if (event.key === ' ' && !isOpen) game.reveal()
-    else if (event.key === 'ArrowUp' && isOpen) game.markGuessed()
+    else if (event.key === 'ArrowUp' && isOpen) setPicking(true)
     else if (event.key === 'ArrowDown' && isOpen) game.skip()
     else return false
-  })
+  }, !picking)
 
   return (
     <section className={styles.page}>
@@ -45,6 +99,8 @@ export function CrocodilePage() {
           ))}
         </fieldset>
       </header>
+
+      <p className={styles.actor}>{t('crocodile.actor', { name: actorName })}</p>
 
       <button
         type="button"
@@ -80,7 +136,7 @@ export function CrocodilePage() {
       <div className={styles.actions}>
         {isOpen && (
           <>
-            <button type="button" className={styles.guessed} onClick={game.markGuessed}>
+            <button type="button" className={styles.guessed} onClick={() => setPicking(true)}>
               {t('crocodile.guessed')}
             </button>
             <button type="button" className={styles.skip} onClick={game.skip}>
@@ -102,11 +158,30 @@ export function CrocodilePage() {
       />
 
       <footer className={styles.footer}>
-        <span>{t('crocodile.score', { score })}</span>
-        <button type="button" className={styles.reset} onClick={game.reset}>
-          {t('crocodile.reset')}
+        <ul className={styles.scores} aria-label={t('crocodile.scores')}>
+          {players.map((player, index) => (
+            <li key={index}>
+              {player.name} <strong>{player.score}</strong>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className={styles.end} onClick={game.endGame}>
+          {t('crocodile.end.button')}
         </button>
       </footer>
+
+      {picking && (
+        <PickPlayerSheet
+          title={t('crocodile.whoGuessed')}
+          players={players}
+          exclude={actor}
+          onPick={(player) => {
+            setPicking(false)
+            game.markGuessed(player)
+          }}
+          onCancel={() => setPicking(false)}
+        />
+      )}
     </section>
   )
 }

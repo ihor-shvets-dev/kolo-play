@@ -1,4 +1,4 @@
-import { playerColor } from './playerColor'
+import { playerColor } from '../../players/players'
 import styles from './WhosCloserPage.module.css'
 
 interface PlayerAvatarProps {

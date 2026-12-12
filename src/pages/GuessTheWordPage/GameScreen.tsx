@@ -6,6 +6,7 @@ import { useKeyboard } from '../../hooks/useKeyboard'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import styles from './GuessTheWordPage.module.css'
 import { Logo } from './Logo'
+import { ScoreBar } from './PlayersScreens'
 import type { GuessTheWord } from './useGuessTheWord'
 
 interface GameScreenProps {
@@ -14,10 +15,12 @@ interface GameScreenProps {
   /** A sheet is open on top, so the physical keyboard must not guess letters. */
   paused: boolean
   onHost: () => void
+  /** The word is solved: ask who guessed it. */
+  onAward: () => void
 }
 
 /** The word on the "fridge door", the letters that missed, and a keyboard to guess with. */
-export function GameScreen({ game, round, paused, onHost }: GameScreenProps) {
+export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenProps) {
   const { t } = useTranslation()
   const { alphabet } = game
   const misses = round.wrong.length
@@ -25,7 +28,7 @@ export function GameScreen({ game, round, paused, onHost }: GameScreenProps) {
 
   // Laptops: type letters directly. Ukrainian works even with an English system layout.
   useKeyboard((event) => {
-    if (event.key === 'Enter' && round.over) return game.nextWord()
+    if (event.key === 'Enter' && round.over) return onAward()
     let letter = event.key.toLocaleUpperCase()
     if (!isLetter(alphabet, letter) && game.language === 'uk')
       letter = UKRAINIAN_KEYS[event.code] ?? ''
@@ -78,7 +81,7 @@ export function GameScreen({ game, round, paused, onHost }: GameScreenProps) {
       </section>
 
       {round.over ? (
-        <Result round={round} game={game} />
+        <Result round={round} onAward={onAward} />
       ) : (
         <fieldset className={styles.keys} aria-label={t('guessTheWord.keyboard')}>
           {alphabet.rows.map((row) => (
@@ -115,11 +118,12 @@ export function GameScreen({ game, round, paused, onHost }: GameScreenProps) {
           {t('guessTheWord.newWord')}
         </button>
       </div>
+      <ScoreBar game={game} />
 
       <KeyboardHints
         hints={
           round.over
-            ? [{ keys: [t('keyboard.keys.enter')], label: t('keyboard.actions.nextWord') }]
+            ? [{ keys: [t('keyboard.keys.enter')], label: t('keyboard.actions.next') }]
             : [{ keys: [t('keyboard.keys.letters')], label: t('keyboard.actions.typeLetters') }]
         }
       />
@@ -167,7 +171,7 @@ function Word({ round, game }: { round: Round; game: GuessTheWord }) {
   )
 }
 
-function Result({ round, game }: { round: Round; game: GuessTheWord }) {
+function Result({ round, onAward }: { round: Round; onAward: () => void }) {
   const { t } = useTranslation()
   const misses = round.wrong.length
   const values = { word: round.word, misses }
@@ -181,8 +185,8 @@ function Result({ round, game }: { round: Round; game: GuessTheWord }) {
     <div className={styles.result} aria-live="polite">
       <h2>{title}</h2>
       <p>{text}</p>
-      <button type="button" className={styles.primary} onClick={game.nextWord}>
-        {t('guessTheWord.nextWord')}
+      <button type="button" className={styles.primary} onClick={onAward}>
+        {t('guessTheWord.players.whoGuessed')}
       </button>
     </div>
   )

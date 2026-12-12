@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
-import { countGuessed, formatTime, type Answer } from '../../games/who-am-i/whoAmI'
+import { GameResults } from '../../components/GameResults/GameResults'
+import { countGuessed, formatTime, totals, type Answer } from '../../games/who-am-i/whoAmI'
 import styles from './WhoAmIPage.module.css'
 import type { WhoAmI } from './useWhoAmI'
 
@@ -38,7 +39,7 @@ export function FastResultScreen({ game, answers }: { game: WhoAmI; answers: Ans
           </ul>
         </>
       )}
-      <ResultActions game={game} next={() => game.openSetup('fast')} label="nextRound" />
+      <ResultActions game={game} next={() => game.nextRound('fast')} label="nextRound" />
     </section>
   )
 }
@@ -71,7 +72,7 @@ export function YesNoResultScreen({ game, word, guessed, ms }: YesNoResultProps)
         <small>{t('whoAmI.result.wordWas')}</small>
         <strong>{word}</strong>
       </p>
-      <ResultActions game={game} next={() => game.openSetup('yesNo')} label="nextWord" sun />
+      <ResultActions game={game} next={() => game.nextRound('yesNo')} label="nextWord" sun />
     </section>
   )
 }
@@ -94,9 +95,30 @@ function ResultActions({ game, next, label, sun = false }: ResultActionsProps) {
       >
         {t(`whoAmI.result.${label}`)}
       </button>
-      <button type="button" className={styles.ghost} onClick={game.home}>
+      <button type="button" className={styles.ghost} onClick={game.menuAfterRound}>
         {t('whoAmI.result.menu')}
       </button>
     </>
+  )
+}
+
+/** The evening's winner: most points, and the faster yes/no guesser on a tie. */
+export function WinnerScreen({ game }: { game: WhoAmI }) {
+  const { t } = useTranslation()
+  return (
+    <section className={styles.screen}>
+      <GameResults
+        players={totals(game.board)}
+        detail={(player) =>
+          player.time ? `${player.score} · ${formatTime(player.time)}` : String(player.score)
+        }
+      />
+      <button type="button" className={styles.primary} onClick={game.newGame}>
+        {t('whoAmI.results.newGame')}
+      </button>
+      <button type="button" className={styles.ghost} onClick={game.home}>
+        {t('whoAmI.results.back')}
+      </button>
+    </section>
   )
 }

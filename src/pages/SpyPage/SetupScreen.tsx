@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import { PlayerList } from '../../components/PlayerList/PlayerList'
+import type { PlayersError } from '../../players/players'
 import { LOCATION_CATEGORIES, LOCATIONS } from '../../games/spy/locations/bank'
 import {
   locationPool,
@@ -12,11 +14,19 @@ import styles from './SpyPage.module.css'
 
 interface SetupScreenProps {
   settings: SpySettings
+  error: PlayersError | null
   onChange: (settings: SpySettings) => void
+  onEditPlayers: () => void
   onStart: () => void
 }
 
-export function SetupScreen({ settings, onChange, onStart }: SetupScreenProps) {
+export function SetupScreen({
+  settings,
+  error,
+  onChange,
+  onEditPlayers,
+  onStart,
+}: SetupScreenProps) {
   const { t } = useTranslation()
   const poolSize = locationPool(settings.categories).length
   const spyLimit = maxSpies(settings.players)
@@ -26,17 +36,10 @@ export function SetupScreen({ settings, onChange, onStart }: SetupScreenProps) {
       <h1 className={styles.title}>{t('games.spy.name')}</h1>
       <p className={styles.sub}>{t('spy.tagline')}</p>
 
+      <h2 className={styles.rowTitle}>{t('spy.players')}</h2>
+      <PlayerList minPlayers={MIN_PLAYERS} maxPlayers={MAX_PLAYERS} onEdit={onEditPlayers} />
+
       <div className={styles.rows}>
-        <Stepper
-          title={t('spy.players')}
-          hint={t('spy.playersHint')}
-          value={settings.players}
-          min={MIN_PLAYERS}
-          max={MAX_PLAYERS}
-          lessLabel={t('spy.fewerPlayers')}
-          moreLabel={t('spy.morePlayers')}
-          onChange={(players) => onChange({ ...settings, players })}
-        />
         <Stepper
           title={t('spy.spies')}
           hint={spyLimit === 1 ? t('spy.spiesOnlyOne') : t('spy.spiesMax', { max: spyLimit })}
@@ -69,9 +72,9 @@ export function SetupScreen({ settings, onChange, onStart }: SetupScreenProps) {
         ))}
       </div>
 
-      {poolSize === 0 && (
+      {(poolSize === 0 || error) && (
         <p className={styles.error} role="alert">
-          {t('spy.noCategories')}
+          {error ? t(`players.errors.${error}`, { max: MAX_PLAYERS }) : t('spy.noCategories')}
         </p>
       )}
       <button type="button" className={styles.primary} disabled={poolSize === 0} onClick={onStart}>

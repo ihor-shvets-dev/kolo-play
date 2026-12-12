@@ -67,6 +67,7 @@
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
   --text-2xl: 2.25rem;
+  --text-3xl: 3.5rem;
 
   /* Spacing (4px scale) */
   --space-1: 0.25rem;
@@ -85,7 +86,19 @@
   --shadow-card: 0 16px 32px -14px rgb(0 0 0 / 0.6);
   --duration-fast: 150ms;
 
-  /* Layout: mobile-first, centred column on larger screens */
+  /* Layout: mobile-first. Game screens stay one centred column; the page around them can widen. */
   --content-max-width: 36rem;
+  --page-max-width: var(--content-max-width);
   --tap-target: 2.75rem;
+}
+
+/*
+ * Desktop and laptops: the header and home page spread out, and a game gets a slightly
+ * wider column, so a laptop on the table works as a shared screen.
+ */
+@media (min-width: 64rem) {
+  :root {
+    --content-max-width: 40rem;
+    --page-max-width: 76rem;
+  }
 }

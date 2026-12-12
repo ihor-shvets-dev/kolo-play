@@ -1,5 +1,5 @@
 import { HomeScreen } from './HomeScreen'
-import { FastResultScreen, YesNoResultScreen } from './ResultScreens'
+import { FastResultScreen, WinnerScreen, YesNoResultScreen } from './ResultScreens'
 import { SetupScreen } from './SetupScreen'
 import { StageScreen } from './StageScreen'
 import { useWhoAmI } from './useWhoAmI'
@@ -32,6 +32,8 @@ export function WhoAmIPage() {
       return (
         <YesNoResultScreen game={game} word={screen.word} guessed={screen.guessed} ms={screen.ms} />
       )
+    case 'results':
+      return <WinnerScreen game={game} />
     default:
       return <HomeScreen game={game} />
   }

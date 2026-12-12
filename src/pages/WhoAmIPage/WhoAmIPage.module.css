@@ -163,6 +163,25 @@
   white-space: nowrap;
 }
 
+.score small {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.secondary {
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  cursor: pointer;
+}
+
 /* Setup */
 
 .back {

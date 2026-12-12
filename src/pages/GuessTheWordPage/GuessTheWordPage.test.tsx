@@ -2,8 +2,21 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderRoute } from '../../test/renderRoute'
 
-async function playOwnWord(word: string) {
+/** Opens the game with two saved players, past the player setup. */
+async function openMenu() {
+  localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'Петро']))
   const view = renderRoute('/games/guess-the-word')
+  await view.user.click(screen.getByRole('button', { name: 'Обрати тему' }))
+  return view
+}
+
+const scores = () =>
+  within(screen.getByRole('list', { name: 'Рахунок' }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
+
+async function playOwnWord(word: string) {
+  const view = await openMenu()
   await view.user.click(screen.getByRole('button', { name: /Загадати своє слово/ }))
   await view.user.type(screen.getByLabelText('Слово'), word)
   await view.user.click(screen.getByRole('button', { name: 'Почати гру' }))
@@ -11,10 +24,19 @@ async function playOwnWord(word: string) {
 }
 
 describe('GuessTheWordPage', () => {
-  it('starts on the theme menu and deals a word from a theme', async () => {
+  it('starts with the shared player list', async () => {
     const { user } = renderRoute('/games/guess-the-word')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Вгадай слово' })).toBeInTheDocument()
+    await user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 1' }), 'Оля')
+    await user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 2' }), 'Оля')
+    await user.click(screen.getByRole('button', { name: 'Обрати тему' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Імена гравців мають бути різними.')
+  })
+
+  it('deals a word from a theme', async () => {
+    const { user } = await openMenu()
+
     await user.click(screen.getByRole('button', { name: /Тварини/ }))
 
     expect(screen.getByText(/Тема:/)).toHaveTextContent('Тема: Тварини')
@@ -50,8 +72,27 @@ describe('GuessTheWordPage', () => {
     expect(screen.getByRole('heading', { name: 'Вгадали все слово!' })).toBeInTheDocument()
   })
 
+  it('gives a point to whoever guessed, then ends on the winner', async () => {
+    const { user } = await playOwnWord('кіт')
+    await user.keyboard('кіт')
+    await user.click(screen.getByRole('button', { name: 'Хто вгадав?' }))
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Хто вгадав?' })).getByRole('button', {
+        name: /Петро/,
+      }),
+    )
+
+    expect(scores()).toEqual(['Оля 0', 'Петро 1'])
+    expect(screen.queryByRole('heading', { name: /Вгадали/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ще раз із тими ж гравцями' }))
+    expect(screen.getByRole('button', { name: /Тварини/ })).toBeInTheDocument()
+  })
+
   it('rejects own words that are too short or have other characters', async () => {
-    const { user } = renderRoute('/games/guess-the-word')
+    const { user } = await openMenu()
     await user.click(screen.getByRole('button', { name: /Загадати своє слово/ }))
     await user.type(screen.getByLabelText('Слово'), 'я')
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))

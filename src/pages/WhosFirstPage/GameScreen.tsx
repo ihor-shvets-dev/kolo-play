@@ -5,7 +5,7 @@ import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { CATEGORIES } from '../../games/whos-first/categories/bank'
 import { leaders, type Game } from '../../games/whos-first/whosFirst'
 import { useKeyboard } from '../../hooks/useKeyboard'
-import { playerColor } from './playerColor'
+import { playerColor } from '../../players/players'
 import type { WhosFirst } from './useWhosFirst'
 import styles from './WhosFirstPage.module.css'
 

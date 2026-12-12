@@ -10,11 +10,11 @@ import {
 } from '../../games/whos-first/storage'
 import {
   award,
-  checkNames,
   checkSetup,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
   endEarly,
   rematch,
-  resolveNames,
   resume,
   reveal,
   skip,
@@ -27,6 +27,8 @@ import {
   type Settings,
 } from '../../games/whos-first/whosFirst'
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../../i18n/language'
+import { usePlayers } from '../../components/PlayerList/usePlayers'
+import { checkPlayers, resolveNames } from '../../players/players'
 
 /** Connects the pure Who's First rules to React state, the UI language and local storage. */
 export function useWhosFirst() {
@@ -34,13 +36,11 @@ export function useWhosFirst() {
   const language = isSupportedLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE
   const alphabet = ALPHABETS[language]
   const [saved, setSaved] = useState<Saved>(loadWhosFirst)
+  const players = usePlayers(MIN_PLAYERS)
 
   useEffect(() => saveWhosFirst(saved), [saved])
 
-  const names = () =>
-    resolveNames(saved.settings.playerNames, (number) =>
-      t('whosFirst.players.placeholder', { number }),
-    )
+  const names = () => resolveNames(players.names, (number) => t('players.placeholder', { number }))
   const updateGame = (update: (game: Game) => Game) =>
     setSaved((current) => (current.game ? { ...current, game: update(current.game) } : current))
 
@@ -51,7 +51,7 @@ export function useWhosFirst() {
     goTo: (step: SetupStep) => setSaved((current) => ({ ...current, step })),
     updateSettings: (patch: Partial<Settings>) =>
       setSaved((current) => ({ ...current, settings: { ...current.settings, ...patch } })),
-    checkNames: (): SetupError | null => checkNames(names()),
+    checkNames: (): SetupError | null => checkPlayers(names(), MAX_PLAYERS),
     start: (): SetupError | null => {
       const resolved = names()
       const error = checkSetup(saved.settings, resolved)
@@ -68,17 +68,8 @@ export function useWhosFirst() {
     endEarly: () => updateGame(endEarly),
     resume: () => updateGame(resume),
     rematch: () => updateGame((game) => rematch(game, alphabet)),
-    /** Back to the player list, keeping the names that were played with. */
-    newGame: () =>
-      setSaved((current) => ({
-        settings: {
-          ...current.settings,
-          playerNames:
-            current.game?.players.map((player) => player.name) ?? current.settings.playerNames,
-        },
-        step: 'players',
-        game: null,
-      })),
+    /** Back to the player list. */
+    newGame: () => setSaved((current) => ({ ...current, step: 'players', game: null })),
   }
 }
 
