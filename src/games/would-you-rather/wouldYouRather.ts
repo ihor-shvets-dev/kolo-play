@@ -24,6 +24,23 @@ export const CATEGORIES = [
 ] as const
 export type Category = (typeof CATEGORIES)[number]
 
+export const CATEGORY_EMOJI: Readonly<Record<Category, string>> = {
+  food: '🍕',
+  powers: '🦸',
+  price: '💸',
+  hard: '🤯',
+  travel: '✈️',
+  life: '🧠',
+  weird: '🤪',
+  work: '💼',
+  tech: '📱',
+  fun: '🎬',
+  people: '💞',
+  time: '⏳',
+  kids: '🧸',
+  holidays: '🎄',
+}
+
 export type Pair = readonly [string, string]
 export type QuestionBank = Readonly<Record<Category, readonly Pair[]>>
 

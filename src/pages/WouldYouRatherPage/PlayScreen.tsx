@@ -100,15 +100,7 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
         >
           <Icon name="close" size={18} />
         </button>
-        <h1 className={styles.meta}>
-          {t(`wouldYouRather.categories.${question.category}`)}
-          <span>
-            {t('wouldYouRather.play.progress', {
-              current: game.index + 1,
-              total: game.deck.length,
-            })}
-          </span>
-        </h1>
+        <h1 className={styles.meta}>{t(`wouldYouRather.categories.${question.category}`)}</h1>
         <span className={styles.barSpacer} />
       </div>
 

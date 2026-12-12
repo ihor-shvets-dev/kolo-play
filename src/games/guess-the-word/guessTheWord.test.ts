@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   checkOwnWord,
+  drawFromThemes,
   drawWord,
   guess,
   guessWhole,
@@ -67,6 +68,14 @@ describe('guess the word', () => {
     const any = drawWord({}, null, bank, () => 0.99)
     expect(any.round.theme).not.toBe('own')
     expect(any.decks.all).toHaveLength(Object.values(bank).flat().length - 1)
+  })
+
+  it('draws only from the chosen themes', () => {
+    for (const roll of [0, 0.5, 0.99]) {
+      const drawn = drawFromThemes({}, ['food'], bank, () => roll)
+      expect(drawn.round.theme).toBe('food')
+    }
+    expect(drawFromThemes({}, [], bank, () => 0).decks.all).toBeDefined()
   })
 
   it('checks words players type in', () => {

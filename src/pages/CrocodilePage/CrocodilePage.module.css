@@ -11,49 +11,6 @@
   padding: var(--space-4) 0 0;
 }
 
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.title {
-  font-size: var(--text-xl);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  background: var(--gradient-accent);
-  background-clip: text;
-  color: transparent;
-}
-
-.levels {
-  display: flex;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-1);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-}
-
-.level {
-  min-height: var(--tap-target);
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.level[aria-pressed='true'] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
 /* The card */
 
 .card {
@@ -233,51 +190,9 @@
   background: var(--color-surface-raised);
 }
 
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  color: var(--color-text-muted);
-  font-weight: 800;
-}
-
-.scores {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.scores strong {
-  color: var(--color-text);
-}
-
-.end {
-  flex: none;
-  min-height: var(--tap-target);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.actor {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-weight: 700;
-}
-
 /*
- * Desktop: the card fills the left of the screen, big enough to read from across the
- * room; level, who acts, the answer buttons and the score sit in a column on the right.
+ * Desktop: the top bar runs across; the card fills the left of the screen, big enough to
+ * read from across the room; score, level and the answer buttons sit on the right.
  * Every block except the card goes to the right column, so new blocks land there too.
  */
 @media (min-width: 64rem) {
@@ -287,57 +202,26 @@
     grid-auto-rows: min-content;
     align-content: start;
     gap: var(--space-4) var(--space-12);
-    padding-top: var(--space-8);
+    padding-top: var(--space-6);
   }
 
   .page > * {
     grid-column: 2;
   }
 
+  .page > :first-child {
+    grid-column: 1 / -1;
+  }
+
   .card {
     grid-column: 1;
-    grid-row: 1 / span 20;
-    height: min(calc(100dvh - 12rem), 44rem);
-  }
-
-  .header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .title {
-    font-size: var(--text-2xl);
-  }
-
-  .actor {
-    font-size: var(--text-lg);
+    grid-row: 2 / span 20;
+    height: min(calc(100dvh - 14rem), 44rem);
   }
 
   .actions {
     grid-template-columns: 1fr;
     min-height: calc(2 * 3.875rem + var(--space-3));
-  }
-
-  .footer {
-    flex-direction: column;
-    align-items: stretch;
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border);
-  }
-
-  .scores {
-    flex-direction: column;
-    gap: var(--space-2);
-    font-size: var(--text-lg);
-  }
-
-  .scores li {
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .end {
-    align-self: flex-start;
   }
 
   .wordXl {

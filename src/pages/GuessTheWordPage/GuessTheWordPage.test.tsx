@@ -6,7 +6,8 @@ import { renderRoute } from '../../test/renderRoute'
 async function openMenu() {
   localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'Петро']))
   const view = renderRoute('/games/guess-the-word')
-  await view.user.click(screen.getByRole('button', { name: 'Обрати тему' }))
+  await view.user.click(screen.getByRole('button', { name: 'Нова гра' }))
+  await view.user.click(screen.getByRole('button', { name: 'Далі' }))
   return view
 }
 
@@ -19,7 +20,7 @@ async function playOwnWord(word: string) {
   const view = await openMenu()
   await view.user.click(screen.getByRole('button', { name: /Загадати своє слово/ }))
   await view.user.type(screen.getByLabelText('Слово'), word)
-  await view.user.click(screen.getByRole('button', { name: 'Почати гру' }))
+  await view.user.click(screen.getByRole('button', { name: 'Грати з цим словом' }))
   return view
 }
 
@@ -28,16 +29,19 @@ describe('GuessTheWordPage', () => {
     const { user } = renderRoute('/games/guess-the-word')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Вгадай слово' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
     await user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 1' }), 'Оля')
     await user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 2' }), 'Оля')
-    await user.click(screen.getByRole('button', { name: 'Обрати тему' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Імена гравців мають бути різними.')
   })
 
   it('deals a word from a theme', async () => {
     const { user } = await openMenu()
 
+    await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
     await user.click(screen.getByRole('button', { name: /Тварини/ }))
+    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 
     expect(screen.getByText(/Тема:/)).toHaveTextContent('Тема: Тварини')
     expect(
@@ -82,7 +86,7 @@ describe('GuessTheWordPage', () => {
       }),
     )
 
-    expect(scores()).toEqual(['Оля 0', 'Петро 1'])
+    expect(scores()).toEqual(['Оля0', 'Петро1'])
     expect(screen.queryByRole('heading', { name: /Вгадали/ })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
@@ -95,11 +99,11 @@ describe('GuessTheWordPage', () => {
     const { user } = await openMenu()
     await user.click(screen.getByRole('button', { name: /Загадати своє слово/ }))
     await user.type(screen.getByLabelText('Слово'), 'я')
-    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
+    await user.click(screen.getByRole('button', { name: 'Грати з цим словом' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Введіть слово щонайменше з двох літер.')
 
     await user.type(screen.getByLabelText('Слово'), 'к2')
-    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
+    await user.click(screen.getByRole('button', { name: 'Грати з цим словом' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Можна лише літери')
   })
 })

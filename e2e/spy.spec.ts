@@ -7,10 +7,12 @@ test('spy: deal cards to three players by name and reveal the spy', async ({ pag
   await page.goto('/games/spy')
   await expect(page.getByRole('heading', { level: 1, name: 'Шпигун' })).toBeVisible()
 
-  // Players come from the shared list.
+  // Players come from the shared list, then the settings step.
+  await page.getByRole('button', { name: 'Нова гра' }).click()
   for (const [index, name] of PLAYERS.entries()) {
     await page.getByRole('textbox', { name: `Ім’я гравця ${index + 1}` }).fill(name)
   }
+  await page.getByRole('button', { name: 'Далі' }).click()
   await page.getByRole('button', { name: 'Роздати карти' }).click()
 
   // The phone goes round the table: each player opens their card, reads it and closes it.

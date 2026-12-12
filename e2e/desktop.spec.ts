@@ -16,10 +16,12 @@ async function fillPlayers(page: Page) {
   for (const [index, field] of (await fields.all()).entries()) await field.fill(names[index] ?? '')
 }
 
-async function startWithPlayers(page: Page, id: string, start: string) {
+/** Opens a game, goes from its intro to the player list and on with `next`. */
+async function startWithPlayers(page: Page, id: string, next: string) {
   await page.goto(`/games/${id}`)
+  await page.getByRole('button', { name: 'Нова гра' }).click()
   await fillPlayers(page)
-  await page.getByRole('button', { name: start }).click()
+  await page.getByRole('button', { name: next }).click()
 }
 
 const GAME_IDS = [
@@ -87,8 +89,8 @@ test.describe('desktop', () => {
   })
 
   test('guess the word: the letter keyboard sits beside the word', async ({ page }) => {
-    await startWithPlayers(page, 'guess-the-word', 'Обрати тему')
-    await page.getByRole('button', { name: /Випадкова тема/ }).click()
+    await startWithPlayers(page, 'guess-the-word', 'Далі')
+    await page.getByRole('button', { name: 'Почати гру' }).click()
 
     const board = await box(page.getByRole('region', { name: 'Загадане слово' }))
     const key = await box(page.getByRole('button', { name: 'А', exact: true }))
@@ -97,6 +99,7 @@ test.describe('desktop', () => {
 
   test('would you rather: the two options face each other left and right', async ({ page }) => {
     await page.goto('/games/would-you-rather')
+    await page.getByRole('button', { name: 'Нова гра' }).click()
     await page.getByRole('button', { name: 'Почати' }).click()
 
     const [first, second] = await page.locator('button[class*="half"]').all()

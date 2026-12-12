@@ -1,88 +1,56 @@
 import { useTranslation } from 'react-i18next'
-import { THEMES, type ThemeId } from '../../games/guess-the-word/guessTheWord'
-import styles from './GuessTheWordPage.module.css'
-import { Logo } from './Logo'
+import { Button } from '../../components/Button/Button'
+import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
+import { FormError } from '../../components/FormError/FormError'
+import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
+import { StepHeader } from '../../components/StepHeader/StepHeader'
+import { THEME_EMOJI, THEMES } from '../../games/guess-the-word/guessTheWord'
 import type { GuessTheWord } from './useGuessTheWord'
 
-const THEME_EMOJI: Readonly<Record<ThemeId, string>> = {
-  animals: '🐘',
-  food: '🥟',
-  home: '🛋️',
-  nature: '🌈',
-  transport: '🚲',
-  jobs: '👩‍🚒',
-  sport: '⚽',
-  school: '🎒',
-  clothes: '👕',
-  space: '🚀',
+interface ThemesScreenProps {
+  game: GuessTheWord
+  /** Setup shows this as step 2 of 2; mid-game it changes the themes for the next words. */
+  inGame: boolean
+  onBack: () => void
+  onOwnWord: () => void
 }
 
-/** Theme tiles: a random word, one theme, or a word the host types in. */
-export function MenuScreen({ game, onOwnWord }: { game: GuessTheWord; onOwnWord: () => void }) {
+/** Which themes the words come from, or a word the host types in. */
+export function ThemesScreen({ game, inGame, onBack, onOwnWord }: ThemesScreenProps) {
   const { t } = useTranslation()
-  return (
-    <section className={styles.screen}>
-      <div className={styles.menuHead}>
-        <div>
-          <Logo />
-          <p className={styles.muted}>{t('guessTheWord.chooseTheme')}</p>
-        </div>
-        {game.round && (
-          <button type="button" className={styles.resume} onClick={game.closeMenu}>
-            {t('guessTheWord.backToGame')}
-          </button>
-        )}
-      </div>
-      <div className={styles.tiles}>
-        <Tile
-          wide
-          accent
-          emoji="🎲"
-          name={t('guessTheWord.randomTheme.name')}
-          note={t('guessTheWord.randomTheme.note')}
-          onClick={() => game.play(null)}
-        />
-        {THEMES.map((theme) => (
-          <Tile
-            key={theme}
-            emoji={THEME_EMOJI[theme]}
-            name={t(`guessTheWord.themes.${theme}`)}
-            note={t('guessTheWord.wordCount', { count: game.bank[theme].length })}
-            onClick={() => game.play(theme)}
-          />
-        ))}
-        <Tile
-          wide
-          emoji="✍️"
-          name={t('guessTheWord.ownWord.name')}
-          note={t('guessTheWord.ownWord.note')}
-          onClick={onOwnWord}
-        />
-      </div>
-    </section>
-  )
-}
+  const empty = game.themes.length === 0
 
-interface TileProps {
-  emoji: string
-  name: string
-  note: string
-  wide?: boolean
-  accent?: boolean
-  onClick: () => void
-}
-
-function Tile({ emoji, name, note, wide = false, accent = false, onClick }: TileProps) {
-  const classes = [styles.tile, wide ? styles.wide : '', accent ? styles.accentTile : '']
   return (
-    <button type="button" className={classes.join(' ')} onClick={onClick}>
-      <span className={styles.tileEmoji} aria-hidden="true">
-        {emoji}
-      </span>
-      <span className={styles.tileText}>
-        <span>{name}</span>
-        <small>{note}</small>
-      </span>
-    </button>
+    <ScreenLayout
+      header={
+        <StepHeader
+          title={inGame ? t('guessTheWord.themesTitle') : t('ui.settings')}
+          step={inGame ? undefined : { current: 2, total: 2 }}
+          onBack={onBack}
+        />
+      }
+      footer={
+        <>
+          {empty && <FormError>{t('guessTheWord.noThemes')}</FormError>}
+          <Button disabled={empty} onClick={inGame ? game.play : game.start}>
+            {inGame ? t('guessTheWord.newWord') : t('guessTheWord.players.start')}
+          </Button>
+          <Button variant="secondary" onClick={onOwnWord}>
+            ✍️ {t('guessTheWord.ownWord.name')}
+          </Button>
+        </>
+      }
+    >
+      <CategoryPicker
+        title={t('guessTheWord.themesTitle')}
+        items={THEMES.map((theme) => ({
+          id: theme,
+          name: t(`guessTheWord.themes.${theme}`),
+          emoji: THEME_EMOJI[theme],
+        }))}
+        selected={game.themes}
+        onChange={(themes) => game.setThemes(THEMES.filter((theme) => themes.includes(theme)))}
+      />
+    </ScreenLayout>
   )
 }

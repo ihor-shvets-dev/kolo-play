@@ -35,6 +35,6 @@ describe('HomePage', () => {
     await user.click(screen.getByRole('link', { name: /Шпигун/ }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Шпигун' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Роздати карти' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Нова гра' })).toBeInTheDocument()
   })
 })

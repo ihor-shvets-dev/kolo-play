@@ -58,20 +58,9 @@
   filter: none;
 }
 
-.text {
-  display: flex;
-  flex-direction: column;
+.name {
   min-width: 0;
-}
-
-.text strong {
   font-size: var(--text-sm);
+  font-weight: 700;
   line-height: 1.25;
-}
-
-.text small {
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  font-weight: 600;
 }

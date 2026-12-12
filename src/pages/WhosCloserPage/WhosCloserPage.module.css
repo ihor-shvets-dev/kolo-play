@@ -52,30 +52,10 @@
   font-size: var(--text-sm);
 }
 
-.card {
-  padding: var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
 .sectionTitle {
   margin-top: var(--space-4);
   font-size: var(--text-md);
   font-weight: 800;
-}
-
-.iconButton {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--tap-target);
-  height: var(--tap-target);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  font-size: var(--text-lg);
-  font-weight: 800;
-  cursor: pointer;
 }
 
 .chipButton {
@@ -154,15 +134,6 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   text-align: center;
-}
-
-/* Game bar and players */
-
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
 }
 
 .avatar {
@@ -600,53 +571,6 @@
 .minus {
   background: var(--color-danger-fill);
   color: var(--color-on-feedback);
-}
-
-.board {
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  list-style: none;
-}
-
-.boardRow {
-  display: grid;
-  grid-template-columns: 1.5rem 1fr auto;
-  align-items: center;
-  column-gap: var(--space-3);
-  padding: var(--space-2) 0;
-}
-
-.place {
-  color: var(--color-text-muted);
-  font-weight: 800;
-  text-align: center;
-}
-
-.boardName {
-  overflow: hidden;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.boardScore {
-  font-size: var(--text-lg);
-  font-weight: 900;
-}
-
-.progress {
-  grid-column: 2 / 4;
-  height: 6px;
-  margin-top: var(--space-1);
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--color-surface-raised);
-}
-
-.progress span {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
 }
 
 .banner {

@@ -48,7 +48,7 @@ export function SetupScreen({ alias }: { alias: Alias }) {
           <Button onClick={alias.start}>{t('alias.settings.start')}</Button>
         ) : (
           <Button onClick={() => alias.goTo(STEPS[index + 1] ?? 'home')}>
-            {step === 'home' ? t('alias.newGame') : t('ui.next')}
+            {step === 'home' ? t('ui.newGame') : t('ui.next')}
           </Button>
         )
       }

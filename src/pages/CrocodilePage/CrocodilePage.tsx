@@ -3,13 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { FormError } from '../../components/FormError/FormError'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
+import { GameTopBar } from '../../components/GameTopBar/GameTopBar'
 import { GameResults } from '../../components/GameResults/GameResults'
 import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
+import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
 import { PickPlayerSheet } from '../../components/PickPlayerSheet/PickPlayerSheet'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
-import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
+import { ScoreBoard } from '../../components/ScoreBoard/ScoreBoard'
+import { StepHeader } from '../../components/StepHeader/StepHeader'
 import { LEVELS, MIN_PLAYERS } from '../../games/crocodile/crocodile'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import { MAX_PLAYERS, type PlayersError } from '../../players/players'
@@ -24,21 +27,56 @@ function wordSize(word: string): string {
   return styles.wordSm
 }
 
+type SetupStep = 'intro' | 'players'
+
 export function CrocodilePage() {
   const game = useCrocodile()
-  if (game.state.phase === 'setup') return <SetupScreen game={game} />
-  if (game.state.phase === 'over') return <ResultsScreen game={game} />
+  const [step, setStep] = useState<SetupStep>('intro')
+  if (game.state.phase === 'setup') return <SetupScreen game={game} step={step} onStep={setStep} />
+  if (game.state.phase === 'over') {
+    const changePlayers = () => {
+      setStep('players')
+      game.changePlayers()
+    }
+    return <ResultsScreen game={game} onChangePlayers={changePlayers} />
+  }
   return <PlayScreen game={game} />
 }
 
 const RULES = ['act', 'guess', 'skip'] as const
 
-function SetupScreen({ game }: { game: Crocodile }) {
+interface SetupScreenProps {
+  game: Crocodile
+  step: SetupStep
+  onStep: (step: SetupStep) => void
+}
+
+/** The opening screen with the rules, then a separate step for the players. */
+function SetupScreen({ game, step, onStep }: SetupScreenProps) {
   const { t } = useTranslation()
   const [error, setError] = useState<PlayersError | null>(null)
 
+  if (step === 'intro') {
+    return (
+      <ScreenLayout footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}>
+        <GameIntro art="🐊" title={t('games.crocodile.name')} />
+        <HowToPlay
+          defaultOpen
+          steps={RULES.map((rule) => ({ text: t(`crocodile.rules.${rule}`) }))}
+        />
+      </ScreenLayout>
+    )
+  }
+
   return (
     <ScreenLayout
+      header={
+        <StepHeader
+          title={t('ui.players')}
+          step={{ current: 1, total: 1 }}
+          onBack={() => onStep('intro')}
+        />
+      }
       footer={
         <>
           {error && <FormError>{t(`players.errors.${error}`, { max: MAX_PLAYERS })}</FormError>}
@@ -46,30 +84,25 @@ function SetupScreen({ game }: { game: Crocodile }) {
         </>
       }
     >
-      <GameIntro art="🐊" title={t('games.crocodile.name')} />
-      <HowToPlay
-        defaultOpen
-        steps={RULES.map((rule) => ({ text: t(`crocodile.rules.${rule}`) }))}
-      />
-      <SettingsSection title={t('crocodile.setup.title')}>
-        <PlayerList
-          minPlayers={MIN_PLAYERS}
-          maxPlayers={MAX_PLAYERS}
-          onEdit={() => setError(null)}
-        />
-      </SettingsSection>
+      <PlayerList minPlayers={MIN_PLAYERS} maxPlayers={MAX_PLAYERS} onEdit={() => setError(null)} />
     </ScreenLayout>
   )
 }
 
-function ResultsScreen({ game }: { game: Crocodile }) {
+function ResultsScreen({
+  game,
+  onChangePlayers,
+}: {
+  game: Crocodile
+  onChangePlayers: () => void
+}) {
   const { t } = useTranslation()
   return (
     <ScreenLayout
       footer={
         <>
           <Button onClick={game.playAgain}>{t('crocodile.end.playAgain')}</Button>
-          <Button variant="secondary" onClick={game.changePlayers}>
+          <Button variant="secondary" onClick={onChangePlayers}>
             {t('crocodile.end.changePlayers')}
           </Button>
         </>
@@ -97,24 +130,22 @@ function PlayScreen({ game }: { game: Crocodile }) {
 
   return (
     <section className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{t('games.crocodile.name')}</h1>
-        <fieldset className={styles.levels} aria-label={t('crocodile.levels.label')}>
-          {LEVELS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              className={styles.level}
-              aria-pressed={option === level}
-              onClick={() => game.chooseLevel(option)}
-            >
-              {t(`crocodile.levels.${option}`)}
-            </button>
-          ))}
-        </fieldset>
-      </header>
-
-      <p className={styles.actor}>{t('crocodile.actor', { name: actorName })}</p>
+      <GameTopBar
+        title={t('games.crocodile.name')}
+        subtitle={t('crocodile.actor', { name: actorName })}
+        endLabel={t('crocodile.end.button')}
+        onEnd={game.endGame}
+      />
+      <ScoreBoard label={t('ui.scores')} players={players} />
+      <OptionGroup
+        label={t('crocodile.levels.label')}
+        value={level}
+        options={LEVELS.map((option) => ({
+          value: option,
+          label: t(`crocodile.levels.${option}`),
+        }))}
+        onChange={game.chooseLevel}
+      />
 
       <button
         type="button"
@@ -170,19 +201,6 @@ function PlayScreen({ game }: { game: Crocodile }) {
             : [{ keys: [t('keyboard.keys.space')], label: t('keyboard.actions.openCard') }]
         }
       />
-
-      <footer className={styles.footer}>
-        <ul className={styles.scores} aria-label={t('crocodile.scores')}>
-          {players.map((player, index) => (
-            <li key={index}>
-              {player.name} <strong>{player.score}</strong>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className={styles.end} onClick={game.endGame}>
-          {t('crocodile.end.button')}
-        </button>
-      </footer>
 
       {picking && (
         <PickPlayerSheet

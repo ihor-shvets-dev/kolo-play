@@ -12,10 +12,10 @@ function memoryStorage(initial: string | null = null) {
 }
 
 describe('guess the word storage', () => {
-  it('round-trips the theme, decks and scores', () => {
+  it('round-trips the themes, decks and scores', () => {
     const storage = memoryStorage()
     const saved = {
-      theme: 'food' as const,
+      themes: ['food' as const],
       decks: { food: [{ word: 'pie', theme: 'food' as const }] },
       players: [
         { name: 'Ann', score: 2 },
@@ -30,7 +30,7 @@ describe('guess the word storage', () => {
   it('drops anything it does not recognise', () => {
     expect(loadGuessTheWord(memoryStorage('{bad'))).toEqual(freshSave)
     const raw = JSON.stringify({
-      theme: 'secret',
+      themes: 'secret',
       decks: { secret: [], food: [{ word: 1 }] },
       players: [{ name: 'Solo', score: 1 }],
       over: true,

@@ -14,13 +14,24 @@ import {
   CATEGORIES,
   DURATIONS,
   MAX_CUSTOM_LENGTH,
-  parseCustom,
   TOPICS,
+  type Category,
   type Mode,
   type SetupError,
 } from '../../games/who-am-i/whoAmI'
 import styles from './WhoAmIPage.module.css'
 import type { WhoAmI } from './useWhoAmI'
+
+const TOPIC_EMOJI: Readonly<Record<Category, string>> = {
+  animals: '🦒',
+  countries: '🌍',
+  famous: '⭐',
+  food: '🍔',
+  heroes: '🦸',
+  jobs: '👩‍🚒',
+  sports: '⚽',
+  things: '🧸',
+}
 
 interface SetupScreenProps {
   game: WhoAmI
@@ -30,7 +41,7 @@ interface SetupScreenProps {
 
 export function SetupScreen({ game, mode, error }: SetupScreenProps) {
   const { t } = useTranslation()
-  const { settings, lists, update } = game
+  const { settings, update } = game
   const hasCustom = settings.topics.includes('custom')
   const [editingPlayers, setEditingPlayers] = useState(false)
   const errorText = (code: SetupError | PlayersError) =>
@@ -82,14 +93,13 @@ export function SetupScreen({ game, mode, error }: SetupScreenProps) {
         items={CATEGORIES.map((topic) => ({
           id: topic,
           name: t(`whoAmI.topics.${topic}`),
-          count: lists[topic].length,
+          emoji: TOPIC_EMOJI[topic],
         }))}
         extras={[
           {
             id: 'custom',
             name: t('whoAmI.topics.custom'),
             emoji: '✍️',
-            count: parseCustom(settings.custom).length,
           },
         ]}
         selected={settings.topics}

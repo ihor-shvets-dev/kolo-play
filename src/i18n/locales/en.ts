@@ -14,8 +14,6 @@ export const en = {
     heroTitle: 'Play together',
     heroSubtitle: 'Party games for family and friends. One phone, passed around the table.',
     title: 'Pick a game',
-    playersCount: '{{min}}–{{max}} players',
-    playersCountMin: '{{min}}+ players',
   },
   games: {
     crocodile: {
@@ -58,8 +56,14 @@ export const en = {
     backToGames: 'Back to games',
   },
   ui: {
+    round: 'Round {{round}}',
+    playTo: 'Play to {{target}}',
+    scores: 'Scores',
     back: 'Back',
     next: 'Next',
+    newGame: 'New game',
+    settings: 'Game settings',
+    players: 'Who’s playing?',
     howToPlay: 'How to play',
     step: 'Step {{current}} of {{total}}',
     selectAll: 'Select all',
@@ -114,14 +118,12 @@ export const en = {
       skip: 'Too hard? Tap “Another word”. End the game whenever you like to see the winner.',
     },
     setup: {
-      title: 'Who’s playing?',
       start: 'Start game',
     },
     actor: 'Acting: {{name}}',
     guessed: 'Got it!',
     skip: 'Another word',
     whoGuessed: 'Who guessed it?',
-    scores: 'Scores',
     end: {
       button: 'End game',
       playAgain: 'Play again with the same players',
@@ -132,8 +134,14 @@ export const en = {
     tagline: 'A quiz where every answer is a number. Nobody knows for sure, so go with your gut.',
     modeLabel: 'Game mode',
     modes: {
-      closest: { name: 'Closest wins', players: '2–12 players' },
-      moreLess: { name: 'More or less', players: '2 teams' },
+      closest: {
+        name: 'Closest wins',
+        description: 'Everyone names a number. Whoever is closest to the truth scores.',
+      },
+      moreLess: {
+        name: 'More or less',
+        description: 'Two teams: one names a number, the other says if the answer is more or less.',
+      },
     },
     closestRules: {
       step1: 'Every answer is a <b>number</b>',
@@ -193,7 +201,6 @@ export const en = {
       duplicateTeams: 'Teams need different names.',
       noCategories: 'Pick at least one category.',
     },
-    status: 'Round {{round}} · first to {{target}} points',
     quit: 'End game',
     answer: {
       answering: 'Answering:',
@@ -235,7 +242,6 @@ export const en = {
       correct: 'Correct answer',
       answers: 'Round answers',
       round: 'Round',
-      scoreboard: 'Scoreboard',
       gap: 'off by {{gap}}',
       bullseye: '🎯 Spot on!',
       closest: 'Closest',
@@ -274,12 +280,10 @@ export const en = {
       vote: 'Suspect someone? Vote. Catch the spy and everyone else wins.',
       spy: 'The spy wins by staying hidden, or by working out the location.',
     },
-    players: 'Players',
     spies: 'Spies',
     spiesMax: 'Up to {{max}}',
     spiesOnlyOne: 'Just 1 for this many players',
     categoriesTitle: 'Location categories',
-    locationCount: 'Locations: {{count}}',
     categories: {
       classic: 'Classic',
       leisure: 'Leisure',
@@ -326,7 +330,6 @@ export const en = {
   alias: {
     tagline:
       'Explain the word to your team without saying it. Guessed? Swipe the circle up. Skipping? Swipe it down.',
-    newGame: 'New game',
     rules: {
       teams:
         'Split into teams. Teams take turns: one player explains the words, the rest of their team guesses.',
@@ -420,7 +423,6 @@ export const en = {
   },
   whosFirst: {
     tagline: 'Open a letter and a category, then be the fastest to name a word that fits.',
-    newGame: 'New game',
     rules: {
       letter: {
         title: 'Open the letter',
@@ -443,9 +445,7 @@ export const en = {
         text: 'First to the target score wins. You can also end the game early.',
       },
     },
-    players: {
-      title: 'Who’s playing?',
-    },
+    players: {},
     settings: {
       title: 'Game settings',
       target: 'Points to win',
@@ -475,10 +475,7 @@ export const en = {
       noGroups: 'Pick at least one group of categories.',
     },
     game: {
-      round: 'Round {{round}}',
-      target: 'Play to {{target}}',
       end: 'End the game',
-      scores: 'Scores',
       letter: 'Letter',
       category: 'Category',
       tapToOpen: 'Tap to open',
@@ -513,11 +510,11 @@ export const en = {
     },
   },
   guessTheWord: {
+    themesTitle: 'Themes',
+    noThemes: 'Pick at least one theme.',
     players: {
-      title: 'Who’s playing?',
-      start: 'Choose a theme',
+      start: 'Start game',
       whoGuessed: 'Who guessed it?',
-      scores: 'Scores',
       end: 'End game',
       playAgain: 'Play again with the same players',
       change: 'Change players',
@@ -528,11 +525,7 @@ export const en = {
         'Call out letters one by one. Right letters open up in the word, wrong ones count as misses.',
       score: 'Whoever names the word first scores a point. Then pick the next theme.',
     },
-    chooseTheme: 'Pick a theme to play',
-    backToGame: 'Back to the game',
-    randomTheme: { name: 'Random theme', note: 'a word from any theme' },
-    ownWord: { name: 'Make up a word', note: 'the host types a word in' },
-    wordCount: 'Words: {{count}}',
+    ownWord: { name: 'Make up a word' },
     themes: {
       animals: 'Animals',
       food: 'Food',
@@ -554,7 +547,6 @@ export const en = {
     keyboard: 'Letters',
     letter: 'Letter {{letter}}',
     host: 'For the host',
-    menu: 'Menu',
     newWord: 'New word',
     keyboardTip: 'On a laptop, just type the letters.',
     result: {
@@ -572,7 +564,7 @@ export const en = {
       show: 'Show',
       hide: 'Hide',
       cancel: 'Cancel',
-      start: 'Start',
+      start: 'Play this word',
       errors: {
         tooShort: 'Type a word of at least two letters.',
         badCharacters: 'Only letters, spaces, hyphens and apostrophes, please.',
@@ -684,9 +676,8 @@ export const en = {
       argue: 'Tap the choice you made, then explain it. Arguing is part of the game.',
     },
     categoriesTitle: 'Categories',
-    questionCount: 'Questions: {{count}}',
     start: 'Start',
-    noCategories: 'Pick a category',
+    noCategories: 'Pick at least one category.',
     categories: {
       food: 'Food',
       powers: 'Superpowers',
@@ -705,7 +696,6 @@ export const en = {
     },
     play: {
       exit: 'Back to categories',
-      progress: '{{current}} of {{total}}',
       or: 'or',
       choose: 'Choose: {{option}}',
       back: 'Back',
