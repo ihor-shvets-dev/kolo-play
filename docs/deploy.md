@@ -1,5 +1,7 @@
 # Deploying the web app
 
+Live at <https://kolo-play.ihor-shvets-dev.workers.dev/>. Every push to `main` deploys.
+
 The web app is a static PWA, so it is hosted as static assets on
 [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) (free plan).
 
