@@ -63,7 +63,10 @@ export function StageScreen(props: StageScreenProps) {
   const counting = count > 0
   const limit = fast ? duration * 1000 : Infinity
   const elapsed = useElapsed(!counting && !ended && outcome === null, limit)
-  const over = ended || elapsed >= limit
+  const timeUp = elapsed >= limit
+  // When time runs out, the word on screen can still be guessed: the round ends after it.
+  const lastWord = timeUp && !ended && answers.length <= index
+  const over = ended || (timeUp && !lastWord)
   const running = !counting && !over && outcome === null
   const seconds = Math.ceil((limit - elapsed) / 1000)
   const word = wordAt(deck, index)
@@ -111,13 +114,16 @@ export function StageScreen(props: StageScreenProps) {
 
   // The last three seconds tap.
   useEffect(() => {
-    if (fast && running && seconds <= 3) feedback.tick()
-  }, [fast, running, seconds])
+    if (fast && running && !timeUp && seconds <= 3) feedback.tick()
+  }, [fast, running, timeUp, seconds])
+
+  useEffect(() => {
+    if (timeUp || ended) feedback.timeUp()
+  }, [timeUp, ended])
 
   // Leave the end of the round on screen for a moment, then show the result.
   useEffect(() => {
     if (!over) return
-    feedback.timeUp()
     // A word still on screen when the round ends counts as skipped.
     const final = answers.length > index ? answers : [...answers, { word, guessed: false }]
     const timer = setTimeout(() => onFinishFast(final), END_MS)
@@ -168,6 +174,14 @@ export function StageScreen(props: StageScreenProps) {
           {fast ? countGuessed(answers) : ''}
         </Text>
       </View>
+      {lastWord && (
+        <Text
+          accessibilityLiveRegion="assertive"
+          style={[styles.lastWord, { color: colors.danger }]}
+        >
+          {t('whoAmI.stage.lastWord')}
+        </Text>
+      )}
 
       {fast ? (
         <View style={styles.stage}>
@@ -263,6 +277,7 @@ export function StageScreen(props: StageScreenProps) {
 
 const styles = StyleSheet.create({
   hud: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  lastWord: { fontSize: text.lg, fontWeight: '800', textAlign: 'center' },
   quit: {
     width: tapTarget,
     height: tapTarget,
