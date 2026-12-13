@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   displayText: { color: colors.text, fontSize: 36, fontWeight: '900', textAlign: 'right' },
-  displayEmpty: { color: colors.textMuted, fontSize: text.lg, fontWeight: '600' },
+  displayEmpty: { color: colors.textMuted, fontSize: text.md, fontWeight: '600' },
   unit: { color: colors.textMuted, fontSize: text.lg, fontWeight: '700' },
   fieldLabel: { color: colors.text, fontSize: text.md, fontWeight: '700' },
   textarea: {

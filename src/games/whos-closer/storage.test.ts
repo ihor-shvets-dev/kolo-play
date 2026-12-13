@@ -20,9 +20,9 @@ describe('whos-closer storage', () => {
       startGame(settings, ['Ann', 'Bo'], () => 0),
       42,
     )
-    saveWhosCloser({ settings, step: 'options', game }, storage)
+    saveWhosCloser({ settings, step: 'settings', game }, storage)
 
-    expect(loadWhosCloser(storage)).toEqual({ settings, step: 'options', game })
+    expect(loadWhosCloser(storage)).toEqual({ settings, step: 'settings', game })
   })
 
   it('starts fresh on missing or broken data', () => {

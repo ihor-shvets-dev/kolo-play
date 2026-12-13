@@ -11,11 +11,10 @@ test("who's closer: play a round with two players and finish the game", async ({
   await page.goto('/games/whos-closer')
   await expect(page.getByRole('heading', { level: 1, name: /Хто ближче/ })).toBeVisible()
 
-  // Setup: mode, players, categories, options.
+  // Setup: mode, players, then settings with the categories.
   await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('textbox', { name: 'Ім’я гравця 1' }).fill('Аня')
   await page.getByRole('textbox', { name: 'Ім’я гравця 2' }).fill('Богдан')
-  await page.getByRole('button', { name: 'Далі' }).click()
   await page.getByRole('button', { name: 'Далі' }).click()
   await page.getByRole('button', { name: 'Почати гру' }).click()
 

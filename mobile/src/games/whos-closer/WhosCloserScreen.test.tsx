@@ -27,7 +27,6 @@ describe("Who's Closer on mobile", () => {
     await nameTwoPlayers()
     await next()
     await press(/Your own questions/)
-    await next()
     await press('Start game')
 
     await typeNumber('42', /^Start round/)
@@ -50,7 +49,6 @@ describe("Who's Closer on mobile", () => {
     await next()
     await press('Clear all')
     await press(/Space and science/)
-    await next()
     await press('Start game')
 
     const texts = QUESTION_BANK.filter((entry) => entry.category === 'space').map(
@@ -65,7 +63,7 @@ describe("Who's Closer on mobile", () => {
     await next()
     await next()
     await press('Clear all')
-    await next()
+    await press('Start game')
     expect(screen.getByRole('alert')).toHaveTextContent('Pick at least one category.')
   })
 })
