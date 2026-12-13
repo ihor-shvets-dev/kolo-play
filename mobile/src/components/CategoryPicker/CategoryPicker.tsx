@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { balancedColumns } from '@shared/layout/balancedColumns'
 import { SettingsSection } from '@/components/SettingsSection/SettingsSection'
 import { useGameTheme } from '@/theme/themeContext'
 import { colors, radius, space, tapTarget, text } from '@/theme/tokens'
@@ -21,6 +23,10 @@ interface CategoryPickerProps<T> {
   toggle?: (selected: readonly T[], id: T) => T[]
 }
 
+/** About how wide a tile needs to be, and the most tiles a row holds (a tablet). */
+const TILE_WIDTH = 150
+const MAX_COLUMNS = 6
+
 function toggleOne<T>(selected: readonly T[], id: T): T[] {
   return selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]
 }
@@ -38,6 +44,12 @@ export function CategoryPicker<T extends string>({
   const theme = useGameTheme()
   const allIds = items.map((item) => item.id)
   const allSelected = allIds.every((id) => selected.includes(id))
+  const tiles = [...items, ...extras]
+  const [gridWidth, setGridWidth] = useState(0)
+  // Balanced rows: 9 tiles are 3×3 on a tablet rather than 6 + 3; two a row on a phone.
+  const fits = Math.floor((gridWidth + space[2]) / (TILE_WIDTH + space[2]))
+  const columns = balancedColumns(tiles.length, Math.min(MAX_COLUMNS, Math.max(2, fits)))
+  const tileWidth = gridWidth ? (gridWidth - space[2] * (columns - 1)) / columns : '48%'
 
   return (
     <SettingsSection
@@ -58,8 +70,8 @@ export function CategoryPicker<T extends string>({
         total: items.length,
       })}
     >
-      <View style={styles.grid}>
-        {[...items, ...extras].map((item) => {
+      <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
+        {tiles.map((item) => {
           const on = selected.includes(item.id)
           return (
             <Pressable
@@ -69,6 +81,7 @@ export function CategoryPicker<T extends string>({
               onPress={() => onChange(toggle(selected, item.id))}
               style={[
                 styles.tile,
+                { width: tileWidth },
                 on && { borderColor: theme.accent, backgroundColor: colors.surfaceRaised },
               ]}
             >
@@ -91,8 +104,6 @@ const styles = StyleSheet.create({
   allLabel: { fontSize: text.sm, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   tile: {
-    width: '48%',
-    flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[2],

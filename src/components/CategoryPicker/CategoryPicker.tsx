@@ -1,4 +1,6 @@
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { balancedColumns } from '../../layout/balancedColumns'
 import { SettingsSection } from '../SettingsSection/SettingsSection'
 import styles from './CategoryPicker.module.css'
 
@@ -19,6 +21,9 @@ interface CategoryPickerProps<T> {
   toggle?: (selected: readonly T[], id: T) => T[]
 }
 
+/** Rows hold 2 tiles on a phone and up to 6 on a wide screen; CSS picks by the card's width. */
+const COLUMN_STEPS = [2, 3, 4, 5, 6] as const
+
 function toggleOne<T>(selected: readonly T[], id: T): T[] {
   return selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]
 }
@@ -38,10 +43,17 @@ export function CategoryPicker<T extends string>({
   const { t } = useTranslation()
   const allIds = items.map((item) => item.id)
   const allSelected = allIds.every((id) => selected.includes(id))
+  const tiles = [...items, ...extras]
+  // Balanced rows for every width the card can have: 9 tiles are 3×3 rather than 6 + 3.
+  const columns = Object.fromEntries(
+    COLUMN_STEPS.map((max) => [`--columns-${max}`, balancedColumns(tiles.length, max)]),
+  ) as CSSProperties
 
   return (
     <SettingsSection
       title={title}
+      className={styles.picker}
+      style={columns}
       aside={
         <button
           type="button"
@@ -57,7 +69,7 @@ export function CategoryPicker<T extends string>({
       })}
     >
       <div className={styles.grid}>
-        {[...items, ...extras].map((item) => (
+        {tiles.map((item) => (
           <button
             key={item.id}
             type="button"
