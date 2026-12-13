@@ -34,15 +34,14 @@ const TOPIC_EMOJI: Readonly<Record<Category, string>> = {
   things: '🧸',
 }
 
-const STEPS: readonly SetupStep[] = ['players', 'topics', 'rules']
+const STEPS: readonly SetupStep[] = ['players', 'settings']
 
 const STEP_TITLES = {
   players: 'ui.players',
-  topics: 'whoAmI.setup.topics',
-  rules: 'ui.settings',
+  settings: 'ui.settings',
 } as const
 
-/** Three steps before the game: players, categories, then the target and timer. */
+/** Two steps before the game: players, then the target, timer and categories. */
 export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
   const { t } = useTranslation()
   const { mode } = game.settings
@@ -70,7 +69,7 @@ export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
 
   return (
     <ScreenLayout
-      width={step === 'topics' ? 'wide' : 'column'}
+      width={step === 'settings' ? 'wide' : 'column'}
       header={
         <StepHeader
           title={t(STEP_TITLES[step])}
@@ -94,18 +93,22 @@ export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
           onEdit={() => setError(null)}
         />
       )}
-      {step === 'topics' && <TopicsStep game={game} onEdit={() => setError(null)} />}
-      {step === 'rules' && <RulesStep game={game} mode={mode} />}
+      {step === 'settings' && (
+        <div className={styles.settings}>
+          <RulesColumn game={game} mode={mode} />
+          <TopicsColumn game={game} onEdit={() => setError(null)} />
+        </div>
+      )}
     </ScreenLayout>
   )
 }
 
-function TopicsStep({ game, onEdit }: { game: WhoAmI; onEdit: () => void }) {
+function TopicsColumn({ game, onEdit }: { game: WhoAmI; onEdit: () => void }) {
   const { t } = useTranslation()
   const { settings, update } = game
 
   return (
-    <>
+    <div className={styles.settingsColumn}>
       <CategoryPicker
         title={t('whoAmI.setup.topics')}
         items={CATEGORIES.map((topic) => ({
@@ -140,17 +143,17 @@ function TopicsStep({ game, onEdit }: { game: WhoAmI; onEdit: () => void }) {
           }}
         />
       )}
-    </>
+    </div>
   )
 }
 
-function RulesStep({ game, mode }: { game: WhoAmI; mode: Mode }) {
+function RulesColumn({ game, mode }: { game: WhoAmI; mode: Mode }) {
   const { t } = useTranslation()
   const { settings, update } = game
   const targetLabel = t(`whoAmI.setup.target.${mode}`)
 
   return (
-    <>
+    <div className={styles.settingsColumn}>
       <p className={styles.lead}>{t(`whoAmI.modes.${mode}.intro`)}</p>
       <SettingsSection title={targetLabel}>
         <OptionGroup
@@ -175,6 +178,6 @@ function RulesStep({ game, mode }: { game: WhoAmI; mode: Mode }) {
           />
         </SettingsSection>
       )}
-    </>
+    </div>
   )
 }

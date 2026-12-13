@@ -220,6 +220,30 @@
   text-align: right;
 }
 
+/* Settings: target and timer, then the categories; side by side on desktop. */
+.settings,
+.settingsColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Time is up but the word on screen can still be guessed. */
+.lastWord {
+  grid-column: 1 / -1;
+  color: var(--color-accent-2);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  text-align: center;
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
 .wordBox {
   display: flex;
   flex-direction: column;
@@ -372,6 +396,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lastWord {
+    animation: none;
+  }
+
   .card {
     transition: none;
   }
@@ -383,6 +411,13 @@
  * The stage keeps its word big but no wider than the eye can follow.
  */
 @media (min-width: 64rem) {
+  .settings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
   .screen {
     width: 100%;
     max-width: var(--content-max-width);

@@ -619,7 +619,7 @@ export const en = {
         title: 'Against the clock',
         description: 'Guess as many words as you can before time runs out. Every word is a point.',
         intro:
-          'The others explain the word without saying it. Guess as many as you can while the timer runs. Swipe the card up if you got it, down to skip.',
+          'The others explain the word without saying it. Guess as many as you can while the timer runs. Swipe the card up if you got it, down to skip. The word on screen when time runs out can still be guessed.',
       },
       yesNo: {
         title: 'Yes or no',
@@ -673,6 +673,7 @@ export const en = {
       skippedFlash: 'Skip',
       notGuessedFlash: 'Not this time',
       timeUp: 'Time’s up',
+      lastWord: 'Time’s up. Last word!',
     },
     result: {
       fastSub: 'words guessed by {{name}}',

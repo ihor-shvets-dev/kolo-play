@@ -41,11 +41,10 @@ const TOPIC_EMOJI: Readonly<Record<Category, string>> = {
   sports: '⚽',
   things: '🧸',
 }
-const STEPS: readonly SetupStep[] = ['players', 'topics', 'rules']
+const STEPS: readonly SetupStep[] = ['players', 'settings']
 const STEP_TITLES = {
   players: 'ui.players',
-  topics: 'whoAmI.setup.topics',
-  rules: 'ui.settings',
+  settings: 'ui.settings',
 } as const
 
 /** The intro, the two modes and the rules, then "New game" opens the setup steps. */
@@ -79,7 +78,7 @@ export function HomeScreen({ game }: { game: WhoAmI }) {
   )
 }
 
-/** Three steps before the game: players, categories, then the target and timer. */
+/** Two steps before the game: players, then the target, timer and categories. */
 export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
   const { t } = useTranslation()
   const { mode } = game.settings
@@ -133,8 +132,12 @@ export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
           onEdit={() => setError(null)}
         />
       )}
-      {step === 'topics' && <TopicsStep game={game} onEdit={() => setError(null)} />}
-      {step === 'rules' && <RulesStep game={game} mode={mode} />}
+      {step === 'settings' && (
+        <>
+          <RulesStep game={game} mode={mode} />
+          <TopicsStep game={game} onEdit={() => setError(null)} />
+        </>
+      )}
     </ScreenLayout>
   )
 }
