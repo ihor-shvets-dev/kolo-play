@@ -99,5 +99,5 @@ sitting around a fire with friends. All colors, spacing and type sizes are token
 - [ ] Crocodile
 - [ ] Who's Closer
 - [ ] Spy
-- [ ] Deploy the web app
+- [ ] Deploy the web app (Cloudflare Workers, steps in [docs/deploy.md](docs/deploy.md))
 - [ ] React Native / Expo app (started in [`mobile/`](mobile/), plan in [docs/mobile-app.md](docs/mobile-app.md))
