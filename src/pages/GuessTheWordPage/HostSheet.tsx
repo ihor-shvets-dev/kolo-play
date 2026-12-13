@@ -3,18 +3,9 @@ import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import type { Round } from '../../games/guess-the-word/guessTheWord'
 import styles from './GuessTheWordPage.module.css'
-import type { GuessTheWord } from './useGuessTheWord'
 
-/** Lets the host peek at the word while holding a box, or end the round when someone names it. */
-export function HostSheet({
-  game,
-  round,
-  onClose,
-}: {
-  game: GuessTheWord
-  round: Round
-  onClose: () => void
-}) {
+/** Lets the host peek at the word while holding a box. */
+export function HostSheet({ round, onClose }: { round: Round; onClose: () => void }) {
   const { t } = useTranslation()
   const [peeking, setPeeking] = useState(false)
   const show = () => setPeeking(true)
@@ -58,14 +49,6 @@ export function HostSheet({
         <div className={styles.actions}>
           <Button variant="secondary" onClick={onClose}>
             {t('guessTheWord.hostSheet.close')}
-          </Button>
-          <Button
-            onClick={() => {
-              onClose()
-              game.guessWhole()
-            }}
-          >
-            {t('guessTheWord.hostSheet.whole')}
           </Button>
         </div>
       </dialog>

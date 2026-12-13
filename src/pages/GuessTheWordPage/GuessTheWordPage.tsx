@@ -42,7 +42,15 @@ export function GuessTheWordPage() {
         <ThemesScreen
           game={game}
           inGame={inGame}
-          onBack={inGame && round ? game.closeMenu : () => setStep('players')}
+          onBack={
+            inGame && round
+              ? game.closeMenu
+              : () => {
+                  // No word on the table (a new game, or after a reload): back to the players.
+                  if (inGame) game.changePlayers()
+                  setStep('players')
+                }
+          }
           onOwnWord={() => setSheet('own')}
         />
         {ownWordSheet}
@@ -60,7 +68,7 @@ export function GuessTheWordPage() {
         onAward={() => setSheet('award')}
       />
       {ownWordSheet}
-      {sheet === 'host' && <HostSheet game={game} round={round} onClose={() => setSheet(null)} />}
+      {sheet === 'host' && <HostSheet round={round} onClose={() => setSheet(null)} />}
       {sheet === 'award' && (
         <PickPlayerSheet
           title={t('guessTheWord.players.whoGuessed')}

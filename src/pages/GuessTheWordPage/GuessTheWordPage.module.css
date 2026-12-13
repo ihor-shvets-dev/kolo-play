@@ -1,6 +1,6 @@
 /*
  * Ported from the original «Вгадай слово» prototype: the name spelled like a
- * word mid-game, a "fridge door" board with magnet-coloured letters, a
+ * word mid-game, a "fridge door" board where guessed letters turn green, a
  * chunky keyboard, theme tiles and the host's hold-to-peek box. Colours come
  * from the guess-the-word theme in styles/game-themes.css.
  */
@@ -191,26 +191,6 @@
   text-shadow: none;
 }
 
-.magnet1 {
-  color: var(--magnet-1);
-}
-
-.magnet2 {
-  color: var(--magnet-2);
-}
-
-.magnet3 {
-  color: var(--magnet-3);
-}
-
-.magnet4 {
-  color: var(--magnet-4);
-}
-
-.magnet5 {
-  color: var(--magnet-5);
-}
-
 @keyframes pop {
   from {
     opacity: 0;
@@ -289,7 +269,7 @@
 }
 
 .keyMiss {
-  background: var(--color-surface);
+  background: var(--key-miss);
   color: var(--color-accent-2);
 }
 
