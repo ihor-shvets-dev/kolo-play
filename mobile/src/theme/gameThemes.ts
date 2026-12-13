@@ -125,3 +125,6 @@ const THEMES: Record<GameId, GameTheme> = {
 export function gameTheme(id: GameId): GameTheme {
   return THEMES[id]
 }
+
+/** Guess the Word's fridge-magnet letters cycle through these colours. */
+export const MAGNETS = ['#ff6b5f', '#64a6ff', '#ffc93d', '#4ccb7a', '#b48ef2'] as const
