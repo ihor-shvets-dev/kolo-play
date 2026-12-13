@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native'
 import { categoryOf, isSpy, type Deal } from '@shared/games/spy/spy'
 import { ConfirmSheet } from '@/components/ConfirmSheet/ConfirmSheet'
+import { flipStyle, HALF_FLIP_MS, turnCard } from '@/components/FlipCard/useCardFlip'
 import { Screen } from '@/components/Screen/Screen'
 import { useGameTheme } from '@/theme/themeContext'
 import { gameTheme } from '@/theme/gameThemes'
@@ -17,9 +18,8 @@ interface DealScreenProps {
   onExit: () => void
 }
 
-/** Ignores a second tap this soon after opening, so nobody flips past their card by accident. */
-const OPEN_GUARD_MS = 450
-const HALF_FLIP_MS = 140
+/** Ignores a second tap this soon after the card is face up, so nobody flips past their card by accident. */
+const OPEN_GUARD_MS = 450 + HALF_FLIP_MS * 2
 
 /** Pass-the-phone dealing: each player opens their card, reads it and closes it. */
 export function DealScreen({ deal, names, onDone, onExit }: DealScreenProps) {
@@ -30,30 +30,31 @@ export function DealScreen({ deal, names, onDone, onExit }: DealScreenProps) {
   const [open, setOpen] = useState(false)
   const [confirmingExit, setConfirmingExit] = useState(false)
   const openedAt = useRef(0)
-  const [flip] = useState(() => new Animated.Value(1))
+  const [flip] = useState(() => new Animated.Value(0))
 
-  /** Squeezes the card to its edge, swaps the face, then opens it out again. */
-  const turnCard = (swap: () => void) => {
-    Animated.timing(flip, { toValue: 0, duration: HALF_FLIP_MS, useNativeDriver: true }).start(
-      () => {
-        swap()
-        Animated.timing(flip, { toValue: 1, duration: HALF_FLIP_MS, useNativeDriver: true }).start()
-      },
-    )
-  }
+  const turning = useRef(false)
 
   const tap = () => {
+    if (turning.current) return
+    if (open && Date.now() - openedAt.current < OPEN_GUARD_MS) return
+    turning.current = true
+    const settle = () => {
+      turning.current = false
+    }
     if (!open) {
       openedAt.current = Date.now()
-      turnCard(() => setOpen(true))
+      turnCard(flip, () => setOpen(true), settle)
       return
     }
-    if (Date.now() - openedAt.current < OPEN_GUARD_MS) return
-    turnCard(() => {
-      setOpen(false)
-      if (player + 1 >= deal.players) onDone()
-      else setPlayer(player + 1)
-    })
+    turnCard(
+      flip,
+      () => {
+        setOpen(false)
+        if (player + 1 >= deal.players) onDone()
+        else setPlayer(player + 1)
+      },
+      settle,
+    )
   }
 
   const number = player + 1
@@ -97,7 +98,7 @@ export function DealScreen({ deal, names, onDone, onExit }: DealScreenProps) {
           style={[
             styles.card,
             { backgroundColor: open ? theme.cardDeep : theme.card },
-            { transform: [{ scaleX: flip }] },
+            flipStyle(flip),
           ]}
         >
           {!open ? (

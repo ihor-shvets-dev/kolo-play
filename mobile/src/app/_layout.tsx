@@ -1,12 +1,11 @@
+import '@/polyfills'
 import '@/i18n'
 
 import { Stack } from 'expo-router'
-import { useTranslation } from 'react-i18next'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { colors } from '@/theme/tokens'
 
 export default function RootLayout() {
-  const { t } = useTranslation()
   return (
     <SafeAreaProvider>
       <Stack
@@ -18,7 +17,8 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="games/[id]" options={{ headerBackTitle: t('ui.back') }} />
+        {/* Games draw their own header: iOS paints the system back button as a white pill. */}
+        <Stack.Screen name="games/[id]" options={{ headerShown: false }} />
       </Stack>
     </SafeAreaProvider>
   )

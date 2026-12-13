@@ -29,14 +29,14 @@ import { useGameTheme } from '@/theme/themeContext'
 import { colors, radius, space, text } from '@/theme/tokens'
 import type { WhosCloser } from './useWhosCloser'
 
-const STEPS: readonly SetupStep[] = ['home', 'players', 'categories', 'options']
+const STEPS: readonly SetupStep[] = ['home', 'players', 'settings']
 const MODES = [
   { value: 'closest', emoji: '🎯' },
   { value: 'moreLess', emoji: '↕️' },
 ] as const
 const TARGET_PRESETS = [5, 10, 15, 20] as const
 
-/** The four setup steps: mode and rules, players, categories, options. */
+/** The setup steps: mode and rules, players, then the game settings with the categories. */
 export function SetupScreen({ game }: { game: WhosCloser }) {
   const { t } = useTranslation()
   const [error, setError] = useState<SetupError | null>(null)
@@ -61,10 +61,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
       const nameError = game.checkNames()
       if (nameError) return setError(nameError)
     }
-    if (step === 'categories' && settings.categories.length === 0) {
-      return setError('noCategories')
-    }
-    if (step === 'options') {
+    if (step === 'settings') {
       const startError = game.start()
       if (startError) {
         setError(startError)
@@ -80,9 +77,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
       ? isTeams
         ? t('whosCloser.teams.title')
         : t('whosCloser.players.title')
-      : step === 'categories'
-        ? t('whosCloser.categories.title')
-        : t('whosCloser.options.title')
+      : t('whosCloser.options.title')
 
   return (
     <ScreenLayout
@@ -90,7 +85,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
         step !== 'home' && (
           <StepHeader
             title={title}
-            step={{ current: index, total: 3 }}
+            step={{ current: index, total: 2 }}
             onBack={() => goTo(STEPS[index - 1] ?? 'home')}
           />
         )
@@ -102,7 +97,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
             label={
               step === 'home'
                 ? t('ui.newGame')
-                : step === 'options'
+                : step === 'settings'
                   ? t('whosCloser.options.start')
                   : t('ui.next')
             }
@@ -113,8 +108,12 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
     >
       {step === 'home' && <HomeStep game={game} />}
       {step === 'players' && <PlayersStep game={game} onEdit={() => setError(null)} />}
-      {step === 'categories' && <CategoriesStep game={game} onEdit={() => setError(null)} />}
-      {step === 'options' && <OptionsStep game={game} />}
+      {step === 'settings' && (
+        <>
+          <OptionsStep game={game} />
+          <CategoriesStep game={game} onEdit={() => setError(null)} />
+        </>
+      )}
     </ScreenLayout>
   )
 }

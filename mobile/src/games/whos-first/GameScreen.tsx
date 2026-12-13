@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native'
 import { CATEGORIES } from '@shared/games/whos-first/categories/bank'
 import type { Game } from '@shared/games/whos-first/whosFirst'
 import { Button } from '@/components/Button/Button'
+import { useCardFlip } from '@/components/FlipCard/useCardFlip'
 import { ConfirmSheet } from '@/components/ConfirmSheet/ConfirmSheet'
 import { GameTopBar } from '@/components/GameTopBar/GameTopBar'
 import { PickPlayerSheet } from '@/components/PickPlayerSheet/PickPlayerSheet'
@@ -147,30 +148,40 @@ interface CardProps {
 
 /** A card that is a button face down; face up it shows its content and a swap button. */
 function Card(props: CardProps) {
+  const { face: open, style: flip } = useCardFlip(props.open)
+  return (
+    <Animated.View style={[styles.cardSlot, flip]}>
+      {open ? <CardFront {...props} /> : <CardBack {...props} />}
+    </Animated.View>
+  )
+}
+
+function CardBack(props: CardProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${props.closedLabel}. ${props.hint}`}
+      accessibilityState={{ disabled: Boolean(props.locked) }}
+      disabled={props.locked}
+      onPress={props.onOpen}
+      style={[
+        styles.card,
+        styles.back,
+        { borderColor: props.color },
+        props.locked && styles.locked,
+      ]}
+    >
+      <Text style={[styles.questionMark, { color: props.color }]} aria-hidden>
+        ?
+      </Text>
+      <Text style={styles.faceLabel}>{props.label}</Text>
+      <Text style={styles.faceHint}>{props.hint}</Text>
+    </Pressable>
+  )
+}
+
+function CardFront(props: CardProps) {
   const { t } = useTranslation()
-  if (!props.open) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${props.closedLabel}. ${props.hint}`}
-        accessibilityState={{ disabled: Boolean(props.locked) }}
-        disabled={props.locked}
-        onPress={props.onOpen}
-        style={[
-          styles.card,
-          styles.back,
-          { borderColor: props.color },
-          props.locked && styles.locked,
-        ]}
-      >
-        <Text style={[styles.questionMark, { color: props.color }]} aria-hidden>
-          ?
-        </Text>
-        <Text style={styles.faceLabel}>{props.label}</Text>
-        <Text style={styles.faceHint}>{props.hint}</Text>
-      </Pressable>
-    )
-  }
   return (
     <View style={[styles.card, { backgroundColor: props.color }]}>
       <View style={styles.frontTop}>
@@ -193,6 +204,7 @@ function Card(props: CardProps) {
 
 const styles = StyleSheet.create({
   cards: { flex: 1, gap: space[3] },
+  cardSlot: { flex: 1 },
   card: { flex: 1, borderRadius: radius.lg, padding: space[4], overflow: 'hidden' },
   back: {
     alignItems: 'center',

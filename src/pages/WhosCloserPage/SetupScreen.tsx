@@ -26,14 +26,14 @@ import {
 import type { WhosCloser } from './useWhosCloser'
 import styles from './WhosCloserPage.module.css'
 
-const STEPS: readonly SetupStep[] = ['home', 'players', 'categories', 'options']
+const STEPS: readonly SetupStep[] = ['home', 'players', 'settings']
 const MODES = [
   { value: 'closest', emoji: '🎯' },
   { value: 'moreLess', emoji: '↕️' },
 ] as const
 const TARGET_PRESETS = [5, 10, 15, 20] as const
 
-/** The four setup steps: mode and rules, players, categories, options. */
+/** The setup steps: mode and rules, players, then the game settings with the categories. */
 export function SetupScreen({ game }: { game: WhosCloser }) {
   const { t } = useTranslation()
   const [error, setError] = useState<SetupError | null>(null)
@@ -58,10 +58,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
       const nameError = game.checkNames()
       if (nameError) return setError(nameError)
     }
-    if (step === 'categories' && settings.categories.length === 0) {
-      return setError('noCategories')
-    }
-    if (step === 'options') {
+    if (step === 'settings') {
       const startError = game.start()
       if (startError) {
         setError(startError)
@@ -77,19 +74,17 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
       ? isTeams
         ? t('whosCloser.teams.title')
         : t('whosCloser.players.title')
-      : step === 'categories'
-        ? t('whosCloser.categories.title')
-        : t('whosCloser.options.title')
+      : t('whosCloser.options.title')
 
   return (
     <ScreenLayout
-      width={step === 'categories' ? 'wide' : 'column'}
+      width={step === 'settings' ? 'wide' : 'column'}
       aside={step === 'home' && <Rules game={game} />}
       header={
         step !== 'home' && (
           <StepHeader
             title={title}
-            step={{ current: index, total: 3 }}
+            step={{ current: index, total: 2 }}
             onBack={() => goTo(STEPS[index - 1] ?? 'home')}
           />
         )
@@ -100,7 +95,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
           <Button onClick={goForward}>
             {step === 'home'
               ? t('ui.newGame')
-              : step === 'options'
+              : step === 'settings'
                 ? t('whosCloser.options.start')
                 : t('ui.next')}
           </Button>
@@ -109,8 +104,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
     >
       {step === 'home' && <HomeStep game={game} />}
       {step === 'players' && <PlayersStep game={game} onEdit={() => setError(null)} />}
-      {step === 'categories' && <CategoriesStep game={game} onEdit={() => setError(null)} />}
-      {step === 'options' && <OptionsStep game={game} />}
+      {step === 'settings' && <SettingsStep game={game} onEdit={() => setError(null)} />}
     </ScreenLayout>
   )
 }
@@ -221,7 +215,17 @@ function PlayersStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void })
   ))
 }
 
-function CategoriesStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void }) {
+/** Points to win and the scoring rules on the left, the categories on the right on desktop. */
+function SettingsStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void }) {
+  return (
+    <div className={styles.settings}>
+      <OptionsColumn game={game} />
+      <Categories game={game} onEdit={onEdit} />
+    </div>
+  )
+}
+
+function Categories({ game, onEdit }: { game: WhosCloser; onEdit: () => void }) {
   const { t } = useTranslation()
   const { categories } = game.settings
 
@@ -244,12 +248,12 @@ function CategoriesStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void
   )
 }
 
-function OptionsStep({ game }: { game: WhosCloser }) {
+function OptionsColumn({ game }: { game: WhosCloser }) {
   const { t } = useTranslation()
   const { settings } = game
 
   return (
-    <>
+    <div className={styles.settingsColumn}>
       <SettingsSection title={t('whosCloser.options.target')}>
         <Stepper
           label={t('whosCloser.options.target')}
@@ -287,6 +291,6 @@ function OptionsStep({ game }: { game: WhosCloser }) {
           />
         </SettingsSection>
       )}
-    </>
+    </div>
   )
 }

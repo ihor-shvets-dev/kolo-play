@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { BottomSheet } from '@/components/BottomSheet/BottomSheet'
 import { Button } from '@/components/Button/Button'
 import { colors, playerColor, radius, space, tapTarget, text } from '@/theme/tokens'
 
@@ -25,35 +26,30 @@ export function PickPlayerSheet({
 }: PickPlayerSheetProps) {
   const { t } = useTranslation()
   return (
-    <Modal transparent animationType="slide" onRequestClose={onCancel}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
-          {note && <Text style={styles.note}>{note}</Text>}
-          {players.map((player, index) =>
-            index === exclude ? null : (
-              <Pressable
-                key={index}
-                accessibilityRole="button"
-                onPress={() => onPick(index)}
-                style={styles.player}
-              >
-                <View style={[styles.dot, { backgroundColor: playerColor(index) }]} />
-                <Text style={styles.name}>{player.name}</Text>
-              </Pressable>
-            ),
-          )}
-          <Button label={t('players.cancel')} variant="ghost" onPress={onCancel} />
-        </View>
-      </View>
-    </Modal>
+    <BottomSheet onClose={onCancel} style={styles.sheet}>
+      <Text accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
+      {note && <Text style={styles.note}>{note}</Text>}
+      {players.map((player, index) =>
+        index === exclude ? null : (
+          <Pressable
+            key={index}
+            accessibilityRole="button"
+            onPress={() => onPick(index)}
+            style={styles.player}
+          >
+            <View style={[styles.dot, { backgroundColor: playerColor(index) }]} />
+            <Text style={styles.name}>{player.name}</Text>
+          </Pressable>
+        ),
+      )}
+      <Button label={t('players.cancel')} variant="ghost" onPress={onCancel} />
+    </BottomSheet>
   )
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0, 0, 0, 0.6)' },
   sheet: {
     gap: space[2],
     padding: space[4],
