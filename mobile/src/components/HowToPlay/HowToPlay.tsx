@@ -1,27 +1,46 @@
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { StyleSheet, Text, View } from 'react-native'
-import { colors, radius, space, text } from '@/theme/tokens'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useGameTheme } from '@/theme/themeContext'
+import { colors, radius, space, tapTarget, text } from '@/theme/tokens'
+import { ruleText } from './ruleText'
 
 interface HowToPlayProps {
-  steps: readonly string[]
-  /** Number colour, usually the game's accent. */
-  accent: string
+  /** Each step is a string or a `<Text>` with bold parts. */
+  steps: readonly ReactNode[]
+  /** Open on first view, for games whose rules are short. */
+  defaultOpen?: boolean
+  /** Extra content under the steps, such as a points table. */
+  children?: ReactNode
 }
 
-/** A game's rules as short numbered steps, like the web's HowToPlay block. */
-export function HowToPlay({ steps, accent }: HowToPlayProps) {
+/** "How to play": the rules as numbered steps, folded away until asked for. */
+export function HowToPlay({ steps, defaultOpen = false, children }: HowToPlayProps) {
   const { t } = useTranslation()
+  const theme = useGameTheme()
+  const [open, setOpen] = useState(defaultOpen)
   return (
     <View style={styles.box}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {t('ui.howToPlay')}
-      </Text>
-      {steps.map((step, index) => (
-        <View key={index} style={styles.step}>
-          <Text style={[styles.number, { color: accent }]}>{index + 1}</Text>
-          <Text style={styles.text}>{step}</Text>
-        </View>
-      ))}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen(!open)}
+        style={styles.summary}
+      >
+        <Text style={styles.title}>{t('ui.howToPlay')}</Text>
+        <Text style={styles.chevron}>{open ? '−' : '+'}</Text>
+      </Pressable>
+      {open && (
+        <>
+          {steps.map((step, index) => (
+            <View key={index} style={styles.step}>
+              <Text style={[styles.number, { color: theme.accent }]}>{index + 1}</Text>
+              {typeof step === 'string' ? <Text style={styles.text}>{step}</Text> : step}
+            </View>
+          ))}
+          {children}
+        </>
+      )}
     </View>
   )
 }
@@ -29,12 +48,20 @@ export function HowToPlay({ steps, accent }: HowToPlayProps) {
 const styles = StyleSheet.create({
   box: {
     gap: space[3],
-    padding: space[4],
+    paddingHorizontal: space[4],
+    paddingBottom: space[2],
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
   },
-  title: { color: colors.text, fontSize: text.md, fontWeight: '700' },
+  summary: {
+    minHeight: tapTarget + 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: { color: colors.text, fontSize: text.md, fontWeight: '800' },
+  chevron: { color: colors.textMuted, fontSize: text.lg, fontWeight: '700' },
   step: { flexDirection: 'row', gap: space[3] },
-  number: { width: 20, fontSize: text.md, fontWeight: '800', textAlign: 'center' },
-  text: { flex: 1, color: colors.textMuted, fontSize: text.md, lineHeight: 22 },
+  number: { width: 20, fontSize: text.md, fontWeight: '900', textAlign: 'center' },
+  text: ruleText.text,
 })

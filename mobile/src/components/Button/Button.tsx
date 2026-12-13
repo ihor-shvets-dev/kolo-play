@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native'
+import { useGameTheme } from '@/theme/themeContext'
 import { colors, radius, space, tapTarget, text } from '@/theme/tokens'
 
 interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   label: string
   variant?: 'primary' | 'secondary' | 'ghost'
-  /** Fill colour for `primary`, e.g. a game's accent. */
+  /** Fill colour for `primary`. Defaults to the current game's accent. */
   accent?: string
   onAccent?: string
 }
@@ -13,30 +14,43 @@ interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
 export function Button({
   label,
   variant = 'primary',
-  accent = colors.accent,
-  onAccent = colors.onAccent,
+  accent,
+  onAccent,
+  disabled,
   ...props
 }: ButtonProps) {
+  const theme = useGameTheme()
   const isPrimary = variant === 'primary'
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      disabled={disabled}
       style={({ pressed }) => [
         styles.base,
-        isPrimary && { backgroundColor: accent },
+        isPrimary && { backgroundColor: accent ?? theme.accent },
         variant === 'secondary' && styles.secondary,
         pressed && styles.pressed,
+        disabled && styles.disabled,
       ]}
       {...props}
     >
-      <Text style={[styles.label, { color: isPrimary ? onAccent : colors.text }]}>{label}</Text>
+      <Text
+        style={[
+          styles.label,
+          { color: isPrimary ? (onAccent ?? theme.onAccent) : colors.text },
+          variant === 'ghost' && styles.ghostLabel,
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: tapTarget,
+    minHeight: tapTarget + 4,
     paddingHorizontal: space[6],
     borderRadius: radius.full,
     alignItems: 'center',
@@ -48,5 +62,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   pressed: { opacity: 0.75 },
-  label: { fontSize: text.md, fontWeight: '700' },
+  disabled: { opacity: 0.4 },
+  label: { fontSize: text.md, fontWeight: '800', textAlign: 'center' },
+  ghostLabel: { color: colors.textMuted, fontWeight: '700' },
 })
