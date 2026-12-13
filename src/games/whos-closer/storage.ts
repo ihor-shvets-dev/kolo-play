@@ -11,7 +11,7 @@ import {
 
 const STORAGE_KEY = 'kolo-play.whos-closer'
 
-export type SetupStep = 'home' | 'players' | 'categories' | 'options'
+export type SetupStep = 'home' | 'players' | 'settings'
 
 /** Everything needed to pick a game up again after a reload or an accidental swipe. */
 export interface Saved {
@@ -49,7 +49,7 @@ export function saveWhosCloser(
   }
 }
 
-const STEPS: readonly SetupStep[] = ['home', 'players', 'categories', 'options']
+const STEPS: readonly SetupStep[] = ['home', 'players', 'settings']
 const PHASES: readonly Phase[] = ['author', 'answer', 'judge', 'reveal', 'end']
 const CHOICES: readonly string[] = [...CATEGORIES, 'own']
 const QUESTION_IDS: ReadonlySet<string> = new Set(QUESTION_BANK.map((entry) => entry.id))

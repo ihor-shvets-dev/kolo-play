@@ -42,7 +42,7 @@ test("who's closer setup and reveal", async ({ page }) => {
   await expectNoViolations(page)
 
   await page.getByRole('button', { name: 'Нова гра' }).click()
-  for (let step = 0; step < 2; step++) await page.getByRole('button', { name: 'Далі' }).click()
+  await page.getByRole('button', { name: 'Далі' }).click()
   await expectNoViolations(page)
 
   await page.getByRole('button', { name: 'Почати гру' }).click()

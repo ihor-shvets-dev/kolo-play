@@ -22,7 +22,6 @@ async function startOwnQuestionGame(user: UserEvent, mode?: string) {
   await user.type(inputs[1] as HTMLElement, 'Богдан')
   await user.click(next())
   await user.click(screen.getByRole('button', { name: /Власні питання/ }))
-  await user.click(next())
   await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 }
 
@@ -56,7 +55,7 @@ describe('WhosCloserPage', () => {
     await user.click(next())
     await user.click(next())
     await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
-    await user.click(next())
+    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent('Оберіть хоча б одну категорію.')
   })
@@ -67,7 +66,6 @@ describe('WhosCloserPage', () => {
     await user.click(next())
     await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
     await user.click(screen.getByRole('button', { name: /Космос і наука/ }))
-    await user.click(next())
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 
     const spaceTexts = QUESTION_BANK.filter((entry) => entry.category === 'space').map(

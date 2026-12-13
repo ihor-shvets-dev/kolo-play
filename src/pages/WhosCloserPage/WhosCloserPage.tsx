@@ -33,7 +33,13 @@ export function WhosCloserPage() {
         endLabel={t('whosCloser.quit')}
         onEnd={askEnd}
       />
-      <ScoreBoard label={t('ui.scores')} players={game.players} target={game.target} />
+      <ScoreBoard
+        label={t('ui.scores')}
+        players={game.players}
+        target={game.target}
+        side
+        className={styles.scores}
+      />
       {game.phase === 'author' && <AuthorScreen key={turnKey} game={game} actions={actions} />}
       {game.phase === 'answer' && <AnswerScreen key={turnKey} game={game} actions={actions} />}
       {game.phase === 'judge' && <JudgeScreen game={game} actions={actions} />}
