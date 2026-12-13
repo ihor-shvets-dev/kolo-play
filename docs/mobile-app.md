@@ -2,8 +2,8 @@
 
 Kolo Play ships as a mobile-first web app first, then as an iOS and Android app.
 This document explains how the mobile app is built and how it shares code with
-the web app. The first step is already in the repo: `mobile/` is an Expo app
-that plays Crocodile using the web app's own rules, words and translations.
+the web app. `mobile/` is an Expo app that plays all eight games in Expo Go,
+using the web app's own rules, words and translations.
 
 ## Goals
 
@@ -140,7 +140,9 @@ read every control with VoiceOver and TalkBack (`accessibilityRole`,
 
 ## Roadmap
 
-1. **Scaffold** (this PR): Expo app, home screen with the game list, Crocodile
+Steps 1 to 3 are done: every game is playable on phones.
+
+1. **Scaffold**: Expo app, home screen with the game list, Crocodile
    playable, shared rules and strings, tests and CI.
 2. **Shared UI kit for mobile**: the same universal blocks the web is getting
    (player list, category picker, rules sheet, settings, results), with the same

@@ -13,6 +13,10 @@ npm install
 npm start          # then scan the QR code with Expo Go, or press a / i for an emulator
 ```
 
+The phone and the computer must be on the same Wi-Fi. If they can't see each
+other, run `npx expo start --tunnel`. All eight games work in Expo Go; sounds
+from the web version are short vibrations on phones.
+
 ## Scripts
 
 ```bash

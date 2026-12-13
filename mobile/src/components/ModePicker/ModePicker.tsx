@@ -33,6 +33,7 @@ export function ModePicker<T extends string>({
           <Pressable
             key={mode.value}
             accessibilityRole="button"
+            accessibilityLabel={`${mode.title}. ${mode.description}`}
             accessibilityState={{ selected }}
             onPress={() => onChange(mode.value)}
             style={[styles.mode, selected && { borderColor: theme.accent }]}
