@@ -1,14 +1,18 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { LEVELS, MIN_PLAYERS } from '@shared/games/crocodile/crocodile'
 import { MAX_PLAYERS, type PlayersError } from '@shared/players/players'
 import { Button } from '@/components/Button/Button'
 import { GameResults } from '@/components/GameResults/GameResults'
+import { FormError } from '@/components/FormError/FormError'
+import { GameIntro } from '@/components/GameIntro/GameIntro'
 import { HowToPlay } from '@/components/HowToPlay/HowToPlay'
 import { PickPlayerSheet } from '@/components/PickPlayerSheet/PickPlayerSheet'
 import { PlayerList } from '@/components/PlayerList/PlayerList'
+import { Screen } from '@/components/Screen/Screen'
+import { ScreenLayout } from '@/components/ScreenLayout/ScreenLayout'
+import { StepHeader } from '@/components/StepHeader/StepHeader'
 import { useCrocodile, type Crocodile } from './useCrocodile'
 import { gameTheme } from '@/theme/gameThemes'
 import { colors, radius, space, tapTarget, text } from '@/theme/tokens'
@@ -24,67 +28,86 @@ function wordSize(word: string): number {
   return 26
 }
 
+type SetupStep = 'intro' | 'players'
+
 export function CrocodileScreen() {
   const game = useCrocodile()
-  if (game.state.phase === 'setup') return <SetupScreen game={game} />
-  if (game.state.phase === 'over') return <ResultsScreen game={game} />
+  const [step, setStep] = useState<SetupStep>('intro')
+  if (game.state.phase === 'setup') return <SetupScreen game={game} step={step} onStep={setStep} />
+  if (game.state.phase === 'over') {
+    const changePlayers = () => {
+      setStep('players')
+      game.changePlayers()
+    }
+    return <ResultsScreen game={game} onChangePlayers={changePlayers} />
+  }
   return <PlayScreen game={game} />
 }
 
-function SetupScreen({ game }: { game: Crocodile }) {
+interface SetupScreenProps {
+  game: Crocodile
+  step: SetupStep
+  onStep: (step: SetupStep) => void
+}
+
+/** The opening screen with the rules, then a separate step for the players. */
+function SetupScreen({ game, step, onStep }: SetupScreenProps) {
   const { t } = useTranslation()
   const [error, setError] = useState<PlayersError | null>(null)
 
+  if (step === 'intro') {
+    return (
+      <ScreenLayout footer={<Button label={t('ui.newGame')} onPress={() => onStep('players')} />}>
+        <GameIntro art="🐊" title={t('games.crocodile.name')} />
+        <HowToPlay defaultOpen steps={RULES.map((rule) => t(`crocodile.rules.${rule}`))} />
+      </ScreenLayout>
+    )
+  }
+
   return (
-    <SafeAreaView style={styles.page} edges={['bottom', 'left', 'right']}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <HowToPlay
-          accent={theme.accent}
-          steps={RULES.map((rule) => t(`crocodile.rules.${rule}`))}
+    <ScreenLayout
+      header={
+        <StepHeader
+          title={t('ui.players')}
+          step={{ current: 1, total: 1 }}
+          onBack={() => onStep('intro')}
         />
-        <Text accessibilityRole="header" style={styles.subtitle}>
-          {t('ui.players')}
-        </Text>
-        <PlayerList
-          minPlayers={MIN_PLAYERS}
-          maxPlayers={MAX_PLAYERS}
-          onEdit={() => setError(null)}
-        />
-      </ScrollView>
-      {error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t(`players.errors.${error}`, { max: MAX_PLAYERS })}
-        </Text>
-      )}
-      <Button
-        label={t('crocodile.setup.start')}
-        accent={theme.accent}
-        onAccent={theme.onAccent}
-        onPress={() => setError(game.start())}
-      />
-    </SafeAreaView>
+      }
+      footer={
+        <>
+          {error && <FormError>{t(`players.errors.${error}`, { max: MAX_PLAYERS })}</FormError>}
+          <Button label={t('crocodile.setup.start')} onPress={() => setError(game.start())} />
+        </>
+      }
+    >
+      <PlayerList minPlayers={MIN_PLAYERS} maxPlayers={MAX_PLAYERS} onEdit={() => setError(null)} />
+    </ScreenLayout>
   )
 }
 
-function ResultsScreen({ game }: { game: Crocodile }) {
+function ResultsScreen({
+  game,
+  onChangePlayers,
+}: {
+  game: Crocodile
+  onChangePlayers: () => void
+}) {
   const { t } = useTranslation()
   return (
-    <SafeAreaView style={styles.page} edges={['bottom', 'left', 'right']}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <GameResults players={game.state.players} accent={theme.accent} />
-      </ScrollView>
-      <Button
-        label={t('crocodile.end.playAgain')}
-        accent={theme.accent}
-        onAccent={theme.onAccent}
-        onPress={game.playAgain}
-      />
-      <Button
-        label={t('crocodile.end.changePlayers')}
-        variant="secondary"
-        onPress={game.changePlayers}
-      />
-    </SafeAreaView>
+    <ScreenLayout
+      footer={
+        <>
+          <Button label={t('crocodile.end.playAgain')} onPress={game.playAgain} />
+          <Button
+            label={t('crocodile.end.changePlayers')}
+            variant="secondary"
+            onPress={onChangePlayers}
+          />
+        </>
+      }
+    >
+      <GameResults players={game.state.players} />
+    </ScreenLayout>
   )
 }
 
@@ -95,7 +118,7 @@ function PlayScreen({ game }: { game: Crocodile }) {
   const isOpen = current !== null
 
   return (
-    <SafeAreaView style={styles.page} edges={['bottom', 'left', 'right']}>
+    <Screen>
       <View style={styles.levels} accessibilityLabel={t('crocodile.levels.label')}>
         {LEVELS.map((option) => {
           const selected = option === level
@@ -151,12 +174,7 @@ function PlayScreen({ game }: { game: Crocodile }) {
       <View style={styles.actions}>
         {isOpen && (
           <>
-            <Button
-              label={t('crocodile.guessed')}
-              accent={theme.accent}
-              onAccent={theme.onAccent}
-              onPress={() => setPicking(true)}
-            />
+            <Button label={t('crocodile.guessed')} onPress={() => setPicking(true)} />
             <Button label={t('crocodile.skip')} variant="secondary" onPress={game.skip} />
           </>
         )}
@@ -185,15 +203,11 @@ function PlayScreen({ game }: { game: Crocodile }) {
           onCancel={() => setPicking(false)}
         />
       )}
-    </SafeAreaView>
+    </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, padding: space[4], gap: space[3], backgroundColor: colors.bg },
-  scroll: { gap: space[3], paddingBottom: space[4] },
-  subtitle: { color: colors.text, fontSize: text.lg, fontWeight: '700' },
-  error: { color: colors.danger, fontSize: text.sm, textAlign: 'center' },
   actor: { color: theme.accent, fontSize: text.md, fontWeight: '700', textAlign: 'center' },
   levels: {
     flexDirection: 'row',

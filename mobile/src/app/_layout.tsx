@@ -18,7 +18,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="games/crocodile" options={{ title: t('games.crocodile.name') }} />
+        <Stack.Screen name="games/[id]" options={{ headerBackTitle: t('ui.back') }} />
       </Stack>
     </SafeAreaProvider>
   )
