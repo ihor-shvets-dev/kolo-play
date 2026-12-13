@@ -95,11 +95,23 @@ export const en = {
     endedEarly: 'ended early',
   },
   crocodile: {
-    levels: {
-      label: 'Word difficulty',
-      easy: 'Easy',
-      medium: 'Medium',
-      hard: 'Hard',
+    modeLabel: 'Game mode',
+    modes: {
+      players: {
+        title: 'Everyone for themselves',
+        description: 'Whoever guesses the word scores a point and acts out the next one.',
+      },
+      teams: {
+        title: 'Teams',
+        description: 'Act out as many words as you can for your team before time runs out.',
+      },
+    },
+    difficulty: 'Word difficulty',
+    difficulties: {
+      easy: { name: 'Easy', example: 'cat, frog, fish: for kids and warming up' },
+      medium: { name: 'Medium', example: 'firefighter, chef, photographer' },
+      hard: { name: 'Hard', example: 'ghost, mermaid, earthquake' },
+      mix: { name: 'Mix', example: 'all levels shuffled together' },
     },
     levelName: {
       easy: 'Easy level',
@@ -116,6 +128,20 @@ export const en = {
       act: 'One player opens the card and acts out the word. No words, no sounds.',
       guess: 'Everyone else guesses out loud. Whoever gets it first scores a point and acts next.',
       skip: 'Too hard? Tap “Another word”. End the game whenever you like to see the winner.',
+    },
+    teamRules: {
+      teams:
+        'Split into teams. Teams take turns: one player acts out the words, the rest of their team guesses.',
+      act: 'No words and no sounds. Guessed? Swipe the circle up. Skipping? Swipe it down.',
+      clock:
+        'The clock is ticking: the more words your team guesses, the more points. The word on screen when time runs out can still be guessed.',
+      win: 'The first team to reach the target wins. The round always finishes, so every team gets the same number of turns.',
+    },
+    teams: {
+      turn: 'Acting now',
+      turnTag: 'acting',
+      turnTeam: 'Team “{{team}}” is acting',
+      lastWordForAll: 'When time is up, any team can guess the last word, not just the one acting',
     },
     setup: {
       start: 'Start game',

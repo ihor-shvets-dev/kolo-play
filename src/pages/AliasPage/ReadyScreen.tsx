@@ -19,7 +19,7 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
       <div className={styles.scroll}>
         <p className={styles.muted}>{t('alias.ready.round', { round: game.round })}</p>
         <div>
-          <p className={styles.label}>{t('alias.ready.explaining')}</p>
+          <p className={styles.label}>{t(alias.config.text.turn)}</p>
           <h1
             className={styles.teamName}
             style={{ '--team': teamColor(team?.color ?? 0) } as CSSProperties}
@@ -30,7 +30,7 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
             {t('alias.ready.summary', {
               seconds: settings.duration,
               difficulty: t(
-                `alias.settings.difficulties.${settings.difficulty}.name`,
+                `${alias.config.text.difficulties}.${settings.difficulty}.name`,
               ).toLocaleLowerCase(),
               target: settings.target,
             })}
@@ -39,7 +39,7 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
             <p className={styles.note}>{t('alias.ready.tie', { points: game.tiedAt })}</p>
           )}
         </div>
-        <Scoreboard game={game} highlight={game.turn} tag={t('alias.ready.explainingTag')} />
+        <Scoreboard game={game} highlight={game.turn} tag={t(alias.config.text.turnTag)} />
       </div>
       <div className={styles.footer}>
         <Button

@@ -272,7 +272,7 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
           <Text accessibilityLiveRegion="assertive" style={[styles.count, { color: theme.accent }]}>
             {count}
           </Text>
-          <Text style={styles.muted}>{t('alias.play.explainingTeam', { team: team?.name })}</Text>
+          <Text style={styles.muted}>{t(alias.config.text.turnTeam, { team: team?.name })}</Text>
         </View>
       )}
       {paused && (

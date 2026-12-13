@@ -12,11 +12,13 @@ const scores = () =>
     .getAllByRole('listitem')
     .map((item) => item.textContent)
 
-/** Opens Crocodile with three saved players and starts the game. */
-async function startGame() {
+/** Opens Crocodile with three saved players and starts the game at `difficulty`. */
+async function startGame(difficulty?: RegExp) {
   localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'Петро', 'Іра']))
   const view = renderRoute('/games/crocodile')
   await view.user.click(screen.getByRole('button', { name: 'Нова гра' }))
+  await view.user.click(screen.getByRole('button', { name: 'Далі' }))
+  if (difficulty) await view.user.click(screen.getByRole('button', { name: difficulty }))
   await view.user.click(screen.getByRole('button', { name: 'Почати гру' }))
   return view
 }
@@ -30,7 +32,7 @@ describe('CrocodilePage', () => {
     expect(screen.getAllByRole('textbox')).toHaveLength(3)
     await user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 1' }), 'Оля')
     await user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 2' }), 'оля')
-    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Імена гравців мають бути різними.')
   })
 
@@ -87,14 +89,34 @@ describe('CrocodilePage', () => {
     expect(shownWord()).not.toBe(before)
   })
 
-  it('switches difficulty and draws a word from the new level', async () => {
-    const { user } = await startGame()
+  it('picks the word difficulty in the settings', async () => {
+    const { user } = await startGame(/Складні/)
 
     await user.click(closedCard())
-    await user.click(screen.getByRole('button', { name: 'Складні' }))
-
-    expect(screen.getByRole('button', { name: 'Складні' })).toHaveAttribute('aria-pressed', 'true')
     expect(WORDS.uk.hard).toContain(shownWord())
+    expect(screen.getByText('Складний рівень')).toBeInTheDocument()
+  })
+
+  it('mixes all levels and names the level of each word', async () => {
+    const { user } = await startGame(/Мікс/)
+
+    await user.click(closedCard())
+    const word = shownWord() ?? ''
+    const level = (['easy', 'medium', 'hard'] as const).find((key) => WORDS.uk[key].includes(word))
+    const names = { easy: 'Легкий рівень', medium: 'Середній рівень', hard: 'Складний рівень' }
+    expect(level && screen.getByText(names[level])).toBeInTheDocument()
+  })
+
+  it('plays in teams against the clock', async () => {
+    const { user } = renderRoute('/games/crocodile')
+    await user.click(screen.getByRole('button', { name: /Команди/ }))
+    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Команди' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    expect(screen.getByRole('button', { name: /Мікс/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
+
+    expect(screen.getByText('Зараз показує')).toBeInTheDocument()
   })
 
   it('ends with the winner, then plays again from zero', async () => {
@@ -110,24 +132,25 @@ describe('CrocodilePage', () => {
     expect(scores()).toEqual(['Оля0', 'Петро0', 'Іра0'])
   })
 
-  it('remembers the scores and level after a reload', async () => {
-    const first = await startGame()
-    await first.user.click(screen.getByRole('button', { name: 'Середні' }))
+  it('remembers the scores and difficulty after a reload', async () => {
+    const first = await startGame(/Середні/)
     await first.user.click(closedCard())
     await first.user.click(screen.getByRole('button', { name: 'Вгадали!' }))
     await first.user.click(screen.getByRole('button', { name: /Петро/ }))
     first.unmount()
 
-    renderRoute('/games/crocodile')
+    const { user } = renderRoute('/games/crocodile')
 
     expect(scores()).toEqual(['Оля0', 'Петро1', 'Іра0'])
-    expect(screen.getByRole('button', { name: 'Середні' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(closedCard())
+    expect(WORDS.uk.medium).toContain(shownWord())
   })
 
   it('shows English words in English', async () => {
     await i18n.changeLanguage('en')
     const { user } = renderRoute('/games/crocodile')
     await user.click(screen.getByRole('button', { name: 'New game' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
     await user.click(screen.getByRole('button', { name: 'Start game' }))
 
     await user.click(screen.getByRole('button', { name: /Face-down card/ }))

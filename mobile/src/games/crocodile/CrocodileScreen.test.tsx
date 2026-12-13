@@ -3,11 +3,13 @@ import { WORDS } from '@shared/games/crocodile/words'
 import { renderGame } from '@/test/renderGame'
 import { wait } from '@/test/wait'
 
-async function startWith(names: string[]) {
+async function startWith(names: string[], difficulty?: RegExp) {
   await fireEvent.press(screen.getByRole('button', { name: 'New game' }))
   for (const [index, name] of names.entries()) {
     await fireEvent.changeText(screen.getByLabelText(`Player ${index + 1} name`), name)
   }
+  await fireEvent.press(screen.getByRole('button', { name: 'Next' }))
+  if (difficulty) await fireEvent.press(screen.getByRole('button', { name: difficulty }))
   await fireEvent.press(screen.getByRole('button', { name: 'Start game' }))
 }
 
@@ -44,17 +46,29 @@ describe('Crocodile on mobile', () => {
 
   it('needs different player names', async () => {
     await renderGame('crocodile')
-    await startWith(['Olena', 'olena', 'Ira'])
+    await fireEvent.press(screen.getByRole('button', { name: 'New game' }))
+    await fireEvent.changeText(screen.getByLabelText('Player 1 name'), 'Olena')
+    await fireEvent.changeText(screen.getByLabelText('Player 2 name'), 'olena')
+    await fireEvent.press(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Players need different names.')
   })
 
-  it('draws from the chosen difficulty', async () => {
+  it('draws from the difficulty picked in the settings', async () => {
     await renderGame('crocodile')
-    await startWith(['Olena', 'Taras', 'Ira'])
+    await startWith(['Olena', 'Taras', 'Ira'], /^Hard/)
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Hard' }))
     await fireEvent.press(screen.getByRole('button', { name: /Face-down card/ }))
     await wait(700)
     expect(WORDS.en.hard).toContain(openWord())
+  })
+  it('plays in teams against the clock', async () => {
+    await renderGame('crocodile')
+    await fireEvent.press(screen.getByRole('button', { name: /^Teams/ }))
+    await fireEvent.press(screen.getByRole('button', { name: 'New game' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByRole('button', { name: /^Mix/ })).toBeOnTheScreen()
+    await fireEvent.press(screen.getByRole('button', { name: 'Start the game' }))
+
+    expect(screen.getByText('Acting now')).toBeOnTheScreen()
   })
 })

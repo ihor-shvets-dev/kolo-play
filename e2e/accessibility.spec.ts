@@ -27,6 +27,8 @@ test('crocodile setup, an open card and the results', async ({ page }) => {
   await expectNoViolations(page)
   await page.getByRole('button', { name: 'Нова гра' }).click()
   await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Далі' }).click()
+  await expectNoViolations(page)
   await page.getByRole('button', { name: 'Почати гру' }).click()
   await page.getByRole('button', { name: /Закрита картка/ }).click()
   await expectNoViolations(page)
