@@ -35,6 +35,12 @@
 
 /* Between turns */
 
+/* Groups the guesser's name and the start button for desktop; on a phone they just flow. */
+.turnMain,
+.resultSide {
+  display: contents;
+}
+
 .guesser {
   margin-top: var(--space-4);
   font-size: var(--text-2xl);
@@ -372,70 +378,87 @@
 }
 
 /*
- * Desktop: the menu, turn and result screens split into columns, and the
- * stage keeps its word big but no wider than the eye can follow.
+ * Desktop: between turns and after a round, the screen is one centred block; only the
+ * scores (beside the next guesser) and a long list of words get a column of their own.
+ * The stage keeps its word big but no wider than the eye can follow.
  */
 @media (min-width: 64rem) {
   .screen {
-    column-gap: var(--space-8);
-    row-gap: var(--space-4);
-    padding-top: var(--space-6);
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+    justify-content: center;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
   }
 
-  .screen > :is(button, output) {
-    min-width: 18rem;
-  }
-
-  /* Between turns: top bar and scores across, the guesser on the left, start on the right. */
-  .screen:has(> .guesser) {
+  /* Between turns: whose turn it is in the middle, the scores on the right. */
+  .screen:has(> .turnMain) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    align-content: start;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem);
+    grid-template-rows: auto 1fr;
+    gap: var(--space-4) var(--space-8);
+    max-width: var(--page-max-width);
+    padding-top: var(--space-4);
   }
 
-  .screen:has(> .guesser) > * {
+  .screen:has(> .turnMain) > :first-child {
     grid-column: 1 / -1;
   }
 
-  .screen > .guesser {
-    grid-column: 1;
-    grid-row: 3;
-    margin-top: var(--space-6);
-    font-size: 4.5rem;
+  .screen > .scores {
+    grid-column: 2;
+    grid-row: 2;
   }
 
-  .screen > .lead {
+  .turnMain {
     grid-column: 1;
-    grid-row: 4;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    text-align: center;
+  }
+
+  .guesser {
+    margin-top: 0;
+    font-size: clamp(3rem, 5vw, 4.5rem);
+  }
+
+  .turnMain .lead {
     font-size: var(--text-lg);
   }
 
-  .screen:has(> .guesser) > button {
-    grid-column: 2;
-    grid-row: 3 / span 2;
-    align-self: center;
+  .turnMain > button {
+    width: 100%;
+    max-width: 24rem;
   }
 
-  /* Round result: the big number on the left, the words and next step on the right. */
-  .screen:has(> .result) {
+  /* Round result: the big number on the left, the words and the next step beside it. */
+  .screen:has(> .resultSide) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-auto-flow: row dense;
-    align-content: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-content: center;
+    align-items: center;
+    gap: var(--space-12);
+    max-width: var(--wide-max-width);
   }
 
-  .screen:has(> .result) > * {
-    grid-column: 2;
+  .resultSide {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
   }
 
-  .screen > .result {
-    grid-column: 1;
-    grid-row: 1 / span 20;
-    align-self: start;
+  .result {
+    margin-top: 0;
+    text-align: center;
   }
 
   .big {
-    font-size: 10rem;
+    font-size: min(9rem, 18vh);
   }
 
   .bigSub {
@@ -455,34 +478,18 @@
     border-bottom: 0;
   }
 
-  /* Winner: the shared results block lays itself out; buttons sit in a row on the right. */
-  .screen:has(> .ghost) {
-    flex-flow: row wrap;
-    justify-content: flex-end;
-    align-content: flex-start;
-  }
-
-  .screen:has(> .ghost) > :first-child {
-    flex: 1 1 100%;
-  }
-
-  .screen:has(> .ghost) > button {
-    width: auto;
-    flex: none;
-  }
-
   /* Stage: keep the card and the answer buttons centred, not edge to edge. */
   .hud {
     padding: var(--space-4) var(--space-8) 0;
   }
 
   .wordBox {
-    width: min(100%, 72rem);
+    width: min(100%, 64rem);
     margin-inline: auto;
   }
 
   .zones {
-    width: min(100%, 48rem);
+    width: min(100%, 44rem);
     margin-inline: auto;
     padding-bottom: var(--space-8);
   }

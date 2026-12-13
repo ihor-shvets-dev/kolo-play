@@ -10,6 +10,7 @@ import { StepHeader } from '../../components/StepHeader/StepHeader'
 import { MIN_PLAYERS } from '../../games/guess-the-word/guessTheWord'
 import { MAX_PLAYERS, type PlayersError } from '../../players/players'
 import { Logo } from './Logo'
+import styles from './GuessTheWordPage.module.css'
 import type { GuessTheWord } from './useGuessTheWord'
 
 const RULES = ['theme', 'letters', 'score'] as const
@@ -28,12 +29,16 @@ export function SetupScreen({ game, step, onStep }: SetupScreenProps) {
 
   if (step === 'intro') {
     return (
-      <ScreenLayout footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}>
+      <ScreenLayout
+        footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}
+        aside={
+          <HowToPlay
+            defaultOpen
+            steps={RULES.map((rule) => ({ text: t(`guessTheWord.rules.${rule}`) }))}
+          />
+        }
+      >
         <Logo />
-        <HowToPlay
-          defaultOpen
-          steps={RULES.map((rule) => ({ text: t(`guessTheWord.rules.${rule}`) }))}
-        />
       </ScreenLayout>
     )
   }
@@ -75,17 +80,18 @@ export function ResultsScreen({
 }) {
   const { t } = useTranslation()
   return (
-    <ScreenLayout
-      footer={
-        <>
-          <Button onClick={game.playAgain}>{t('guessTheWord.players.playAgain')}</Button>
-          <Button variant="secondary" onClick={onChangePlayers}>
-            {t('guessTheWord.players.change')}
-          </Button>
-        </>
-      }
-    >
-      <GameResults players={game.players} />
-    </ScreenLayout>
+    <section className={styles.screen}>
+      <GameResults
+        players={game.players}
+        actions={
+          <>
+            <Button onClick={game.playAgain}>{t('guessTheWord.players.playAgain')}</Button>
+            <Button variant="secondary" onClick={onChangePlayers}>
+              {t('guessTheWord.players.change')}
+            </Button>
+          </>
+        }
+      />
+    </section>
   )
 }

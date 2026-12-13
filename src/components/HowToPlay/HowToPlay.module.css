@@ -85,3 +85,28 @@
 .steps span strong {
   color: var(--color-text);
 }
+
+/* Desktop: the rules sit beside the intro as a card of their own. */
+@media (min-width: 64rem) {
+  .rules {
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .rules[open] {
+    padding-bottom: var(--space-6);
+  }
+
+  .title {
+    font-size: var(--text-lg);
+  }
+
+  .steps {
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  /* Long rules (five steps or more) step down a size so they fit beside the intro. */
+  .steps:has(> li:nth-child(5)) span {
+    font-size: var(--text-sm);
+  }
+}

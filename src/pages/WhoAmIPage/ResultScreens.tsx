@@ -39,29 +39,33 @@ export function FastResultScreen({ game, match, answers }: FastResultProps) {
           {t('whoAmI.result.fastSub', { name: lastGuesser(match) })}
         </span>
       </h1>
-      {answers.length > 0 && (
-        <>
-          <p className={styles.muted}>{t('whoAmI.result.fixHint')}</p>
-          <ul className={styles.answers}>
-            {answers.map((answer, index) => (
-              <li key={index}>
-                <button
-                  type="button"
-                  className={styles.answer}
-                  aria-pressed={answer.guessed}
-                  onClick={() => game.fixAnswer(index)}
-                >
-                  <span className={answer.guessed ? undefined : styles.missed}>{answer.word}</span>
-                  <span className={answer.guessed ? styles.markOk : styles.markBad}>
-                    <Icon name={answer.guessed ? 'check' : 'close'} size={16} />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <NextButton game={game} match={match} />
+      <div className={styles.resultSide}>
+        {answers.length > 0 && (
+          <>
+            <p className={styles.muted}>{t('whoAmI.result.fixHint')}</p>
+            <ul className={styles.answers}>
+              {answers.map((answer, index) => (
+                <li key={index}>
+                  <button
+                    type="button"
+                    className={styles.answer}
+                    aria-pressed={answer.guessed}
+                    onClick={() => game.fixAnswer(index)}
+                  >
+                    <span className={answer.guessed ? undefined : styles.missed}>
+                      {answer.word}
+                    </span>
+                    <span className={answer.guessed ? styles.markOk : styles.markBad}>
+                      <Icon name={answer.guessed ? 'check' : 'close'} size={16} />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <NextButton game={game} match={match} />
+      </div>
     </section>
   )
 }
@@ -125,11 +129,18 @@ export function WinnerScreen({ game, match }: { game: WhoAmI; match: Match }) {
 
   return (
     <section className={styles.screen}>
-      <GameResults players={scoreboard(match)} note={note} />
-      <Button onClick={game.playAgain}>{t('whoAmI.results.playAgain')}</Button>
-      <button type="button" className={styles.ghost} onClick={game.closeGame}>
-        {t('whoAmI.results.back')}
-      </button>
+      <GameResults
+        players={scoreboard(match)}
+        note={note}
+        actions={
+          <>
+            <Button onClick={game.playAgain}>{t('whoAmI.results.playAgain')}</Button>
+            <button type="button" className={styles.ghost} onClick={game.closeGame}>
+              {t('whoAmI.results.back')}
+            </button>
+          </>
+        }
+      />
     </section>
   )
 }

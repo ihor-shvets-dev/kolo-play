@@ -46,7 +46,13 @@ export function GameScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFir
         endLabel={t('whosFirst.game.end')}
         onEnd={() => setConfirmingEnd(true)}
       />
-      <ScoreBoard label={t('ui.scores')} players={game.players} target={game.target} />
+      <ScoreBoard
+        label={t('ui.scores')}
+        players={game.players}
+        target={game.target}
+        side
+        className={styles.scores}
+      />
 
       <div className={styles.cards}>
         <Card

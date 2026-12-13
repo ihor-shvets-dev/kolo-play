@@ -102,6 +102,13 @@
   color: var(--color-accent);
 }
 
+.settings,
+.settingsColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .letters {
   display: flex;
   flex-wrap: wrap;
@@ -422,54 +429,84 @@
 
 /* Desktop. */
 @media (min-width: 64rem) {
+  /* Sheets become a centred dialog: there is no thumb at the bottom edge of a laptop. */
+  .backdrop {
+    align-items: center;
+  }
+
+  .sheet {
+    max-width: 34rem;
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+  }
+
+  /* Settings: the target and the letters on the left, the category groups beside them. */
+  .settings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .settingsColumn {
+    gap: var(--space-6);
+  }
+
   /*
-   * The round: letter and category side by side as two big cards the whole table can
-   * read, with the score above and the buttons under them on the right.
+   * The round, as in the prototype: the two cards side by side, the buttons centred under
+   * them, and the scores in a column on the right.
    */
   .game {
-    gap: var(--space-4);
-    padding-top: var(--space-6);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+    grid-template-rows: auto minmax(20rem, 1fr) auto auto;
+    column-gap: var(--space-8);
+    row-gap: var(--space-4);
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  .game > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .game > .scores {
+    grid-column: 2;
+    grid-row: 2 / -1;
   }
 
   .cards {
     flex-direction: row;
     gap: var(--space-6);
-    min-height: min(calc(100dvh - 27rem), 34rem);
   }
 
-  .card,
-  .category {
+  .card {
     flex: 1;
   }
 
+  .category {
+    flex: 1.25;
+  }
+
   .bigLetter {
-    font-size: min(16rem, 30vh);
+    font-size: min(15rem, 30vh);
   }
 
   .questionMark {
-    font-size: 6rem;
+    font-size: min(8rem, 16vh);
   }
 
   .categoryEmoji {
-    font-size: 5rem;
+    font-size: min(5rem, 10vh);
   }
 
   .categoryText {
-    font-size: clamp(2rem, 2.8vw, 3rem);
+    font-size: clamp(2rem, 3vw, 3.25rem);
   }
 
   .actions {
-    flex-direction: row;
-    justify-content: flex-end;
-  }
-
-  .actions > *,
-  .actions .row {
-    min-width: 18rem;
-  }
-
-  .actions .row {
-    width: 40rem;
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
   }
 
   .footer {

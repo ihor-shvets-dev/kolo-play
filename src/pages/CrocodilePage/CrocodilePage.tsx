@@ -58,12 +58,16 @@ function SetupScreen({ game, step, onStep }: SetupScreenProps) {
 
   if (step === 'intro') {
     return (
-      <ScreenLayout footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}>
+      <ScreenLayout
+        footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}
+        aside={
+          <HowToPlay
+            defaultOpen
+            steps={RULES.map((rule) => ({ text: t(`crocodile.rules.${rule}`) }))}
+          />
+        }
+      >
         <GameIntro art="🐊" title={t('games.crocodile.name')} />
-        <HowToPlay
-          defaultOpen
-          steps={RULES.map((rule) => ({ text: t(`crocodile.rules.${rule}`) }))}
-        />
       </ScreenLayout>
     )
   }
@@ -98,18 +102,19 @@ function ResultsScreen({
 }) {
   const { t } = useTranslation()
   return (
-    <ScreenLayout
-      footer={
-        <>
-          <Button onClick={game.playAgain}>{t('crocodile.end.playAgain')}</Button>
-          <Button variant="secondary" onClick={onChangePlayers}>
-            {t('crocodile.end.changePlayers')}
-          </Button>
-        </>
-      }
-    >
-      <GameResults players={game.state.players} />
-    </ScreenLayout>
+    <section className={styles.end}>
+      <GameResults
+        players={game.state.players}
+        actions={
+          <>
+            <Button onClick={game.playAgain}>{t('crocodile.end.playAgain')}</Button>
+            <Button variant="secondary" onClick={onChangePlayers}>
+              {t('crocodile.end.changePlayers')}
+            </Button>
+          </>
+        }
+      />
+    </section>
   )
 }
 
@@ -136,16 +141,18 @@ function PlayScreen({ game }: { game: Crocodile }) {
         endLabel={t('crocodile.end.button')}
         onEnd={game.endGame}
       />
-      <ScoreBoard label={t('ui.scores')} players={players} />
-      <OptionGroup
-        label={t('crocodile.levels.label')}
-        value={level}
-        options={LEVELS.map((option) => ({
-          value: option,
-          label: t(`crocodile.levels.${option}`),
-        }))}
-        onChange={game.chooseLevel}
-      />
+      <div className={styles.side}>
+        <ScoreBoard label={t('ui.scores')} players={players} side />
+        <OptionGroup
+          label={t('crocodile.levels.label')}
+          value={level}
+          options={LEVELS.map((option) => ({
+            value: option,
+            label: t(`crocodile.levels.${option}`),
+          }))}
+          onChange={game.chooseLevel}
+        />
+      </div>
 
       <button
         type="button"

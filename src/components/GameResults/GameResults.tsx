@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { outcome, standings, winners, type Scored } from '../../players/scoring'
 import styles from './GameResults.module.css'
@@ -15,13 +16,15 @@ interface GameResultsProps {
   note?: string
   /** What to show on the right of each row. Defaults to the score. */
   detail?: (player: ResultPlayer) => string
+  /** The buttons that follow (rematch, new game): at the bottom on a phone, under the table on desktop. */
+  actions?: ReactNode
 }
 
 /**
  * The end of every individual game: the winner (or a draw), then everyone's
  * place. It uses only accent tokens, so it glows in the colours of the game.
  */
-export function GameResults({ players, note, detail }: GameResultsProps) {
+export function GameResults({ players, note, detail, actions }: GameResultsProps) {
   const { t } = useTranslation()
   const result = outcome(players)
   const top = winners(players)
@@ -60,6 +63,7 @@ export function GameResults({ players, note, detail }: GameResultsProps) {
           )
         })}
       </ol>
+      {actions && <div className={styles.actions}>{actions}</div>}
     </div>
   )
 }

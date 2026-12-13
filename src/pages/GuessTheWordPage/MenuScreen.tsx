@@ -22,6 +22,7 @@ export function ThemesScreen({ game, inGame, onBack, onOwnWord }: ThemesScreenPr
 
   return (
     <ScreenLayout
+      width="wide"
       header={
         <StepHeader
           title={inGame ? t('guessTheWord.themesTitle') : t('ui.settings')}

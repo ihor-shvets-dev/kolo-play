@@ -59,6 +59,8 @@ export function SetupScreen({ whosFirst }: { whosFirst: WhosFirst }) {
 
   return (
     <ScreenLayout
+      width={step === 'settings' ? 'wide' : 'column'}
+      aside={step === 'home' && <Rules />}
       header={
         step !== 'home' && (
           <StepHeader
@@ -114,13 +116,19 @@ function HomeStep() {
         }
         tagline={t('whosFirst.tagline')}
       />
-      <HowToPlay
-        steps={RULES.map((rule) => ({
-          title: t(`whosFirst.rules.${rule}.title`),
-          text: t(`whosFirst.rules.${rule}.text`),
-        }))}
-      />
     </>
+  )
+}
+
+function Rules() {
+  const { t } = useTranslation()
+  return (
+    <HowToPlay
+      steps={RULES.map((rule) => ({
+        title: t(`whosFirst.rules.${rule}.title`),
+        text: t(`whosFirst.rules.${rule}.text`),
+      }))}
+    />
   )
 }
 
@@ -130,44 +138,46 @@ function SettingsStep({ whosFirst, onEdit }: { whosFirst: WhosFirst; onEdit: () 
   const letters = lettersFor(alphabet, true).sort((a, b) => a.localeCompare(b))
 
   return (
-    <>
-      <SettingsSection title={t('whosFirst.settings.target')}>
-        <Stepper
-          label={t('whosFirst.settings.target')}
-          value={settings.target}
-          min={MIN_TARGET}
-          max={MAX_TARGET}
-          presets={TARGET_PRESETS}
-          onChange={(target) => whosFirst.updateSettings({ target })}
-        />
-      </SettingsSection>
+    <div className={styles.settings}>
+      <div className={styles.settingsColumn}>
+        <SettingsSection title={t('whosFirst.settings.target')}>
+          <Stepper
+            label={t('whosFirst.settings.target')}
+            value={settings.target}
+            min={MIN_TARGET}
+            max={MAX_TARGET}
+            presets={TARGET_PRESETS}
+            onChange={(target) => whosFirst.updateSettings({ target })}
+          />
+        </SettingsSection>
 
-      <SettingsSection
-        title={t('whosFirst.settings.letters')}
-        aside={t('whosFirst.settings.letterCount', {
-          count: lettersFor(alphabet, settings.hardLetters).length,
-        })}
-      >
-        <Toggle
-          label={t('whosFirst.settings.hardLetters')}
-          note={t('whosFirst.settings.hardLettersNote', { letters: alphabet.hard.join(', ') })}
-          checked={settings.hardLetters}
-          onChange={(hardLetters) => whosFirst.updateSettings({ hardLetters })}
-        />
-        <p className={styles.letters} aria-hidden="true">
-          {letters.map((letter) => {
-            const hard = alphabet.hard.includes(letter)
-            const className = hard
-              ? `${styles.letterTile} ${styles.hard} ${settings.hardLetters ? '' : styles.off}`
-              : styles.letterTile
-            return (
-              <span key={letter} className={className}>
-                {letter}
-              </span>
-            )
+        <SettingsSection
+          title={t('whosFirst.settings.letters')}
+          aside={t('whosFirst.settings.letterCount', {
+            count: lettersFor(alphabet, settings.hardLetters).length,
           })}
-        </p>
-      </SettingsSection>
+        >
+          <Toggle
+            label={t('whosFirst.settings.hardLetters')}
+            note={t('whosFirst.settings.hardLettersNote', { letters: alphabet.hard.join(', ') })}
+            checked={settings.hardLetters}
+            onChange={(hardLetters) => whosFirst.updateSettings({ hardLetters })}
+          />
+          <p className={styles.letters} aria-hidden="true">
+            {letters.map((letter) => {
+              const hard = alphabet.hard.includes(letter)
+              const className = hard
+                ? `${styles.letterTile} ${styles.hard} ${settings.hardLetters ? '' : styles.off}`
+                : styles.letterTile
+              return (
+                <span key={letter} className={className}>
+                  {letter}
+                </span>
+              )
+            })}
+          </p>
+        </SettingsSection>
+      </div>
 
       <CategoryPicker
         title={t('whosFirst.settings.groups')}
@@ -182,7 +192,7 @@ function SettingsStep({ whosFirst, onEdit }: { whosFirst: WhosFirst; onEdit: () 
           whosFirst.updateSettings({ groups })
         }}
       />
-    </>
+    </div>
   )
 }
 

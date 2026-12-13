@@ -23,46 +23,52 @@ export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps
 
   return (
     <section className={styles.screen}>
-      <h1 className={styles.doneTitle}>{t('spy.done.title')}</h1>
-      <p className={styles.sub}>{t('spy.done.text')}</p>
+      <div className={styles.doneIntro}>
+        <h1 className={styles.doneTitle}>{t('spy.done.title')}</h1>
+        <p className={styles.sub}>{t('spy.done.text')}</p>
 
-      <div className={styles.starter}>
-        <p className={styles.muted}>{t('spy.done.starter')}</p>
-        <strong>{nameOf(deal.starter)}</strong>
+        <div className={styles.starter}>
+          <p className={styles.muted}>{t('spy.done.starter')}</p>
+          <strong>{nameOf(deal.starter)}</strong>
+        </div>
       </div>
 
-      <h2 className={styles.rowTitle}>{t('spy.done.locationsTitle')}</h2>
-      <p className={styles.muted}>{t('spy.done.locationsNote')}</p>
-      <ul className={styles.locations}>
-        {locations.map((location) => (
-          <li key={location}>{location}</li>
-        ))}
-      </ul>
+      <div className={styles.doneLocations}>
+        <h2 className={styles.rowTitle}>{t('spy.done.locationsTitle')}</h2>
+        <p className={styles.muted}>{t('spy.done.locationsNote')}</p>
+        <ul className={styles.locations}>
+          {locations.map((location) => (
+            <li key={location}>{location}</li>
+          ))}
+        </ul>
+      </div>
 
-      {reveal === 'shown' ? (
-        <div className={styles.result} aria-live="polite">
-          <span>{t('spy.done.location')}</span>
-          <strong>{name(deal.location)}</strong>
-          <span>
-            {deal.spies.length > 1
-              ? t('spy.done.spiesAre', { players: spies })
-              : t('spy.done.spyIs', { players: spies })}
-          </span>
-        </div>
-      ) : (
-        <button
-          type="button"
-          className={styles.ghost}
-          onClick={() => setReveal(reveal === 'hidden' ? 'armed' : 'shown')}
-        >
-          {reveal === 'hidden' ? t('spy.done.reveal') : t('spy.done.revealConfirm')}
+      <div className={styles.doneActions}>
+        {reveal === 'shown' ? (
+          <div className={styles.result} aria-live="polite">
+            <span>{t('spy.done.location')}</span>
+            <strong>{name(deal.location)}</strong>
+            <span>
+              {deal.spies.length > 1
+                ? t('spy.done.spiesAre', { players: spies })
+                : t('spy.done.spyIs', { players: spies })}
+            </span>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={styles.ghost}
+            onClick={() => setReveal(reveal === 'hidden' ? 'armed' : 'shown')}
+          >
+            {reveal === 'hidden' ? t('spy.done.reveal') : t('spy.done.revealConfirm')}
+          </button>
+        )}
+
+        <Button onClick={onAgain}>{t('spy.done.again')}</Button>
+        <button type="button" className={styles.ghost} onClick={onSettings}>
+          {t('spy.done.settings')}
         </button>
-      )}
-
-      <Button onClick={onAgain}>{t('spy.done.again')}</Button>
-      <button type="button" className={styles.ghost} onClick={onSettings}>
-        {t('spy.done.settings')}
-      </button>
+      </div>
     </section>
   )
 }

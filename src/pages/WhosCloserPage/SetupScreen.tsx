@@ -83,6 +83,8 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
 
   return (
     <ScreenLayout
+      width={step === 'categories' ? 'wide' : 'column'}
+      aside={step === 'home' && <Rules game={game} />}
       header={
         step !== 'home' && (
           <StepHeader
@@ -115,9 +117,6 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
 
 function HomeStep({ game }: { game: WhosCloser }) {
   const { t } = useTranslation()
-  const isTeams = game.settings.mode === 'moreLess'
-  const bold = { b: <strong /> }
-
   return (
     <>
       <GameIntro
@@ -143,45 +142,46 @@ function HomeStep({ game }: { game: WhosCloser }) {
         }))}
         onChange={(mode) => game.updateSettings({ mode })}
       />
-
-      {isTeams ? (
-        <HowToPlay
-          defaultOpen
-          steps={[
-            { text: t('whosCloser.moreLessRules.step1') },
-            { text: <Trans i18nKey="whosCloser.moreLessRules.step2" components={bold} /> },
-            { text: t('whosCloser.moreLessRules.step3') },
-          ]}
-        >
-          <div className={styles.scoreTiles}>
-            <ScoreTile
-              tone="success"
-              value="+1"
-              label={t('whosCloser.moreLessRules.judgedRight')}
-            />
-            <ScoreTile tone="accent" value="+1" label={t('whosCloser.moreLessRules.judgedWrong')} />
-          </div>
-          <p className={styles.rulesNote}>{t('whosCloser.moreLessRules.note')}</p>
-        </HowToPlay>
-      ) : (
-        <HowToPlay
-          defaultOpen
-          steps={[
-            { text: <Trans i18nKey="whosCloser.closestRules.step1" components={bold} /> },
-            { text: t('whosCloser.closestRules.step2') },
-            { text: t('whosCloser.closestRules.step3') },
-          ]}
-        >
-          <div className={styles.scoreTiles}>
-            <ScoreTile tone="accent" value="+2" label={t('whosCloser.closestRules.bullseye')} />
-            <ScoreTile tone="success" value="+1" label={t('whosCloser.closestRules.closest')} />
-            {game.settings.penalty && (
-              <ScoreTile tone="danger" value="−1" label={t('whosCloser.closestRules.furthest')} />
-            )}
-          </div>
-        </HowToPlay>
-      )}
     </>
+  )
+}
+
+function Rules({ game }: { game: WhosCloser }) {
+  const { t } = useTranslation()
+  const bold = { b: <strong /> }
+
+  return game.settings.mode === 'moreLess' ? (
+    <HowToPlay
+      defaultOpen
+      steps={[
+        { text: t('whosCloser.moreLessRules.step1') },
+        { text: <Trans i18nKey="whosCloser.moreLessRules.step2" components={bold} /> },
+        { text: t('whosCloser.moreLessRules.step3') },
+      ]}
+    >
+      <div className={styles.scoreTiles}>
+        <ScoreTile tone="success" value="+1" label={t('whosCloser.moreLessRules.judgedRight')} />
+        <ScoreTile tone="accent" value="+1" label={t('whosCloser.moreLessRules.judgedWrong')} />
+      </div>
+      <p className={styles.rulesNote}>{t('whosCloser.moreLessRules.note')}</p>
+    </HowToPlay>
+  ) : (
+    <HowToPlay
+      defaultOpen
+      steps={[
+        { text: <Trans i18nKey="whosCloser.closestRules.step1" components={bold} /> },
+        { text: t('whosCloser.closestRules.step2') },
+        { text: t('whosCloser.closestRules.step3') },
+      ]}
+    >
+      <div className={styles.scoreTiles}>
+        <ScoreTile tone="accent" value="+2" label={t('whosCloser.closestRules.bullseye')} />
+        <ScoreTile tone="success" value="+1" label={t('whosCloser.closestRules.closest')} />
+        {game.settings.penalty && (
+          <ScoreTile tone="danger" value="−1" label={t('whosCloser.closestRules.furthest')} />
+        )}
+      </div>
+    </HowToPlay>
   )
 }
 

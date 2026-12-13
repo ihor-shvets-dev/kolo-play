@@ -49,3 +49,36 @@
   font-weight: 900;
   line-height: 1.1;
 }
+
+/* Desktop: back, title and step count on one line, the progress under them. */
+@media (min-width: 64rem) {
+  .header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'back title count'
+      'dots dots dots';
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .row {
+    display: contents;
+  }
+
+  .back {
+    grid-area: back;
+  }
+
+  .title {
+    grid-area: title;
+  }
+
+  .count {
+    grid-area: count;
+  }
+
+  .dots {
+    grid-area: dots;
+  }
+}

@@ -40,9 +40,11 @@ export function SetupScreen(props: SetupScreenProps) {
 
   if (step === 'intro') {
     return (
-      <ScreenLayout footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}>
+      <ScreenLayout
+        footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}
+        aside={<HowToPlay steps={RULES.map((rule) => ({ text: t(`spy.rules.${rule}`) }))} />}
+      >
         <GameIntro art="🕵️" title={t('games.spy.name')} tagline={t('spy.tagline')} />
-        <HowToPlay steps={RULES.map((rule) => ({ text: t(`spy.rules.${rule}`) }))} />
       </ScreenLayout>
     )
   }

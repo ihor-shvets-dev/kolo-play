@@ -6,7 +6,8 @@
   padding-top: var(--space-4);
 }
 
-.content {
+.content,
+.aside {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -21,42 +22,101 @@
 }
 
 /*
- * Desktop: the blocks of a setup or menu screen sit side by side in up to three columns,
- * and the actions line up on the right instead of stretching across the screen.
+ * Desktop: one centred column of a comfortable width, never stretched across the screen.
+ * The actions stay at the bottom, in the same column, side by side when there are two.
  */
 @media (min-width: 64rem) {
   .screen {
-    gap: var(--space-8);
-    padding-top: var(--space-8);
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+    gap: var(--space-6);
+    padding-top: var(--space-4);
   }
 
-  .content {
-    display: grid;
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(max(20rem, calc((100% - 2 * var(--space-8)) / 3)), 1fr)
-    );
-    align-items: start;
-    gap: var(--space-8);
+  .wide {
+    max-width: var(--wide-max-width);
   }
 
-  /*
-   * Blocks (intro, how-to-play, settings sections, option groups) take a column each.
-   * Loose content such as a player list's hint, rows and add button spans the full row.
-   */
-  .content > :not(div, details, section, fieldset) {
-    grid-column: 1 / -1;
-    max-width: 48rem;
+  .content,
+  .aside {
+    gap: var(--space-6);
   }
 
   .footer {
     flex-direction: row;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
+    padding-bottom: 0;
   }
 
-  .footer > * {
-    min-width: 18rem;
+  .footer > :is(button, a) {
+    flex: 1 1 0;
+  }
+
+  /* Errors and notes take a line of their own above the buttons. */
+  .footer > :not(button, a) {
+    flex: 1 1 100%;
+  }
+
+  /*
+   * Settings that would not fit one column flow top to bottom into two, each block
+   * kept whole, so the columns stay balanced whatever the blocks' heights.
+   */
+  .columns .content {
+    display: block;
+    columns: 2;
+    column-gap: var(--space-6);
+  }
+
+  .columns .content > * {
+    margin-bottom: var(--space-6);
+    break-inside: avoid;
+  }
+
+  /* A wide screen keeps its actions to a column's width, centred under the tiles. */
+  .wide .footer {
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+
+  /*
+   * Two halves, side by side and centred on the screen as one block: the intro and its
+   * actions on the left, the rules (or other aside) on the right.
+   */
+  .split {
+    max-width: var(--page-max-width);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      'header header'
+      'content aside'
+      'footer aside';
+    align-content: center;
+    column-gap: var(--space-12);
+    row-gap: var(--space-6);
+    padding-block: var(--space-6) var(--space-12);
+  }
+
+  .split > :first-child:not(.content) {
+    grid-area: header;
+  }
+
+  .split > .content {
+    grid-area: content;
+    align-self: end;
+  }
+
+  .split > .aside {
+    grid-area: aside;
+    align-self: center;
+  }
+
+  .split > .footer {
+    grid-area: footer;
+    align-self: start;
+    margin-top: 0;
+    padding: 0;
   }
 }

@@ -1,5 +1,16 @@
 .results {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   text-align: center;
+}
+
+.actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6) 0 var(--space-2);
 }
 
 .trophy {
@@ -97,15 +108,20 @@
   font-weight: 900;
 }
 
-/* Desktop: the winner on the left, the full table beside it. */
+/*
+ * Desktop: one balanced block in the middle of the screen. The winner on the left,
+ * the table and the buttons on the right.
+ */
 @media (min-width: 64rem) {
   .results {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: 1fr auto auto auto auto 1fr;
     column-gap: var(--space-12);
-    align-items: start;
-    padding-top: var(--space-8);
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+    padding-block: var(--space-6);
   }
 
   .trophy,
@@ -116,25 +132,57 @@
   }
 
   .trophy {
+    grid-row: 2;
     margin-top: 0;
-    font-size: 7rem;
+    font-size: min(8rem, 16vh);
+  }
+
+  .label {
+    grid-row: 3;
+    margin-top: var(--space-4);
+    font-size: var(--text-md);
   }
 
   .title {
-    font-size: 4.5rem;
+    grid-row: 4;
+    font-size: clamp(3rem, 5vw, 5rem);
   }
 
-  /* Sits right above the table, level with the bottom of the trophy. */
-  .tableTitle {
+  .summary {
+    grid-row: 5;
+    font-size: var(--text-lg);
+  }
+
+  .tableTitle,
+  .standings,
+  .actions {
     grid-column: 2;
-    grid-row: 1;
+  }
+
+  .tableTitle {
+    grid-row: 2;
     align-self: end;
     margin-top: 0;
   }
 
   .standings {
-    grid-column: 2;
-    grid-row: 2 / -1;
+    grid-row: 3 / 5;
+    align-self: start;
+  }
+
+  .row {
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .name,
+  .score {
+    font-size: var(--text-lg);
+  }
+
+  .actions {
+    grid-row: 5;
+    margin-top: 0;
+    padding: var(--space-4) 0 0;
   }
 }
 

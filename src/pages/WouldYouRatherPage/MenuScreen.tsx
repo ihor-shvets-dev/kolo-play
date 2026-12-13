@@ -36,6 +36,9 @@ export function MenuScreen({ step, onStep, bank, categories, onChange, onStart }
     return (
       <ScreenLayout
         footer={<Button onClick={() => onStep('categories')}>{t('ui.newGame')}</Button>}
+        aside={
+          <HowToPlay steps={RULES.map((rule) => ({ text: t(`wouldYouRather.rules.${rule}`) }))} />
+        }
       >
         <GameIntro
           title={
@@ -46,13 +49,13 @@ export function MenuScreen({ step, onStep, bank, categories, onChange, onStart }
           }
           tagline={t('wouldYouRather.tagline')}
         />
-        <HowToPlay steps={RULES.map((rule) => ({ text: t(`wouldYouRather.rules.${rule}`) }))} />
       </ScreenLayout>
     )
   }
 
   return (
     <ScreenLayout
+      width="wide"
       header={
         <StepHeader
           title={t('ui.settings')}

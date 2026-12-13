@@ -67,3 +67,34 @@
     font-size: var(--text-xl);
   }
 }
+
+/*
+ * Desktop, beside the game: one row per player, the name on the left and the score on the
+ * right, sized so that up to twelve players fit the screen's height without scrolling.
+ */
+@media (min-width: 64rem) {
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-2);
+  }
+
+  .side .chip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: clamp(2.5rem, calc((100dvh - 16rem) / var(--count)), 4.5rem);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+
+  .side .name {
+    color: var(--color-text);
+    font-size: var(--text-lg);
+  }
+
+  .side .score {
+    font-size: var(--text-2xl);
+  }
+}

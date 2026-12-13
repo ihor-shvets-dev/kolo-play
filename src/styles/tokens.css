@@ -86,20 +86,23 @@
   --shadow-card: 0 16px 32px -14px rgb(0 0 0 / 0.6);
   --duration-fast: 150ms;
 
-  /* Layout: mobile-first. Game screens stay one centred column; the page around them can widen. */
+  /* Layout: mobile-first. Every screen is one centred column on a phone. */
   --content-max-width: 36rem;
+  --wide-max-width: var(--content-max-width);
   --page-max-width: var(--content-max-width);
   --tap-target: 2.75rem;
 }
 
 /*
- * Desktop and laptops: the page uses the whole screen, and every game screen lays out in
- * columns (see the `min-width: 64rem` blocks in each screen's CSS), so a laptop on the
- * table works as a shared screen. Sheets and dialogs keep a readable width.
+ * Desktop and laptops: screens stay centred and balanced rather than stretched edge to edge.
+ * A setup step is one comfortable column; a screen with two real halves (intro and rules,
+ * a card and its scores) uses the page width; tile pickers sit in between. Sizes are in rem,
+ * so they grow with the root font on big screens (see global.css).
  */
 @media (min-width: 64rem) {
   :root {
-    --content-max-width: 40rem;
-    --page-max-width: 96rem;
+    --content-max-width: 38rem;
+    --wide-max-width: 64rem;
+    --page-max-width: 72rem;
   }
 }
