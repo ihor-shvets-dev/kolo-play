@@ -101,13 +101,9 @@
   --glow-accent: 0 0 0 1px rgb(76 203 122 / 0.35), 0 8px 32px -8px rgb(35 135 74 / 0.5);
   --glow-ambient: rgb(255 90 80 / 0.16);
   --glow-ambient-top: rgb(76 203 122 / 0.18);
-  /* The magnet letters cycle through five colours */
-  --magnet-1: #ff6b5f;
-  --magnet-2: #64a6ff;
-  --magnet-3: #ffc93d;
-  --magnet-4: #4ccb7a;
-  --magnet-5: #b48ef2;
+  /* Keys already tried: green if in the word, red if not; the rest stay gray. */
   --key-hit: #16301f;
+  --key-miss: #3a1614;
 }
 
 /* Who Am I: violet cards with a sunny yellow, like the prototype */

@@ -25,16 +25,16 @@ export function ThemesScreen({ game, inGame, onBack, onOwnWord }: ThemesScreenPr
       width="wide"
       header={
         <StepHeader
-          title={inGame ? t('guessTheWord.themesTitle') : t('ui.settings')}
+          title={inGame ? t('guessTheWord.categoriesTitle') : t('ui.settings')}
           step={inGame ? undefined : { current: 2, total: 2 }}
           onBack={onBack}
         />
       }
       footer={
         <>
-          {empty && <FormError>{t('guessTheWord.noThemes')}</FormError>}
+          {empty && <FormError>{t('guessTheWord.noCategories')}</FormError>}
           <Button disabled={empty} onClick={inGame ? game.play : game.start}>
-            {inGame ? t('guessTheWord.newWord') : t('guessTheWord.players.start')}
+            {inGame ? t('ui.next') : t('guessTheWord.players.start')}
           </Button>
           <Button variant="secondary" onClick={onOwnWord}>
             ✍️ {t('guessTheWord.ownWord.name')}
@@ -43,7 +43,7 @@ export function ThemesScreen({ game, inGame, onBack, onOwnWord }: ThemesScreenPr
       }
     >
       <CategoryPicker
-        title={t('guessTheWord.themesTitle')}
+        title={t('guessTheWord.categoriesTitle')}
         items={THEMES.map((theme) => ({
           id: theme,
           name: t(`guessTheWord.themes.${theme}`),

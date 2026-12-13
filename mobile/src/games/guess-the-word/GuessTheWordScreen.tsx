@@ -68,7 +68,15 @@ export function GuessTheWordScreen() {
         <ThemesScreen
           game={game}
           inGame={inGame}
-          onBack={inGame && round ? game.closeMenu : () => setStep('players')}
+          onBack={
+            inGame && round
+              ? game.closeMenu
+              : () => {
+                  // No word on the table (a new game, or after a reload): back to the players.
+                  if (inGame) game.changePlayers()
+                  setStep('players')
+                }
+          }
           onOwnWord={() => setSheet('own')}
         />
         {ownWordSheet}
@@ -85,7 +93,7 @@ export function GuessTheWordScreen() {
         onAward={() => setSheet('award')}
       />
       {ownWordSheet}
-      {sheet === 'host' && <HostSheet game={game} round={round} onClose={() => setSheet(null)} />}
+      {sheet === 'host' && <HostSheet round={round} onClose={() => setSheet(null)} />}
       {sheet === 'award' && (
         <PickPlayerSheet
           title={t('guessTheWord.players.whoGuessed')}
@@ -165,16 +173,16 @@ function ThemesScreen({ game, inGame, onBack, onOwnWord }: ThemesScreenProps) {
     <ScreenLayout
       header={
         <StepHeader
-          title={inGame ? t('guessTheWord.themesTitle') : t('ui.settings')}
+          title={inGame ? t('guessTheWord.categoriesTitle') : t('ui.settings')}
           step={inGame ? undefined : { current: 2, total: 2 }}
           onBack={onBack}
         />
       }
       footer={
         <>
-          {empty && <FormError>{t('guessTheWord.noThemes')}</FormError>}
+          {empty && <FormError>{t('guessTheWord.noCategories')}</FormError>}
           <Button
-            label={inGame ? t('guessTheWord.newWord') : t('guessTheWord.players.start')}
+            label={inGame ? t('ui.next') : t('guessTheWord.players.start')}
             disabled={empty}
             onPress={inGame ? game.play : game.start}
           />
@@ -187,7 +195,7 @@ function ThemesScreen({ game, inGame, onBack, onOwnWord }: ThemesScreenProps) {
       }
     >
       <CategoryPicker
-        title={t('guessTheWord.themesTitle')}
+        title={t('guessTheWord.categoriesTitle')}
         items={THEMES.map((theme) => ({
           id: theme,
           name: t(`guessTheWord.themes.${theme}`),

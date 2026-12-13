@@ -36,14 +36,14 @@ describe('GuessTheWordPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Імена гравців мають бути різними.')
   })
 
-  it('deals a word from a theme', async () => {
+  it('deals a word from a category', async () => {
     const { user } = await openMenu()
 
     await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
     await user.click(screen.getByRole('button', { name: /Тварини/ }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 
-    expect(screen.getByText(/Тема:/)).toHaveTextContent('Тема: Тварини')
+    expect(screen.getByText(/Категорія:/)).toHaveTextContent('Категорія: Тварини')
     expect(
       within(screen.getByRole('group', { name: 'Літери' })).getAllByRole('button'),
     ).toHaveLength(33)
@@ -68,12 +68,19 @@ describe('GuessTheWordPage', () => {
     expect(screen.getByRole('heading', { name: 'Без жодної помилки!' })).toBeInTheDocument()
   })
 
-  it('lets the host open the whole word', async () => {
+  it('opens the whole word when the table names it, then asks who guessed', async () => {
     const { user } = await playOwnWord('кіт')
-    await user.click(screen.getByRole('button', { name: 'Ведучому' }))
-    await user.click(screen.getByRole('button', { name: 'Вгадали все слово' }))
+    await user.click(screen.getByRole('button', { name: 'Вгадали' }))
 
     expect(screen.getByRole('heading', { name: 'Вгадали все слово!' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Хто вгадав?' })).toBeInTheDocument()
+  })
+
+  it('switches categories mid-game and comes back to the same word', async () => {
+    const { user } = await playOwnWord('кіт')
+    await user.click(screen.getByRole('button', { name: 'Категорії' }))
+    await user.click(screen.getByRole('button', { name: 'Назад' }))
+    expect(screen.getByRole('group', { name: 'Літери' })).toBeInTheDocument()
   })
 
   it('gives a point to whoever guessed, then ends on the winner', async () => {
@@ -93,6 +100,10 @@ describe('GuessTheWordPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Ще раз із тими ж гравцями' }))
     expect(screen.getByRole('button', { name: /Тварини/ })).toBeInTheDocument()
+
+    // No word on the table yet, so back goes to the players.
+    await user.click(screen.getByRole('button', { name: 'Назад' }))
+    expect(screen.getByRole('heading', { name: 'Хто грає?' })).toBeInTheDocument()
   })
 
   it('rejects own words that are too short or have other characters', async () => {

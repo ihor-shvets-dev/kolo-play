@@ -4,7 +4,6 @@ import { isLetter, letterCount, type Round } from '@shared/games/guess-the-word/
 import { Button } from '@/components/Button/Button'
 import { Screen } from '@/components/Screen/Screen'
 import { ScoreBoard } from '@/components/ScoreBoard/ScoreBoard'
-import { MAGNETS } from '@/theme/gameThemes'
 import { useGameTheme } from '@/theme/themeContext'
 import { colors, radius, space, tapTarget, text } from '@/theme/tokens'
 import type { GuessTheWord } from './useGuessTheWord'
@@ -82,7 +81,7 @@ export function GameScreen({ game, round, onHost, onAward }: GameScreenProps) {
                     style={[
                       styles.key,
                       hit && { backgroundColor: theme.cardDeep },
-                      miss && styles.keyMiss,
+                      miss && [styles.keyMiss, { borderColor: theme.accent2 }],
                     ]}
                   >
                     <Text
@@ -105,25 +104,37 @@ export function GameScreen({ game, round, onHost, onAward }: GameScreenProps) {
       <View style={styles.actions}>
         <View style={styles.action}>
           <Button
-            label={t('guessTheWord.themesTitle')}
+            label={t('guessTheWord.categoriesTitle')}
             variant="secondary"
             onPress={game.openMenu}
           />
         </View>
         <View style={styles.action}>
-          <Button label={t('guessTheWord.newWord')} variant="secondary" onPress={game.play} />
+          <Button label={t('ui.next')} variant="secondary" onPress={game.play} />
         </View>
+        {!round.over && (
+          <View style={styles.action}>
+            <Button
+              label={t('guessTheWord.guessed')}
+              onPress={() => {
+                game.guessWhole()
+                onAward()
+              }}
+            />
+          </View>
+        )}
       </View>
     </Screen>
   )
 }
 
-/** The word as slots. Each word of a phrase stays on one line; letters get the magnet colours. */
+/** The word as slots. Each word of a phrase stays on one line; guessed letters are green. */
 function Word({ round, game }: { round: Round; game: GuessTheWord }) {
+  const theme = useGameTheme()
   const groups = round.word.split(' ')
   const longest = Math.max(...groups.map((group) => group.length))
   const size = Math.min(40, Math.floor(330 / Math.max(longest, 6)) - 4)
-  // Where each word starts in the phrase (+1 for the space), so magnet colours run on across words.
+  // Where each word starts in the phrase (+1 for the space), for stable keys.
   const starts = groups.map((_, index) =>
     groups.slice(0, index).reduce((sum, group) => sum + group.length + 1, 0),
   )
@@ -142,7 +153,7 @@ function Word({ round, game }: { round: Round; game: GuessTheWord }) {
             }
             const guessed = round.guessed.includes(char)
             const open = guessed || round.whole
-            const color = guessed ? MAGNETS[at % MAGNETS.length] : colors.textMuted
+            const color = guessed ? theme.accent : colors.textMuted
             return (
               <View
                 key={at}
@@ -225,7 +236,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.surfaceRaised,
   },
-  keyMiss: { opacity: 0.4 },
+  keyMiss: { backgroundColor: colors.surface, borderWidth: 1 },
   keyLabel: { color: colors.text, fontSize: text.md, fontWeight: '800' },
   result: { gap: space[2] },
   resultTitle: { color: colors.text, fontSize: text.xl, fontWeight: '900', textAlign: 'center' },
