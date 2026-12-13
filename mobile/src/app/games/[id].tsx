@@ -1,13 +1,14 @@
-import { Redirect, Stack, useLocalSearchParams } from 'expo-router'
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { findGame } from '@shared/games/registry'
+import { GameHeader } from '@/components/GameHeader/GameHeader'
 import { GAME_SCREENS } from '@/games/screens'
 import { GameThemeProvider } from '@/theme/GameThemeContext'
-import { gameTheme } from '@/theme/gameThemes'
 
 /** `/games/<id>`: the game's screen in its own colours, like the web's `GamePage`. */
 export default function GameRoute() {
   const { t } = useTranslation()
+  const router = useRouter()
   const { id } = useLocalSearchParams<{ id: string }>()
   const game = findGame(id)
   if (!game) return <Redirect href="/" />
@@ -16,11 +17,9 @@ export default function GameRoute() {
 
   return (
     <GameThemeProvider game={game.id}>
-      <Stack.Screen
-        options={{
-          title: t(`games.${game.id}.name`),
-          headerTintColor: gameTheme(game.id).accent,
-        }}
+      <GameHeader
+        title={t(`games.${game.id}.name`)}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       />
       <GameScreen />
     </GameThemeProvider>

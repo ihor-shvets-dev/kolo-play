@@ -39,6 +39,16 @@ describe('number pad', () => {
     expect(formatInput('1234.', 'uk')).toBe('1\u00a0234,')
   })
 
+  it('formats typed input without formatToParts, which the phone app engine lacks', () => {
+    const original = Intl.NumberFormat.prototype.formatToParts
+    Reflect.deleteProperty(Intl.NumberFormat.prototype, 'formatToParts')
+    try {
+      expect(formatInput('1234.5', 'uk')).toBe('1\u00a0234,5')
+    } finally {
+      Intl.NumberFormat.prototype.formatToParts = original
+    }
+  })
+
   it('formats final numbers with a real minus sign', () => {
     expect(formatNumber(-273.15, 'en')).toBe('−273.15')
     expect(formatNumber(299792, 'en')).toBe('299,792')

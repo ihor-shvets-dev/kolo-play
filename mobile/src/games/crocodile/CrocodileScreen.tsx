@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native'
 import { LEVELS, MIN_PLAYERS } from '@shared/games/crocodile/crocodile'
 import { MAX_PLAYERS, type PlayersError } from '@shared/players/players'
 import { Button } from '@/components/Button/Button'
+import { useCardFlip } from '@/components/FlipCard/useCardFlip'
 import { GameResults } from '@/components/GameResults/GameResults'
 import { FormError } from '@/components/FormError/FormError'
 import { GameIntro } from '@/components/GameIntro/GameIntro'
@@ -116,6 +117,8 @@ function PlayScreen({ game }: { game: Crocodile }) {
   const [picking, setPicking] = useState(false)
   const { level, current, players, actor } = game.state
   const isOpen = current !== null
+  // The card turns over like on the web; `shown` is the word on its face right now.
+  const { face: shown, style: flip } = useCardFlip(current)
 
   return (
     <Screen>
@@ -140,36 +143,38 @@ function PlayScreen({ game }: { game: Crocodile }) {
 
       <Text style={styles.actor}>{t('crocodile.actor', { name: players[actor]?.name ?? '' })}</Text>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={
-          isOpen
-            ? t('crocodile.card.wordLabel', { word: current })
-            : t('crocodile.card.closedLabel')
-        }
-        accessibilityLiveRegion="polite"
-        onPress={game.reveal}
-        style={[styles.card, { backgroundColor: isOpen ? theme.cardDeep : theme.card }]}
-      >
-        {isOpen ? (
-          <>
-            <Text style={styles.levelName}>{t(`crocodile.levelName.${level}`)}</Text>
-            <Text
-              style={[styles.word, { fontSize: wordSize(current) }]}
-              adjustsFontSizeToFit
-              numberOfLines={3}
-            >
-              {current}
-            </Text>
-          </>
-        ) : (
-          <>
-            <Text style={styles.croc}>🐊</Text>
-            <Text style={styles.hint}>{t('crocodile.card.hint')}</Text>
-            <Text style={styles.note}>{t('crocodile.card.note')}</Text>
-          </>
-        )}
-      </Pressable>
+      <Animated.View style={[styles.cardSlot, flip]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            shown !== null
+              ? t('crocodile.card.wordLabel', { word: shown })
+              : t('crocodile.card.closedLabel')
+          }
+          accessibilityLiveRegion="polite"
+          onPress={game.reveal}
+          style={[styles.card, { backgroundColor: shown !== null ? theme.cardDeep : theme.card }]}
+        >
+          {shown !== null ? (
+            <>
+              <Text style={styles.levelName}>{t(`crocodile.levelName.${level}`)}</Text>
+              <Text
+                style={[styles.word, { fontSize: wordSize(shown) }]}
+                adjustsFontSizeToFit
+                numberOfLines={3}
+              >
+                {shown}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.croc}>🐊</Text>
+              <Text style={styles.hint}>{t('crocodile.card.hint')}</Text>
+              <Text style={styles.note}>{t('crocodile.card.note')}</Text>
+            </>
+          )}
+        </Pressable>
+      </Animated.View>
 
       <View style={styles.actions}>
         {isOpen && (
@@ -224,6 +229,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   levelLabel: { color: colors.textMuted, fontSize: text.sm, fontWeight: '700' },
+  cardSlot: { flex: 1 },
   card: {
     flex: 1,
     borderRadius: radius.card,

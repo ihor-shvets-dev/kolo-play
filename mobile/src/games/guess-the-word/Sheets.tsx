@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { BottomSheet } from '@/components/BottomSheet/BottomSheet'
 import {
   checkOwnWord,
   MAX_OWN_LENGTH,
@@ -23,17 +24,13 @@ function Sheet({
   onClose: () => void
 }) {
   return (
-    <Modal transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet} accessibilityViewIsModal>
-          <Text accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
-          <Text style={styles.muted}>{lead}</Text>
-          {children}
-        </View>
-      </View>
-    </Modal>
+    <BottomSheet onClose={onClose} style={styles.sheet}>
+      <Text accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
+      <Text style={styles.muted}>{lead}</Text>
+      {children}
+    </BottomSheet>
   )
 }
 
@@ -122,7 +119,6 @@ export function HostSheet({ round, onClose }: { round: Round; onClose: () => voi
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0, 0, 0, 0.6)' },
   sheet: {
     gap: space[3],
     padding: space[4],
