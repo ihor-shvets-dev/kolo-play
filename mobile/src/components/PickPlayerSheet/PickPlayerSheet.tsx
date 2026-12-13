@@ -5,6 +5,8 @@ import { colors, playerColor, radius, space, tapTarget, text } from '@/theme/tok
 
 interface PickPlayerSheetProps {
   title: string
+  /** A line under the title, e.g. the round's letter and category. */
+  text?: string
   players: readonly { name: string }[]
   /** A player who can't be picked, such as the one acting. */
   exclude?: number
@@ -15,6 +17,7 @@ interface PickPlayerSheetProps {
 /** A bottom sheet that asks which player scored. */
 export function PickPlayerSheet({
   title,
+  text: note,
   players,
   exclude,
   onPick,
@@ -28,6 +31,7 @@ export function PickPlayerSheet({
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
+          {note && <Text style={styles.note}>{note}</Text>}
           {players.map((player, index) =>
             index === exclude ? null : (
               <Pressable
@@ -68,6 +72,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
+  note: { color: colors.textMuted, fontSize: text.sm, marginBottom: space[2] },
   dot: { width: 12, height: 12, borderRadius: radius.full },
   name: { color: colors.text, fontSize: text.md, fontWeight: '600' },
 })
