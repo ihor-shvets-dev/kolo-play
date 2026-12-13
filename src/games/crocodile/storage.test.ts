@@ -20,10 +20,20 @@ describe('crocodile storage', () => {
       { name: 'Bo', score: 0 },
       { name: 'Cy', score: 1 },
     ]
-    const state = { phase: 'play' as const, level: 'hard' as const, players, actor: 2 }
+    const state = {
+      mode: 'players' as const,
+      phase: 'play' as const,
+      difficulty: 'mix' as const,
+      players,
+      actor: 2,
+    }
     saveCrocodile({ ...state, current: 'echo', decks: { hard: ['ghost'] } }, storage)
 
     expect(loadCrocodile(storage)).toEqual({ ...state, current: null, decks: { hard: ['ghost'] } })
+  })
+
+  it('reads the difficulty from older saves', () => {
+    expect(loadCrocodile(memoryStorage('{"level":"hard"}')).difficulty).toBe('hard')
   })
 
   it('goes back to setup when the saved players do not check out', () => {

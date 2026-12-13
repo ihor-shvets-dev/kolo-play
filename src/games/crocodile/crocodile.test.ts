@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   changePlayers,
-  chooseLevel,
   endGame,
   initialState,
   LEVELS,
   markGuessed,
   playAgain,
   reveal,
+  setDifficulty,
+  setMode,
   skip,
   startGame,
   type WordList,
@@ -23,8 +24,13 @@ const words: WordList = {
 const first = () => 0
 
 describe('crocodile rules', () => {
-  it('starts on player setup, face down, at the easy level', () => {
-    expect(initialState).toMatchObject({ phase: 'setup', level: 'easy', current: null })
+  it('starts on player setup, face down, with easy words and no teams', () => {
+    expect(initialState).toMatchObject({
+      mode: 'players',
+      phase: 'setup',
+      difficulty: 'easy',
+      current: null,
+    })
   })
 
   it('starts a game with everyone on zero and the first player acting', () => {
@@ -95,18 +101,23 @@ describe('crocodile rules', () => {
     expect(changePlayers(over).phase).toBe('setup')
   })
 
-  it('draws from the new level when the level changes on an open card', () => {
-    const state = chooseLevel(reveal(initialState, words, first), 'hard', words, first)
-
-    expect(state.level).toBe('hard')
+  it('draws from the chosen difficulty', () => {
+    const state = reveal(setDifficulty(initialState, 'hard'), words, first)
     expect(state.current).toBe('echo')
   })
 
-  it('keeps the card face down when the level changes on a closed card', () => {
-    const state = chooseLevel(initialState, 'medium', words, first)
+  it('mixes every level in one deck', () => {
+    let state = setDifficulty(initialState, 'mix')
+    const seen = new Set<string | null>()
+    for (let draw = 0; draw < 5; draw++) {
+      state = skip(state, words, first)
+      seen.add(state.current)
+    }
+    expect([...seen].sort()).toEqual(['cat', 'dog', 'echo', 'fish', 'pilot'])
+  })
 
-    expect(state.level).toBe('medium')
-    expect(state.current).toBeNull()
+  it('switches between players and teams', () => {
+    expect(setMode(initialState, 'teams').mode).toBe('teams')
   })
 
   it('ignores leftover words from another language', () => {

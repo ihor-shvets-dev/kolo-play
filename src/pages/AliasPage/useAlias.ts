@@ -21,28 +21,36 @@ import {
 } from '../../games/alias/alias'
 import { loadAlias, saveAlias, type Saved, type SetupStep } from '../../games/alias/storage'
 import { TEAM_NAMES } from '../../games/alias/teamNames'
-import { WORDS } from '../../games/alias/words'
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../../i18n/language'
+import { ALIAS, type TeamGame } from '../../games/alias/teamGame'
 
 /**
  * Connects the pure Alias rules to React state, the UI language and local
  * storage. The round being played is kept in memory only: after a reload the
- * same team starts its turn again.
+ * same team starts its turn again. `config` picks the words and wording, so
+ * Crocodile's team mode can play the same rounds.
  */
-export function useAlias() {
+export function useAlias(config: TeamGame = ALIAS) {
   const { t, i18n } = useTranslation()
   const language = isSupportedLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE
-  const words = WORDS[language]
+  const words = config.words[language]
   const teamNames = TEAM_NAMES[language]
   const [saved, setSaved] = useState<Saved>(() =>
-    loadAlias(teamNames.slice(0, MIN_TEAMS).map((name, color) => ({ name, color }))),
+    loadAlias(
+      teamNames.slice(0, MIN_TEAMS).map((name, color) => ({ name, color })),
+      globalThis.localStorage,
+      config.storageKey,
+    ),
   )
   const [round, setRound] = useState<Round | null>(null)
   const { game } = saved
   // Stable, so the round clock can depend on it without restarting every render.
   const onTimeUp = useCallback(() => setRound((current) => current && timeUp(current)), [])
 
-  useEffect(() => saveAlias(saved), [saved])
+  useEffect(
+    () => saveAlias(saved, globalThis.localStorage, config.storageKey),
+    [saved, config.storageKey],
+  )
 
   const defaultName = (number: number) => t('alias.teams.placeholder', { number })
   const update = (patch: Partial<Saved>) => setSaved((current) => ({ ...current, ...patch }))
@@ -50,6 +58,7 @@ export function useAlias() {
 
   return {
     ...saved,
+    config,
     round,
     goTo: (step: SetupStep) => update({ step }),
     updateSettings: (patch: Partial<Settings>) =>

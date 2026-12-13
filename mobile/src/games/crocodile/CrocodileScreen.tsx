@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native'
-import { LEVELS, MIN_PLAYERS } from '@shared/games/crocodile/crocodile'
+import { DIFFICULTIES, MIN_PLAYERS, type Mode } from '@shared/games/crocodile/crocodile'
+import { CROCODILE_TEAMS } from '@shared/games/alias/teamGame'
 import { MAX_PLAYERS, type PlayersError } from '@shared/players/players'
 import { Button } from '@/components/Button/Button'
 import { useCardFlip } from '@/components/FlipCard/useCardFlip'
@@ -9,17 +10,27 @@ import { GameResults } from '@/components/GameResults/GameResults'
 import { FormError } from '@/components/FormError/FormError'
 import { GameIntro } from '@/components/GameIntro/GameIntro'
 import { HowToPlay } from '@/components/HowToPlay/HowToPlay'
+import { ModePicker } from '@/components/ModePicker/ModePicker'
+import { OptionGroup } from '@/components/OptionGroup/OptionGroup'
 import { PickPlayerSheet } from '@/components/PickPlayerSheet/PickPlayerSheet'
 import { PlayerList } from '@/components/PlayerList/PlayerList'
 import { Screen } from '@/components/Screen/Screen'
 import { ScreenLayout } from '@/components/ScreenLayout/ScreenLayout'
+import { SettingsSection } from '@/components/SettingsSection/SettingsSection'
 import { StepHeader } from '@/components/StepHeader/StepHeader'
+import { TeamRounds } from '../alias/AliasScreen'
+import { useAlias } from '../alias/useAlias'
 import { useCrocodile, type Crocodile } from './useCrocodile'
 import { gameTheme } from '@/theme/gameThemes'
 import { colors, radius, space, tapTarget, text } from '@/theme/tokens'
 
 const theme = gameTheme('crocodile')
 const RULES = ['act', 'guess', 'skip'] as const
+const TEAM_RULES = ['teams', 'act', 'clock', 'win'] as const
+const MODES = [
+  { value: 'players', emoji: '🎭' },
+  { value: 'teams', emoji: '⏱️' },
+] as const satisfies readonly { value: Mode; emoji: string }[]
 
 /** Long words get a smaller font so they always fit on the card. */
 function wordSize(word: string): number {
@@ -29,11 +40,16 @@ function wordSize(word: string): number {
   return 26
 }
 
-type SetupStep = 'intro' | 'players'
+type SetupStep = 'intro' | 'players' | 'settings'
 
+/**
+ * Crocodile: act out the word without a sound. Everyone for themselves (whoever
+ * guesses acts next), or in teams against the clock, which plays Alias's rounds.
+ */
 export function CrocodileScreen() {
   const game = useCrocodile()
   const [step, setStep] = useState<SetupStep>('intro')
+  if (game.state.mode === 'teams') return <TeamsGame game={game} />
   if (game.state.phase === 'setup') return <SetupScreen game={game} step={step} onStep={setStep} />
   if (game.state.phase === 'over') {
     const changePlayers = () => {
@@ -51,16 +67,99 @@ interface SetupScreenProps {
   onStep: (step: SetupStep) => void
 }
 
-/** The opening screen with the rules, then a separate step for the players. */
+function TeamsGame({ game }: { game: Crocodile }) {
+  const { t } = useTranslation()
+  const alias = useAlias(CROCODILE_TEAMS)
+  return (
+    <TeamRounds
+      alias={alias}
+      home={
+        <>
+          <Intro game={game} />
+          <HowToPlay
+            defaultOpen
+            steps={TEAM_RULES.map((rule) => t(`crocodile.teamRules.${rule}`))}
+          />
+        </>
+      }
+    />
+  )
+}
+
+/** The title and the choice between playing alone or in teams. */
+function Intro({ game }: { game: Crocodile }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <GameIntro art="🐊" title={t('games.crocodile.name')} />
+      <ModePicker
+        label={t('crocodile.modeLabel')}
+        value={game.state.mode}
+        modes={MODES.map(({ value, emoji }) => ({
+          value,
+          emoji,
+          title: t(`crocodile.modes.${value}.title`),
+          description: t(`crocodile.modes.${value}.description`),
+        }))}
+        onChange={game.setMode}
+      />
+    </>
+  )
+}
+
+/** The opening screen with the rules, then the players, then the word difficulty. */
 function SetupScreen({ game, step, onStep }: SetupScreenProps) {
   const { t } = useTranslation()
   const [error, setError] = useState<PlayersError | null>(null)
+  const errorText = error && (
+    <FormError>{t(`players.errors.${error}`, { max: MAX_PLAYERS })}</FormError>
+  )
 
   if (step === 'intro') {
     return (
       <ScreenLayout footer={<Button label={t('ui.newGame')} onPress={() => onStep('players')} />}>
-        <GameIntro art="🐊" title={t('games.crocodile.name')} />
+        <Intro game={game} />
         <HowToPlay defaultOpen steps={RULES.map((rule) => t(`crocodile.rules.${rule}`))} />
+      </ScreenLayout>
+    )
+  }
+
+  if (step === 'settings') {
+    return (
+      <ScreenLayout
+        header={
+          <StepHeader
+            title={t('ui.settings')}
+            step={{ current: 2, total: 2 }}
+            onBack={() => onStep('players')}
+          />
+        }
+        footer={
+          <>
+            {errorText}
+            <Button
+              label={t('crocodile.setup.start')}
+              onPress={() => {
+                const playersError = game.start()
+                setError(playersError)
+                if (playersError) onStep('players')
+              }}
+            />
+          </>
+        }
+      >
+        <SettingsSection title={t('crocodile.difficulty')}>
+          <OptionGroup
+            label={t('crocodile.difficulty')}
+            value={game.state.difficulty}
+            options={DIFFICULTIES.map((difficulty) => ({
+              value: difficulty,
+              label: t(`crocodile.difficulties.${difficulty}.name`),
+              note: t(`crocodile.difficulties.${difficulty}.example`),
+            }))}
+            onChange={game.setDifficulty}
+          />
+        </SettingsSection>
       </ScreenLayout>
     )
   }
@@ -70,14 +169,21 @@ function SetupScreen({ game, step, onStep }: SetupScreenProps) {
       header={
         <StepHeader
           title={t('ui.players')}
-          step={{ current: 1, total: 1 }}
+          step={{ current: 1, total: 2 }}
           onBack={() => onStep('intro')}
         />
       }
       footer={
         <>
-          {error && <FormError>{t(`players.errors.${error}`, { max: MAX_PLAYERS })}</FormError>}
-          <Button label={t('crocodile.setup.start')} onPress={() => setError(game.start())} />
+          {errorText}
+          <Button
+            label={t('ui.next')}
+            onPress={() => {
+              const playersError = game.checkPlayers()
+              setError(playersError)
+              if (!playersError) onStep('settings')
+            }}
+          />
         </>
       }
     >
@@ -115,32 +221,14 @@ function ResultsScreen({
 function PlayScreen({ game }: { game: Crocodile }) {
   const { t } = useTranslation()
   const [picking, setPicking] = useState(false)
-  const { level, current, players, actor } = game.state
+  const { current, players, actor } = game.state
+  const { level } = game
   const isOpen = current !== null
   // The card turns over like on the web; `shown` is the word on its face right now.
   const { face: shown, style: flip } = useCardFlip(current)
 
   return (
     <Screen>
-      <View style={styles.levels} accessibilityLabel={t('crocodile.levels.label')}>
-        {LEVELS.map((option) => {
-          const selected = option === level
-          return (
-            <Pressable
-              key={option}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              onPress={() => game.chooseLevel(option)}
-              style={[styles.level, selected && { backgroundColor: theme.accent }]}
-            >
-              <Text style={[styles.levelLabel, selected && { color: theme.onAccent }]}>
-                {t(`crocodile.levels.${option}`)}
-              </Text>
-            </Pressable>
-          )
-        })}
-      </View>
-
       <Text style={styles.actor}>{t('crocodile.actor', { name: players[actor]?.name ?? '' })}</Text>
 
       <Animated.View style={[styles.cardSlot, flip]}>
@@ -157,7 +245,7 @@ function PlayScreen({ game }: { game: Crocodile }) {
         >
           {shown !== null ? (
             <>
-              <Text style={styles.levelName}>{t(`crocodile.levelName.${level}`)}</Text>
+              {level && <Text style={styles.levelName}>{t(`crocodile.levelName.${level}`)}</Text>}
               <Text
                 style={[styles.word, { fontSize: wordSize(shown) }]}
                 adjustsFontSizeToFit
@@ -214,21 +302,6 @@ function PlayScreen({ game }: { game: Crocodile }) {
 
 const styles = StyleSheet.create({
   actor: { color: theme.accent, fontSize: text.md, fontWeight: '700', textAlign: 'center' },
-  levels: {
-    flexDirection: 'row',
-    padding: space[1],
-    gap: space[1],
-    borderRadius: radius.full,
-    backgroundColor: colors.surface,
-  },
-  level: {
-    flex: 1,
-    minHeight: tapTarget,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  levelLabel: { color: colors.textMuted, fontSize: text.sm, fontWeight: '700' },
   cardSlot: { flex: 1 },
   card: {
     flex: 1,

@@ -20,29 +20,37 @@ import {
   type Settings,
 } from '@shared/games/alias/alias'
 import { loadAlias, saveAlias, type Saved, type SetupStep } from '@shared/games/alias/storage'
+import { ALIAS, type TeamGame } from '@shared/games/alias/teamGame'
 import { TEAM_NAMES } from '@shared/games/alias/teamNames'
-import { WORDS } from '@shared/games/alias/words'
 import { useLanguage } from '@/i18n/useLanguage'
 
 /**
  * Connects the shared Alias rules to React state, the UI language and storage.
  * The round being played is kept in memory only: after a restart the same
- * team starts its turn again.
+ * team starts its turn again. `config` picks the words and wording, so
+ * Crocodile's team mode can play the same rounds.
  */
-export function useAlias() {
+export function useAlias(config: TeamGame = ALIAS) {
   const { t } = useTranslation()
   const language = useLanguage()
-  const words = WORDS[language]
+  const words = config.words[language]
   const teamNames = TEAM_NAMES[language]
   const [saved, setSaved] = useState<Saved>(() =>
-    loadAlias(teamNames.slice(0, MIN_TEAMS).map((name, color) => ({ name, color }))),
+    loadAlias(
+      teamNames.slice(0, MIN_TEAMS).map((name, color) => ({ name, color })),
+      globalThis.localStorage,
+      config.storageKey,
+    ),
   )
   const [round, setRound] = useState<Round | null>(null)
   const { game } = saved
   // Stable, so the round clock can depend on it without restarting every render.
   const onTimeUp = useCallback(() => setRound((current) => current && timeUp(current)), [])
 
-  useEffect(() => saveAlias(saved), [saved])
+  useEffect(
+    () => saveAlias(saved, globalThis.localStorage, config.storageKey),
+    [saved, config.storageKey],
+  )
 
   const defaultName = (number: number) => t('alias.teams.placeholder', { number })
   const update = (patch: Partial<Saved>) => setSaved((current) => ({ ...current, ...patch }))
@@ -50,6 +58,7 @@ export function useAlias() {
 
   return {
     ...saved,
+    config,
     round,
     goTo: (step: SetupStep) => update({ step }),
     updateSettings: (patch: Partial<Settings>) =>

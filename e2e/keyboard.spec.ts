@@ -15,6 +15,7 @@ test('crocodile: open a card and score it with the keyboard', async ({ page }) =
   await page.goto('/games/crocodile')
   await page.getByRole('button', { name: 'Нова гра' }).click()
   await addPlayers(page)
+  await page.getByRole('button', { name: 'Далі' }).click()
   await page.getByRole('button', { name: 'Почати гру' }).click()
   await expect(page.getByRole('button', { name: /Закрита картка/ })).toBeVisible()
 

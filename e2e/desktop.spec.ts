@@ -85,7 +85,8 @@ test.describe('desktop', () => {
   })
 
   test('crocodile: the card is in the middle, the scores beside it', async ({ page }) => {
-    await startWithPlayers(page, 'crocodile', 'Почати гру')
+    await startWithPlayers(page, 'crocodile', 'Далі')
+    await page.getByRole('button', { name: 'Почати гру' }).click()
     await page.getByRole('button', { name: /Закрита картка/ }).click()
 
     const card = await box(page.getByRole('button', { name: /^Слово: / }))

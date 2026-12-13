@@ -183,7 +183,7 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
 
   return (
     <section className={styles.play}>
-      <h1 className={styles.srOnly}>{t('games.alias.name')}</h1>
+      <h1 className={styles.srOnly}>{t(`games.${alias.config.id}.name`)}</h1>
       <div className={styles.playTop}>
         <button
           type="button"
@@ -277,7 +277,7 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
           <p key={count} className={styles.count} aria-live="assertive">
             {count}
           </p>
-          <p className={styles.muted}>{t('alias.play.explainingTeam', { team: team?.name })}</p>
+          <p className={styles.muted}>{t(alias.config.text.turnTeam, { team: team?.name })}</p>
         </div>
       )}
       {paused && (
