@@ -35,7 +35,7 @@ npm run build        # production build with service worker
 - `src/games/registry.ts` is the game catalogue. Game ids are kebab-case and double as
   URL slugs (`/games/whos-closer`) and translation keys (`games.whos-closer.name`).
 - `mobile/` is the Expo (React Native) app. It imports shared code from `src/` as
-  `@shared/*` (see `docs/mobile-app.md`), so files under `src/games/` and
+  `@shared/*` (see `docs/mobile-app.md`), so files under `src/games/`, `src/layout/` and
   `src/i18n/locales/` must stay free of React, the DOM and npm imports. Run
   `npm run check` inside `mobile/` when you touch it or shared code.
 - `src/i18n/` holds i18next setup. `locales/en.ts` is the source of truth for keys; other

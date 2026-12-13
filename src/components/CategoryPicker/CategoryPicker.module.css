@@ -13,10 +13,44 @@
   cursor: pointer;
 }
 
+/*
+ * The grid picks how many tiles go in a row from the card's own width, so it works
+ * full-width and in a half column alike. Each --columns-N (set by CategoryPicker) is the
+ * balanced count when at most N tiles fit: a tile needs about 10rem.
+ */
+.picker {
+  container-type: inline-size;
+}
+
 .grid {
+  --columns: var(--columns-2);
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: var(--space-2);
+}
+
+@container (min-width: 31rem) {
+  .grid {
+    --columns: var(--columns-3);
+  }
+}
+
+@container (min-width: 41.5rem) {
+  .grid {
+    --columns: var(--columns-4);
+  }
+}
+
+@container (min-width: 52rem) {
+  .grid {
+    --columns: var(--columns-5);
+  }
+}
+
+@container (min-width: 62.5rem) {
+  .grid {
+    --columns: var(--columns-6);
+  }
 }
 
 .tile {
@@ -63,4 +97,15 @@
   font-size: var(--text-sm);
   font-weight: 700;
   line-height: 1.25;
+}
+
+/* Desktop: the card is only as wide as its balanced rows need, centred. */
+@media (min-width: 64rem) {
+  .picker {
+    width: 100%;
+    max-width: calc(
+      var(--columns-6) * 11rem + (var(--columns-6) - 1) * var(--space-2) + 2 * var(--space-4) + 2px
+    );
+    margin-inline: auto;
+  }
 }
