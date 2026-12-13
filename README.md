@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <a href="https://kolo-play.ihor-shvets-dev.workers.dev/"><strong>Play it in your browser</strong></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/home-uk.png" alt="Home screen in Ukrainian" width="260" />
   &nbsp;&nbsp;
   <img src="docs/screenshots/game-en.png" alt="Game screen in English" width="260" />
@@ -99,5 +103,5 @@ sitting around a fire with friends. All colors, spacing and type sizes are token
 - [ ] Crocodile
 - [ ] Who's Closer
 - [ ] Spy
-- [ ] Deploy the web app (Cloudflare Workers, steps in [docs/deploy.md](docs/deploy.md))
+- [x] Deploy the web app on Cloudflare Workers ([docs/deploy.md](docs/deploy.md))
 - [ ] React Native / Expo app (started in [`mobile/`](mobile/), plan in [docs/mobile-app.md](docs/mobile-app.md))
