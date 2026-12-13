@@ -4,15 +4,17 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native'
 import {
   back,
   currentQuestion,
+  finish,
   pick,
   skip,
+  turnPlayer,
   type Game,
   type Side,
 } from '@shared/games/would-you-rather/wouldYouRather'
 import { Screen } from '@/components/Screen/Screen'
 import { feedback } from '@/feedback/feedback'
 import { useGameTheme } from '@/theme/themeContext'
-import { colors, radius, space, tapTarget, text } from '@/theme/tokens'
+import { colors, playerColor, radius, space, tapTarget, text } from '@/theme/tokens'
 
 /** How long the picked half grows before the next question. */
 const PICK_MS = 560
@@ -32,8 +34,9 @@ interface PlayScreenProps {
 }
 
 /**
- * One question at a time: the screen splits into two halves, each a big
- * button. The picked half grows, the other fades, then the next question shows.
+ * One question at a time, one player at a time: the screen splits into two
+ * halves, each a big button. The picked half grows, the other fades, then the
+ * next player (or question) gets the screen.
  */
 export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
   const { t } = useTranslation()
@@ -42,6 +45,9 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
   // 0 is even, 1 means the top half won, -1 the bottom one.
   const [grow] = useState(() => new Animated.Value(0))
   const question = currentQuestion(game)
+  const player = turnPlayer(game)
+  const turn = `${game.index}-${game.picks.length}`
+  const first = game.index === 0 && game.picks.length === 0
 
   useEffect(() => {
     if (picked === null) return
@@ -67,6 +73,7 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
   }
   const onSkip = () => picked === null && onChange(skip(game))
   const onBack = () => picked === null && onChange(back(game))
+  const onFinish = () => picked === null && onChange(finish(game))
 
   const halves = [
     { side: 'a' as const, option: question.a, color: theme.accent, onColor: theme.onCard },
@@ -92,10 +99,15 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
         >
           <Text style={styles.roundIcon}>✕</Text>
         </Pressable>
-        <Text accessibilityRole="header" style={styles.meta}>
-          {t(`wouldYouRather.categories.${question.category}`)}
-        </Text>
-        <View style={styles.round} />
+        <View accessibilityRole="header" style={styles.heading}>
+          <Text style={styles.meta}>{t(`wouldYouRather.categories.${question.category}`)}</Text>
+          <Text numberOfLines={1} style={[styles.turn, { color: playerColor(player) }]}>
+            {t('wouldYouRather.play.turn', { name: game.players[player] })}
+          </Text>
+        </View>
+        <Pressable accessibilityRole="button" onPress={onFinish} style={styles.pill}>
+          <Text style={styles.pillLabel}>{t('wouldYouRather.play.finish')}</Text>
+        </Pressable>
       </View>
 
       <View style={styles.halves}>
@@ -114,7 +126,7 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
             ]}
           >
             <Pressable
-              key={`${side}-${game.index}`}
+              key={`${side}-${turn}`}
               accessibilityRole="button"
               accessibilityLabel={t('wouldYouRather.play.choose', { option })}
               onPress={() => choose(side)}
@@ -142,10 +154,10 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
       <View style={styles.bar}>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ disabled: game.index === 0 }}
-          disabled={game.index === 0}
+          accessibilityState={{ disabled: first }}
+          disabled={first}
           onPress={onBack}
-          style={[styles.pill, game.index === 0 && styles.disabled]}
+          style={[styles.pill, first && styles.disabled]}
         >
           <Text style={styles.pillLabel}>{t('wouldYouRather.play.back')}</Text>
         </Pressable>
@@ -174,6 +186,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   roundIcon: { color: colors.text, fontSize: text.lg, fontWeight: '700' },
+  heading: { flex: 1, alignItems: 'center', paddingHorizontal: space[2] },
+  turn: { fontSize: text.lg, fontWeight: '900' },
   meta: {
     color: colors.textMuted,
     fontSize: text.sm,

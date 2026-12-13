@@ -1,30 +1,47 @@
 import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { QUESTIONS } from '../../games/would-you-rather/questions'
 import { renderRoute } from '../../test/renderRoute'
 
-const time = QUESTIONS.uk.time.length
+const PLAYERS = ['Оля', 'Петро', 'Іра']
 
 function setUp() {
   const view = renderRoute('/games/would-you-rather')
   return { ...view, user: userEvent.setup({ advanceTimers: vi.advanceTimersByTime }) }
 }
+type User = ReturnType<typeof setUp>['user']
 
-/** The two halves of the play screen, top first. */
+/** The two halves of the play screen, the first option first. */
 function halves() {
-  const [top, bottom] = screen
+  const [first, second] = screen
     .getAllByRole('button')
     .filter((button) => button.className.includes('half'))
-  if (!top || !bottom) throw new Error('expected two options')
-  return { top, bottom }
+  if (!first || !second) throw new Error('expected two options')
+  return { first, second }
 }
 
-async function chooseTop(user: ReturnType<typeof setUp>['user']) {
-  await user.click(halves().top)
+function settle() {
   act(() => {
     vi.advanceTimersByTime(600)
   })
+}
+
+/** Whose turn the heading names. */
+function turn(): string {
+  const name = PLAYERS.find((player) =>
+    screen.getByRole('heading', { level: 1 }).textContent?.includes(`Обирає ${player}`),
+  )
+  if (!name) throw new Error('no player on turn')
+  return name
+}
+
+async function toSettings(user: User) {
+  await user.click(screen.getByRole('button', { name: 'Нова гра' }))
+  for (const [index, name] of PLAYERS.entries()) {
+    if (index > 1) await user.click(screen.getByRole('button', { name: /Додати гравця/ }))
+    await user.type(screen.getByRole('textbox', { name: `Ім’я гравця ${index + 1}` }), name)
+  }
+  await user.click(screen.getByRole('button', { name: 'Далі' }))
 }
 
 describe('WouldYouRatherPage', () => {
@@ -35,10 +52,11 @@ describe('WouldYouRatherPage', () => {
     vi.useRealTimers()
   })
 
-  it('opens on the rules, then picks categories on their own step', async () => {
+  it('opens on the rules, then players, then settings', async () => {
     const { user } = setUp()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Течи те')
-    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
+    await toSettings(user)
+    expect(screen.getByRole('button', { name: '10' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: /Їжа/ })).toHaveAttribute('aria-pressed', 'true')
 
     await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
@@ -46,54 +64,67 @@ describe('WouldYouRatherPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Обери хоча б одну категорію.')
     await user.click(screen.getByRole('button', { name: /Робота й гроші/ }))
     expect(screen.getByRole('button', { name: 'Почати' })).toBeEnabled()
-  })
 
-  it('plays one category through and lists the choices', async () => {
-    const { user } = setUp()
-    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
-    await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
-    await user.click(screen.getByRole('button', { name: /Час і світ/ }))
-    await user.click(screen.getByRole('button', { name: 'Почати' }))
-
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Час і світ')
-    expect(screen.getByRole('button', { name: 'Назад' })).toBeDisabled()
-    const picked = halves().top.textContent
-    await chooseTop(user)
-    const second = halves().top.textContent
-    expect(second).not.toBe(picked)
-
-    await user.click(screen.getByRole('button', { name: 'Пропустити' }))
     await user.click(screen.getByRole('button', { name: 'Назад' }))
-    expect(halves().top.textContent).toBe(second)
-
-    for (let question = 2; question <= time; question++) await chooseTop(user)
-
-    expect(screen.getByRole('heading', { level: 1, name: 'Готово' })).toBeInTheDocument()
-    expect(screen.getByText(`Обрано: ${time}. Пропущено: 0.`)).toBeInTheDocument()
-    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(time)
-    expect(screen.getAllByText(picked ?? '')[0]).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Категорії' }))
-    expect(screen.getByRole('button', { name: /Час і світ/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    expect(screen.getByRole('textbox', { name: 'Ім’я гравця 3' })).toHaveValue('Іра')
   })
 
-  it('answers with the keyboard and leaves with Escape', async () => {
+  it('lets every player pick, then shows who answered alike', async () => {
     const { user } = setUp()
-    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
+    await toSettings(user)
     await user.click(screen.getByRole('button', { name: 'Почати' }))
-    const first = halves().top.textContent
-    await user.keyboard('{ArrowDown}')
-    act(() => {
-      vi.advanceTimersByTime(600)
-    })
-    const second = halves().top.textContent
-    expect(second).not.toBe(first)
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Оля')
+    expect(screen.getByRole('button', { name: 'Назад' })).toBeDisabled()
+    const question = halves().first.textContent
+    await user.click(halves().first)
+    settle()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Петро')
+    expect(halves().first.textContent).toBe(question)
+    await user.click(screen.getByRole('button', { name: 'Назад' }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Оля')
+
+    // Оля and Петро always agree, Іра always disagrees with them.
+    for (let pick = 0; pick < 30; pick++) {
+      await user.click(turn() === 'Іра' ? halves().second : halves().first)
+      settle()
+    }
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Хто з ким схожий' })).toBeInTheDocument()
+    expect(screen.getByText('Найбільше збігаються').parentElement).toHaveTextContent(
+      'Оля і Петро100%',
+    )
+    expect(screen.getByText('Найменше збігаються').parentElement).toHaveTextContent('Петро і Іра0%')
+    const ira = within(screen.getByRole('list'))
+      .getAllByRole('listitem')
+      .find((item) => item.textContent?.startsWith('Іра'))
+    expect(ira).toHaveTextContent('Найближче: Оля, Петро · 0%')
+
+    await user.click(screen.getByRole('button', { name: 'Налаштування' }))
+    expect(screen.getByRole('button', { name: 'Почати' })).toBeInTheDocument()
+  })
+
+  it('answers with the keyboard, finishes early and leaves with Escape', async () => {
+    const { user } = setUp()
+    await toSettings(user)
+    await user.click(screen.getByRole('button', { name: 'Почати' }))
+    await user.keyboard('{ArrowLeft}')
+    settle()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Петро')
     await user.keyboard('{ArrowRight}')
-    expect(halves().top.textContent).not.toBe(second)
+    settle()
+    await user.keyboard('{ArrowDown}')
+    settle()
+    // The next question starts one seat on.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Петро')
+    const question = halves().first.textContent
+    await user.keyboard(' ')
+    expect(halves().first.textContent).not.toBe(question)
     await user.keyboard('{Escape}')
     expect(screen.getByRole('button', { name: 'Почати' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Почати' }))
+    await user.click(screen.getByRole('button', { name: 'Завершити' }))
+    expect(screen.getByText('Цього разу ніхто не відповів на жодне питання.')).toBeInTheDocument()
   })
 })

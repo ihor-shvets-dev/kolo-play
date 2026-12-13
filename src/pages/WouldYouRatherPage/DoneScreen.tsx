@@ -1,5 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { choices, skippedCount, type Game } from '../../games/would-you-rather/wouldYouRather'
+import { Button } from '../../components/Button/Button'
+import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
+import {
+  matches,
+  playerMatches,
+  type Game,
+  type Match,
+} from '../../games/would-you-rather/wouldYouRather'
+import { playerColor } from '../../players/players'
 import styles from './WouldYouRatherPage.module.css'
 
 interface DoneScreenProps {
@@ -8,38 +16,86 @@ interface DoneScreenProps {
   onMenu: () => void
 }
 
+/** Who answered alike: the closest and furthest pair, then each player's best and worst match. */
 export function DoneScreen({ game, onAgain, onMenu }: DoneScreenProps) {
   const { t } = useTranslation()
-  const chosen = choices(game)
+  const pairs = matches(game)
+  const people = playerMatches(game)
+  const names = (players: readonly number[]) =>
+    players.map((player) => game.players[player]).join(', ')
+  const percent = (value: number) => t('wouldYouRather.done.percent', { percent: value })
+
+  const pairCard = (label: string, pair: Match) => (
+    <div className={styles.pairCard}>
+      <span className={styles.pairLabel}>{label}</span>
+      <b className={styles.pairNames}>
+        {t('wouldYouRather.done.pair', {
+          first: game.players[pair.a],
+          second: game.players[pair.b],
+        })}
+      </b>
+      <span className={styles.pairPercent}>{percent(pair.percent)}</span>
+    </div>
+  )
+
+  const [closest] = pairs
+  const furthest = pairs.at(-1)
 
   return (
-    <section className={styles.screen}>
+    <ScreenLayout
+      width="wide"
+      footer={
+        <div className={styles.actions}>
+          <Button onClick={onAgain}>{t('wouldYouRather.done.again')}</Button>
+          <Button variant="secondary" onClick={onMenu}>
+            {t('wouldYouRather.done.menu')}
+          </Button>
+        </div>
+      }
+    >
       <h1 className={styles.doneTitle}>{t('wouldYouRather.done.title')}</h1>
-      <p className={styles.lead}>
-        {t('wouldYouRather.done.stats', { chosen: chosen.length, skipped: skippedCount(game) })}
-      </p>
-      {chosen.length > 0 && (
-        <ul className={styles.list}>
-          {chosen.map((choice, index) => (
-            <li key={index}>
-              <span
-                className={`${styles.dot} ${choice.side === 'a' ? styles.dotA : styles.dotB}`}
-                aria-hidden="true"
-              />
-              <b>{choice.picked}</b>
-              <span>{t('wouldYouRather.done.instead', { other: choice.other })}</span>
-            </li>
-          ))}
-        </ul>
+      {!closest || !furthest ? (
+        <p className={styles.lead}>{t('wouldYouRather.done.empty')}</p>
+      ) : (
+        <>
+          <div className={styles.pairs}>
+            {pairs.length === 1 ? (
+              pairCard(t('wouldYouRather.done.together'), closest)
+            ) : (
+              <>
+                {pairCard(t('wouldYouRather.done.mostAlike'), closest)}
+                {pairCard(t('wouldYouRather.done.leastAlike'), furthest)}
+              </>
+            )}
+          </div>
+          {pairs.length > 1 && (
+            <section className={styles.people} aria-labelledby="wyr-people">
+              <h2 id="wyr-people" className={styles.peopleTitle}>
+                {t('wouldYouRather.done.perPlayer')}
+              </h2>
+              <ul className={styles.list}>
+                {people.map(({ player, closest: near, furthest: far }) => (
+                  <li key={player}>
+                    <b style={{ color: playerColor(player) }}>{game.players[player]}</b>
+                    <span>
+                      {t('wouldYouRather.done.closest', {
+                        names: names(near.players),
+                        percent: near.percent,
+                      })}
+                    </span>
+                    <span>
+                      {t('wouldYouRather.done.furthest', {
+                        names: names(far.players),
+                        percent: far.percent,
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
-      <div className={styles.actions}>
-        <button type="button" className={styles.start} onClick={onAgain}>
-          {t('wouldYouRather.done.again')}
-        </button>
-        <button type="button" className={styles.ghost} onClick={onMenu}>
-          {t('wouldYouRather.done.menu')}
-        </button>
-      </div>
-    </section>
+    </ScreenLayout>
   )
 }

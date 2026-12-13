@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loadCategories, saveCategories } from './storage'
+import { loadSettings, saveSettings } from './storage'
 import { CATEGORIES } from './wouldYouRather'
 
 function memoryStorage(initial: string | null = null) {
@@ -13,16 +13,25 @@ function memoryStorage(initial: string | null = null) {
 }
 
 describe('would you rather storage', () => {
-  it('round-trips the chosen categories', () => {
+  it('round-trips the chosen categories and question count', () => {
     const storage = memoryStorage()
-    saveCategories(['weird', 'time'], storage)
-    expect(loadCategories(storage)).toEqual(['weird', 'time'])
+    saveSettings({ categories: ['weird', 'time'], rounds: 30 }, storage)
+    expect(loadSettings(storage)).toEqual({ categories: ['weird', 'time'], rounds: 30 })
+  })
+
+  it('reads settings saved before the question count existed', () => {
+    expect(loadSettings(memoryStorage('{"categories":["food"]}'))).toEqual({
+      categories: ['food'],
+      rounds: 10,
+    })
+    expect(loadSettings(memoryStorage('{"categories":["food"],"rounds":7}')).rounds).toBe(10)
   })
 
   it('drops unknown categories and falls back to all of them', () => {
-    expect(loadCategories(memoryStorage('{"categories":["food","sport"]}'))).toEqual(['food'])
-    expect(loadCategories(memoryStorage('{"categories":["sport"]}'))).toEqual([...CATEGORIES])
-    expect(loadCategories(memoryStorage('{oops'))).toEqual([...CATEGORIES])
-    expect(loadCategories(memoryStorage())).toEqual([...CATEGORIES])
+    const categories = (raw: string | null) => loadSettings(memoryStorage(raw)).categories
+    expect(categories('{"categories":["food","sport"]}')).toEqual(['food'])
+    expect(categories('{"categories":["sport"]}')).toEqual([...CATEGORIES])
+    expect(categories('{oops')).toEqual([...CATEGORIES])
+    expect(categories(null)).toEqual([...CATEGORIES])
   })
 })
