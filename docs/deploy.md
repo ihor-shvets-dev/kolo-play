@@ -33,7 +33,8 @@ The web app is a static PWA, so it is hosted as static assets on
    - Project name: `kolo-play` (must match `name` in `wrangler.jsonc`)
    - Build command: `npm run build`
    - Deploy command: `npx wrangler deploy`
-   - Non-production branch deploy command: `npx wrangler versions upload`
+   - Non-production branch deploy command: `npx wrangler preview` (needs the `previews`
+     block in `wrangler.jsonc`)
    - Root directory: `/`
    - Environment variable: `NODE_VERSION` = `22`
 4. Save and deploy. The app is live at `https://kolo-play.<account>.workers.dev`.

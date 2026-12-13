@@ -9,4 +9,6 @@
     // Unknown paths such as /games/spy get index.html, so React Router can handle them.
     "not_found_handling": "single-page-application",
   },
+  // Each pull request gets its own preview URL (`wrangler preview`); no overrides needed.
+  "previews": {},
 }
