@@ -7,14 +7,17 @@
  * be reused in the mobile app. The clock lives in the UI, which calls
  * `timeUp` when it runs out. Randomness is injected for deterministic tests.
  */
+import { wordPool, type Difficulty, type WordList } from '../shared/difficulty'
 import type { RandomSource } from '../shared/shuffle'
 
-export const LEVELS = ['easy', 'medium', 'hard'] as const
-export type Level = (typeof LEVELS)[number]
-export const DIFFICULTIES = [...LEVELS, 'mix'] as const
-export type Difficulty = (typeof DIFFICULTIES)[number]
-
-export type WordList = Readonly<Record<Level, readonly string[]>>
+export {
+  DIFFICULTIES,
+  isDifficulty,
+  LEVELS,
+  type Difficulty,
+  type Level,
+  type WordList,
+} from '../shared/difficulty'
 
 export const DURATIONS = [30, 45, 60, 90, 120] as const
 export const TARGETS = [20, 30, 50, 75, 100] as const
@@ -90,10 +93,6 @@ export interface Round {
   shared: { word: string; team: number | null } | null
 }
 
-export function isDifficulty(value: unknown): value is Difficulty {
-  return DIFFICULTIES.includes(value as Difficulty)
-}
-
 /** A team name for a new team: an unused one from `names`, else a numbered default. */
 export function pickTeamName(
   teams: readonly Pick<Team, 'name'>[],
@@ -135,16 +134,12 @@ export function startGame(
   }
 }
 
-function pool(words: WordList, difficulty: Difficulty): readonly string[] {
-  return difficulty === 'mix' ? LEVELS.flatMap((level) => words[level]) : words[difficulty]
-}
-
 /**
  * Draws a word that hasn't come up recently or in this round. Once fewer than
  * five fresh words are left, the pool's words are forgotten and reused.
  */
 function draw(game: Game, round: Round, words: WordList, random: RandomSource): [Game, Round] {
-  const all = pool(words, game.settings.difficulty)
+  const all = wordPool(words, game.settings.difficulty)
   let used = game.used
   let fresh = all.filter((word) => !used.includes(word))
   if (fresh.length < 5) {

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import {
@@ -25,8 +26,14 @@ import type { Alias } from './useAlias'
 const STEPS: readonly SetupStep[] = ['home', 'teams', 'settings']
 const RULES = ['teams', 'allowed', 'swipe', 'lastWord', 'buttons', 'end'] as const
 
+interface SetupScreenProps {
+  alias: Alias
+  /** The home step: the game's title and rules, and for Crocodile its mode picker. */
+  home: ReactNode
+}
+
 /** Home with the rules, then teams, then settings. */
-export function SetupScreen({ alias }: { alias: Alias }) {
+export function SetupScreen({ alias, home }: SetupScreenProps) {
   const { t } = useTranslation()
   const { step } = alias
   const index = STEPS.indexOf(step)
@@ -53,14 +60,14 @@ export function SetupScreen({ alias }: { alias: Alias }) {
         )
       }
     >
-      {step === 'home' && <HomeStep />}
+      {step === 'home' && home}
       {step === 'teams' && <TeamsStep alias={alias} />}
       {step === 'settings' && <SettingsStep alias={alias} />}
     </ScreenLayout>
   )
 }
 
-function HomeStep() {
+export function AliasHome() {
   const { t } = useTranslation()
   return (
     <>
@@ -151,8 +158,8 @@ function SettingsStep({ alias }: { alias: Alias }) {
           value={settings.difficulty}
           options={DIFFICULTIES.map((difficulty) => ({
             value: difficulty,
-            label: t(`alias.settings.difficulties.${difficulty}.name`),
-            note: t(`alias.settings.difficulties.${difficulty}.example`),
+            label: t(`${alias.config.text.difficulties}.${difficulty}.name`),
+            note: t(`${alias.config.text.difficulties}.${difficulty}.example`),
           }))}
           onChange={(difficulty) => alias.updateSettings({ difficulty })}
         />
@@ -181,7 +188,11 @@ function SettingsStep({ alias }: { alias: Alias }) {
           <Toggle
             key={key}
             label={t(`alias.settings.${key}.name`)}
-            note={t(`alias.settings.${key}.note`)}
+            note={
+              key === 'lastWordForAll'
+                ? t(alias.config.text.lastWordForAll)
+                : t(`alias.settings.${key}.note`)
+            }
             checked={settings[key]}
             onChange={(checked) => alias.updateSettings({ [key]: checked })}
           />

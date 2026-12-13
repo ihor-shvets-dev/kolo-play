@@ -25,7 +25,7 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
     >
       <Text style={styles.muted}>{t('alias.ready.round', { round: game.round })}</Text>
       <View style={styles.center}>
-        <Text style={styles.label}>{t('alias.ready.explaining')}</Text>
+        <Text style={styles.label}>{t(alias.config.text.turn)}</Text>
         <Text
           accessibilityRole="header"
           style={[styles.teamName, { color: playerColor(team?.color ?? 0) }]}
@@ -36,7 +36,7 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
           {t('alias.ready.summary', {
             seconds: settings.duration,
             difficulty: t(
-              `alias.settings.difficulties.${settings.difficulty}.name`,
+              `${alias.config.text.difficulties}.${settings.difficulty}.name`,
             ).toLocaleLowerCase(),
             target: settings.target,
           })}
@@ -45,7 +45,7 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
           <Text style={styles.note}>{t('alias.ready.tie', { points: game.tiedAt })}</Text>
         )}
       </View>
-      <Scoreboard game={game} highlight={game.turn} tag={t('alias.ready.explainingTag')} />
+      <Scoreboard game={game} highlight={game.turn} tag={t(alias.config.text.turnTag)} />
     </ScreenLayout>
   )
 }

@@ -1,4 +1,11 @@
-import { initialState, isLevel, LEVELS, MIN_PLAYERS, type CrocodileState } from './crocodile'
+import {
+  DIFFICULTIES,
+  initialState,
+  isDifficulty,
+  isMode,
+  MIN_PLAYERS,
+  type CrocodileState,
+} from './crocodile'
 import { parseScoreboard } from '../../players/scoring'
 
 const STORAGE_KEY = 'kolo-play.crocodile'
@@ -34,7 +41,10 @@ function parseSaved(raw: unknown): Partial<SavedState> {
   const record = raw as Record<string, unknown>
   const saved: Partial<SavedState> = {}
 
-  if (isLevel(record.level)) saved.level = record.level
+  if (isMode(record.mode)) saved.mode = record.mode
+  // Older saves kept the difficulty as `level`.
+  const difficulty = record.difficulty ?? record.level
+  if (isDifficulty(difficulty)) saved.difficulty = difficulty
   const players = parseScoreboard(record.players, MIN_PLAYERS)
   if (players && (record.phase === 'play' || record.phase === 'over')) {
     const actor = typeof record.actor === 'number' ? record.actor : 0
@@ -44,10 +54,10 @@ function parseSaved(raw: unknown): Partial<SavedState> {
   }
   if (typeof record.decks === 'object' && record.decks !== null) {
     const decks: SavedState['decks'] = {}
-    for (const level of LEVELS) {
-      const deck: unknown = (record.decks as Record<string, unknown>)[level]
+    for (const key of DIFFICULTIES) {
+      const deck: unknown = (record.decks as Record<string, unknown>)[key]
       if (Array.isArray(deck) && deck.every((word) => typeof word === 'string')) {
-        decks[level] = deck
+        decks[key] = deck
       }
     }
     saved.decks = decks

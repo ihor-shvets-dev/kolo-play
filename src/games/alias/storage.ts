@@ -10,7 +10,8 @@ import {
   type Team,
 } from './alias'
 
-const STORAGE_KEY = 'kolo-play.alias'
+/** Alias's key. Crocodile's team mode plays the same rounds and saves under its own key. */
+export const ALIAS_STORAGE_KEY = 'kolo-play.alias'
 
 export type SetupStep = 'home' | 'teams' | 'settings'
 
@@ -36,10 +37,11 @@ export function freshSave(teams: TeamDraft[]): Saved {
 export function loadAlias(
   fallbackTeams: TeamDraft[],
   storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
+  key = ALIAS_STORAGE_KEY,
 ): Saved {
   const fresh = freshSave(fallbackTeams)
   try {
-    const raw: unknown = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null')
+    const raw: unknown = JSON.parse(storage?.getItem(key) ?? 'null')
     if (!isRecord(raw)) return fresh
     return {
       teams: parseTeams(raw.teams) ?? fresh.teams,
@@ -56,9 +58,10 @@ export function loadAlias(
 export function saveAlias(
   saved: Saved,
   storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage,
+  key = ALIAS_STORAGE_KEY,
 ): void {
   try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(saved))
+    storage?.setItem(key, JSON.stringify(saved))
   } catch {
     // Storage can be full or blocked in private browsing; the game still works without it.
   }
