@@ -17,7 +17,6 @@ async function setUp(mode: RegExp) {
   await fireEvent.changeText(screen.getByLabelText('Player 1 name'), 'Ann')
   await fireEvent.changeText(screen.getByLabelText('Player 2 name'), 'Bo')
   await press('Next')
-  await press('Next')
   await press('Start the game')
 }
 
@@ -63,5 +62,15 @@ describe('Who Am I on mobile', () => {
 
     expect(screen.getByRole('header', { name: '1' })).toBeOnTheScreen()
     expect(screen.getAllByRole('button', { selected: false })).not.toHaveLength(0)
+  })
+  it('lets the last word be guessed after the clock runs out', async () => {
+    await setUp(/^Against the clock/)
+    await press('Start the turn')
+    await wait(3500 + 61_000)
+    expect(screen.getByText('Time’s up. Last word!')).toBeOnTheScreen()
+    await press(/Got it/)
+    await wait(1500)
+
+    expect(screen.getByRole('header', { name: '1' })).toBeOnTheScreen()
   })
 })

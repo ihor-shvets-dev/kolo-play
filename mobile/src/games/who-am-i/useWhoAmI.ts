@@ -26,8 +26,8 @@ import { usePlayers } from '@/players/usePlayers'
 
 export const MIN_PLAYERS = 2
 
-/** Setup runs in three steps: players, categories, then the target and timer. */
-export type SetupStep = 'players' | 'topics' | 'rules'
+/** Setup runs in two steps: players, then the settings with the categories. */
+export type SetupStep = 'players' | 'settings'
 
 export type View =
   | { name: 'home' }

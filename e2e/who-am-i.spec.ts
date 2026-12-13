@@ -4,7 +4,7 @@ test('who am I: take timed turns, fix an answer and see the winner', async ({ pa
   await page.goto('/games/who-am-i')
   await expect(page.getByRole('heading', { level: 1, name: 'Хто я?' })).toBeVisible()
 
-  // Pick a mode, then set up in three steps: players, categories, then the target.
+  // Pick a mode, then set up in two steps: players, then the target and categories.
   await expect(page.getByRole('button', { name: /На швидкість/ })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -13,8 +13,7 @@ test('who am I: take timed turns, fix an answer and see the winner', async ({ pa
   await page.getByRole('textbox', { name: 'Ім’я гравця 1' }).fill('Оля')
   await page.getByRole('textbox', { name: 'Ім’я гравця 2' }).fill('Петро')
   await page.getByRole('button', { name: 'Далі' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Категорії' })).toBeVisible()
-  await page.getByRole('button', { name: 'Далі' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeVisible()
   await page.getByRole('button', { name: '10', exact: true }).click()
   await page.getByRole('button', { name: 'Почати гру' }).click()
 

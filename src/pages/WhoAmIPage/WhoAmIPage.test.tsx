@@ -22,13 +22,11 @@ function setUp() {
 
 type User = ReturnType<typeof setUp>['user']
 
-/** Goes through the three setup steps with the default players and categories. */
+/** Goes through the two setup steps with the default players and categories. */
 async function setUpGame(user: User, mode: RegExp, target: string) {
   await user.click(screen.getByRole('button', { name: mode }))
   await user.click(screen.getByRole('button', { name: 'Нова гра' }))
   expect(screen.getByRole('heading', { level: 1, name: 'Хто грає?' })).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Далі' }))
-  expect(screen.getByRole('heading', { level: 1, name: 'Категорії' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Далі' }))
   expect(screen.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: target }))
@@ -76,11 +74,11 @@ describe('WhoAmIPage', () => {
     for (const topic of [/Тварини/, /Їжа/, /Предмети/, /Персонажі/]) {
       await user.click(screen.getByRole('button', { name: topic }))
     }
-    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Оберіть хоча б одну категорію.')
 
     await user.click(screen.getByRole('button', { name: /Свої слова/ }))
-    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Додайте свої слова')
   })
 
@@ -123,10 +121,9 @@ describe('WhoAmIPage', () => {
     expect(within(screen.getByRole('list', { name: 'Рахунок' })).getAllByText('0')).toHaveLength(2)
   })
 
-  it('ends a timed turn when the clock runs out', async () => {
+  it('lets the last word be guessed after the clock runs out', async () => {
     const { user } = setUp()
     await user.click(screen.getByRole('button', { name: 'Нова гра' }))
-    await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: '30 с' }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
@@ -135,7 +132,22 @@ describe('WhoAmIPage', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('0:30')
 
     for (let second = 0; second < 31; second++) wait(1000)
+    expect(screen.getByText('Час вийшов. Останнє слово!')).toBeInTheDocument()
+    // The word stays on screen for as long as it takes.
+    wait(5000)
+    await user.click(screen.getByRole('button', { name: 'Вгадано' }))
     expect(screen.getByText('Час вийшов')).toBeInTheDocument()
+    wait(1400)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^1/)
+  })
+
+  it('counts the last word as skipped when the guesser misses it', async () => {
+    const { user } = setUp()
+    await setUpGame(user, /На швидкість/, '10')
+    await user.click(screen.getByRole('button', { name: 'Почати хід' }))
+    countDown()
+    for (let second = 0; second < 61; second++) wait(1000)
+    await user.click(screen.getByRole('button', { name: 'Пропуск' }))
     wait(1400)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^0/)
   })

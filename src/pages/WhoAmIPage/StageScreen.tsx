@@ -67,7 +67,10 @@ export function StageScreen({
   const counting = count > 0
   const limit = fast ? duration * 1000 : Infinity
   const elapsed = useElapsed(!counting && !ended && outcome === null, limit)
-  const over = ended || elapsed >= limit
+  const timeUp = elapsed >= limit
+  // When time runs out, the word on screen can still be guessed: the round ends after it.
+  const lastWord = timeUp && !ended && answers.length <= index
+  const over = ended || (timeUp && !lastWord)
   const running = !counting && !over && outcome === null
   const seconds = Math.ceil((limit - elapsed) / 1000)
   const word = wordAt(deck, index)
@@ -102,13 +105,16 @@ export function StageScreen({
 
   // The last seconds tick.
   useEffect(() => {
-    if (fast && running && seconds <= LOW_TIME) sounds.tick()
-  }, [fast, running, seconds])
+    if (fast && running && !timeUp && seconds <= LOW_TIME) sounds.tick()
+  }, [fast, running, timeUp, seconds])
+
+  useEffect(() => {
+    if (timeUp || ended) sounds.timeUp()
+  }, [timeUp, ended])
 
   // Leave the end of the round on screen for a moment, then show the result.
   useEffect(() => {
     if (!over) return
-    sounds.timeUp()
     // A word still on screen when the round ends counts as skipped.
     const final = answers.length > index ? answers : [...answers, { word, guessed: false }]
     const timer = setTimeout(() => onFinishFast(final), END_MS)
@@ -171,6 +177,11 @@ export function StageScreen({
             </>
           )}
         </p>
+        {lastWord && (
+          <p className={styles.lastWord} aria-live="assertive">
+            {t('whoAmI.stage.lastWord')}
+          </p>
+        )}
       </div>
 
       {fast ? (
