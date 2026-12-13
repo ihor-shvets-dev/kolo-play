@@ -2,13 +2,11 @@ import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { GAMES, type GameInfo } from '@shared/games/registry'
+import { GAMES } from '@shared/games/registry'
+import { GAME_SCREENS } from '@/games/screens'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher/LanguageSwitcher'
 import { gameTheme } from '@/theme/gameThemes'
 import { colors, radius, space, text } from '@/theme/tokens'
-
-/** Games already rebuilt for mobile. The rest follow one by one. */
-const MOBILE_READY = new Set<GameInfo['id']>(['crocodile'])
 
 export default function HomeScreen() {
   const { t } = useTranslation()
@@ -29,7 +27,7 @@ export default function HomeScreen() {
           </View>
         }
         renderItem={({ item: game }) => {
-          const ready = MOBILE_READY.has(game.id)
+          const ready = GAME_SCREENS[game.id] !== undefined
           return (
             <Pressable
               accessibilityRole="button"

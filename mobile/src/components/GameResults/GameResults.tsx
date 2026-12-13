@@ -1,24 +1,28 @@
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, View } from 'react-native'
 import { outcome, standings, winners, type Scored } from '@shared/players/scoring'
+import { useGameTheme } from '@/theme/themeContext'
 import { colors, radius, space, text } from '@/theme/tokens'
 
 const MEDALS = ['🥇', '🥈', '🥉']
 const ICONS = { win: '🏆', draw: '🤝', noPoints: '🏁' } as const
 
-interface ResultPlayer extends Scored {
+export interface ResultPlayer extends Scored {
   name: string
 }
 
-/** The end of every individual game: the winner (or a draw), then everyone's place. */
-export function GameResults({
-  players,
-  accent,
-}: {
+interface GameResultsProps {
   players: readonly ResultPlayer[]
-  accent: string
-}) {
+  /** A game-specific line under the headline, such as the number of rounds. */
+  note?: string
+  /** What to show on the right of each row. Defaults to the score. */
+  detail?: (player: ResultPlayer) => string
+}
+
+/** The end of every individual game: the winner (or a draw), then everyone's place. */
+export function GameResults({ players, note, detail }: GameResultsProps) {
   const { t } = useTranslation()
+  const { accent } = useGameTheme()
   const result = outcome(players)
   const top = winners(players)
   const topScore = players[top[0] ?? 0]?.score ?? 0
@@ -33,7 +37,9 @@ export function GameResults({
       <Text accessibilityRole="header" style={styles.title}>
         {result === 'noPoints' ? t('results.noPoints.title') : names}
       </Text>
-      <Text style={styles.summary}>{t(`results.${result}.summary`, { count: topScore })}</Text>
+      <Text style={styles.summary}>
+        {[t(`results.${result}.summary`, { count: topScore }), note].filter(Boolean).join(' · ')}
+      </Text>
 
       <Text style={styles.tableTitle}>{t('results.table')}</Text>
       {standings(players).map(({ player, place }) => {
@@ -45,7 +51,7 @@ export function GameResults({
               {result === 'noPoints' ? '–' : (MEDALS[place - 1] ?? place)}
             </Text>
             <Text style={styles.name}>{entry.name}</Text>
-            <Text style={styles.score}>{entry.score}</Text>
+            <Text style={styles.score}>{detail ? detail(entry) : entry.score}</Text>
           </View>
         )
       })}

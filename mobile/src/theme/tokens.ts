@@ -16,6 +16,7 @@ export const colors = {
   success: '#22a06b',
   successFill: '#178350',
   danger: '#e5484d',
+  dangerFill: '#c93a3f',
   onFeedback: '#ffffff',
 } as const
 
