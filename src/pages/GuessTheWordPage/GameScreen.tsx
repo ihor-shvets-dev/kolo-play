@@ -116,11 +116,21 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
 
       <div className={styles.actions}>
         <Button variant="secondary" onClick={game.openMenu}>
-          {t('guessTheWord.themesTitle')}
+          {t('guessTheWord.categoriesTitle')}
         </Button>
         <Button variant="secondary" onClick={game.nextWord}>
-          {t('guessTheWord.newWord')}
+          {t('ui.next')}
         </Button>
+        {!round.over && (
+          <Button
+            onClick={() => {
+              game.guessWhole()
+              onAward()
+            }}
+          >
+            {t('guessTheWord.guessed')}
+          </Button>
+        )}
       </div>
 
       <KeyboardHints
@@ -134,11 +144,11 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
   )
 }
 
-/** The word as slots. Each word of a phrase stays on one line; letters get the magnet colours. */
+/** The word as slots. Each word of a phrase stays on one line; guessed letters are green. */
 function Word({ round, game }: { round: Round; game: GuessTheWord }) {
   const groups = round.word.split(' ')
   const longest = Math.max(...groups.map((group) => group.length))
-  // Where each word starts in the phrase (+1 for the space), so magnet colours run on across words.
+  // Where each word starts in the phrase (+1 for the space), for stable keys.
   const starts = groups.map((_, index) =>
     groups.slice(0, index).reduce((sum, group) => sum + group.length + 1, 0),
   )
@@ -157,8 +167,8 @@ function Word({ round, game }: { round: Round; game: GuessTheWord }) {
             }
             const guessed = round.guessed.includes(char)
             const open = guessed || round.whole
-            // After "they got the whole word", letters nobody tried open in gray.
-            const tone = guessed ? styles[`magnet${(at % 5) + 1}`] : styles.rest
+            // After "they got it", letters nobody tried open in gray.
+            const tone = guessed ? styles.hit : styles.rest
             return (
               <span
                 key={at}

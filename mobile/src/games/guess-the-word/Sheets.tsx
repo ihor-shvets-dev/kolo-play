@@ -93,16 +93,8 @@ export function OwnWordSheet({ game, onClose }: { game: GuessTheWord; onClose: (
   )
 }
 
-/** Lets the host peek at the word while holding a box, or end the round when someone names it. */
-export function HostSheet({
-  game,
-  round,
-  onClose,
-}: {
-  game: GuessTheWord
-  round: Round
-  onClose: () => void
-}) {
+/** Lets the host peek at the word while holding a box. */
+export function HostSheet({ round, onClose }: { round: Round; onClose: () => void }) {
   const { t } = useTranslation()
   const [peeking, setPeeking] = useState(false)
 
@@ -124,13 +116,6 @@ export function HostSheet({
           {peeking ? t('guessTheWord.hostSheet.release') : t('guessTheWord.hostSheet.hold')}
         </Text>
       </Pressable>
-      <Button
-        label={t('guessTheWord.hostSheet.whole')}
-        onPress={() => {
-          onClose()
-          game.guessWhole()
-        }}
-      />
       <Button label={t('guessTheWord.hostSheet.close')} variant="ghost" onPress={onClose} />
     </Sheet>
   )

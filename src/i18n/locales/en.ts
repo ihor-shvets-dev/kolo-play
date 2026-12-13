@@ -510,8 +510,8 @@ export const en = {
     },
   },
   guessTheWord: {
-    themesTitle: 'Themes',
-    noThemes: 'Pick at least one theme.',
+    categoriesTitle: 'Categories',
+    noCategories: 'Pick at least one category.',
     players: {
       start: 'Start game',
       whoGuessed: 'Who guessed it?',
@@ -520,10 +520,10 @@ export const en = {
       change: 'Change players',
     },
     rules: {
-      theme: 'Pick a theme, or let the host type in a secret word.',
+      theme: 'Pick categories, or let the host type in a secret word.',
       letters:
         'Call out letters one by one. Right letters open up in the word, wrong ones count as misses.',
-      score: 'Whoever names the word first scores a point. Then pick the next theme.',
+      score: 'Whoever names the word first scores a point. Then on to the next word.',
     },
     ownWord: { name: 'Make up a word' },
     themes: {
@@ -539,7 +539,7 @@ export const en = {
       space: 'Space',
       own: 'the host’s word',
     },
-    theme: 'Theme: <b>{{theme}}</b> · Letters: <b>{{count}}</b>',
+    theme: 'Category: <b>{{theme}}</b> · Letters: <b>{{count}}</b>',
     misses: 'Misses',
     wrongLetters: 'Not in the word:',
     noMisses: 'none yet',
@@ -547,7 +547,7 @@ export const en = {
     keyboard: 'Letters',
     letter: 'Letter {{letter}}',
     host: 'For the host',
-    newWord: 'New word',
+    guessed: 'Got it',
     keyboardTip: 'On a laptop, just type the letters.',
     result: {
       whole: 'They got the whole word!',
@@ -572,11 +572,10 @@ export const en = {
     },
     hostSheet: {
       title: 'For the host',
-      lead: 'Hold the box below to see the word. If someone says the whole word correctly, tap “They got the whole word”.',
+      lead: 'Hold the box below to see the word. If someone says the whole word correctly, close this and tap “Got it”.',
       hold: 'Hold to see the word',
       release: 'Let go to hide it',
       close: 'Close',
-      whole: 'They got the whole word',
     },
   },
   whoAmI: {
