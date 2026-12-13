@@ -23,3 +23,23 @@
   color: var(--color-text-muted);
   font-size: var(--text-lg);
 }
+
+/* Desktop: the intro is the left half of the screen, so the name can be a real headline. */
+@media (min-width: 64rem) {
+  .intro {
+    gap: var(--space-4);
+  }
+
+  .art {
+    font-size: 4.5rem;
+  }
+
+  .title {
+    font-size: clamp(3.5rem, 5.5vw, 5.5rem);
+  }
+
+  .tagline {
+    font-size: var(--text-xl);
+    line-height: 1.35;
+  }
+}

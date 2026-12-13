@@ -48,17 +48,19 @@ export function RevealScreen({
           {question.fact && <p className={styles.revealQuestion}>💡 {question.fact}</p>}
         </div>
 
-        {game.mode === 'moreLess' ? (
-          <MoreLessResult game={game} correct={correct} format={format} />
-        ) : (
-          <ClosestResult game={game} correct={correct} format={format} />
-        )}
+        <div className={styles.revealSide}>
+          {game.mode === 'moreLess' ? (
+            <MoreLessResult game={game} correct={correct} format={format} />
+          ) : (
+            <ClosestResult game={game} correct={correct} format={format} />
+          )}
 
-        {over && (
-          <p className={styles.banner}>
-            {t('whosCloser.reveal.reached', { names: winners, target: game.target })}
-          </p>
-        )}
+          {over && (
+            <p className={styles.banner}>
+              {t('whosCloser.reveal.reached', { names: winners, target: game.target })}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className={styles.footerRow}>

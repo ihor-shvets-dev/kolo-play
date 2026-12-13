@@ -9,15 +9,18 @@ export function EndScreen({ game, actions }: { game: Game; actions: WhosCloser }
   const { t } = useTranslation()
   return (
     <section className={styles.screen}>
-      <div className={styles.scroll}>
-        <GameResults players={game.players} note={t('results.rounds', { count: game.round })} />
-      </div>
-      <div className={styles.footer}>
-        <Button onClick={actions.playAgain}>{t('whosCloser.end.playAgain')}</Button>
-        <Button variant="secondary" onClick={actions.backToSetup}>
-          {t('whosCloser.end.changeSettings')}
-        </Button>
-      </div>
+      <GameResults
+        players={game.players}
+        note={t('results.rounds', { count: game.round })}
+        actions={
+          <>
+            <Button onClick={actions.playAgain}>{t('whosCloser.end.playAgain')}</Button>
+            <Button variant="secondary" onClick={actions.backToSetup}>
+              {t('whosCloser.end.changeSettings')}
+            </Button>
+          </>
+        }
+      />
     </section>
   )
 }

@@ -54,7 +54,7 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
         endLabel={t('guessTheWord.players.end')}
         onEnd={game.endGame}
       />
-      <ScoreBoard label={t('ui.scores')} players={game.players} />
+      <ScoreBoard label={t('ui.scores')} players={game.players} side className={styles.scores} />
       <div className={styles.meta}>
         <p className={styles.score} aria-live="polite">
           {t('guessTheWord.misses')} <strong>{misses}</strong>

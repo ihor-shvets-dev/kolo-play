@@ -26,6 +26,7 @@ export function HomeScreen({ game }: { game: WhoAmI }) {
           <Button onClick={() => game.openSetup('players')}>{t('ui.newGame')}</Button>
         </>
       }
+      aside={<HowToPlay steps={RULES.map((rule) => ({ text: t(`whoAmI.rules.${rule}`) }))} />}
     >
       <GameIntro title={t('games.who-am-i.name')} tagline={t('whoAmI.tagline')} />
       <ModePicker
@@ -39,7 +40,6 @@ export function HomeScreen({ game }: { game: WhoAmI }) {
         }))}
         onChange={game.pickMode}
       />
-      <HowToPlay steps={RULES.map((rule) => ({ text: t(`whoAmI.rules.${rule}`) }))} />
     </ScreenLayout>
   )
 }

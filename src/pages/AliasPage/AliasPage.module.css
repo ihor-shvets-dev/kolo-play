@@ -743,102 +743,101 @@
 /* Desktop. */
 @media (min-width: 64rem) {
   /*
-   * Between rounds (ready, review, winner): who and how many on the left, the
-   * scoreboard or the round's words on the right, buttons at the bottom right.
+   * Between rounds (ready, review, winner): one centred column, the content in the
+   * middle of the screen and the buttons under it.
    */
+  .screen {
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+    padding-block: var(--space-6);
+  }
+
   .scroll {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-auto-flow: row dense;
-    grid-auto-rows: min-content;
-    align-content: start;
-    gap: var(--space-3) var(--space-12);
-    padding-top: var(--space-8);
-  }
-
-  .scroll > * {
-    grid-column: 1;
-  }
-
-  .scroll > .board,
-  .scroll > .reviewList,
-  .scroll > .lastWord {
-    grid-column: 2;
-  }
-
-  .scroll > .board,
-  .scroll > .reviewList {
-    grid-row: 1 / span 20;
-    align-self: start;
+    justify-content: center;
+    gap: var(--space-4);
   }
 
   .teamName {
-    font-size: 4.5rem;
+    font-size: 4rem;
   }
 
   .footer {
     flex-direction: row;
-    justify-content: flex-end;
+    margin-top: 0;
   }
 
   .footer > * {
-    min-width: 18rem;
+    flex: 1;
   }
 
-  /*
-   * The round: the clock and tally in a column on the left, big enough to read from
-   * across the table; the word circle and its two zones fill the rest.
-   */
-  .play {
+  /* A longer list of a round's words gets a column of its own beside the points. */
+  .screen:has(.reviewList > li:nth-child(6)) {
+    max-width: var(--wide-max-width);
+  }
+
+  .scroll:has(> .reviewList > li:nth-child(6)) {
     display: grid;
-    grid-template-columns: 18rem minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    gap: var(--space-4) var(--space-12);
-    padding-top: var(--space-6);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    align-content: center;
+    gap: var(--space-3) var(--space-12);
   }
 
-  .play > * {
+  .scroll:has(> .reviewList > li:nth-child(6)) > * {
     grid-column: 1;
   }
 
-  .play > .stage {
+  .scroll:has(> .reviewList > li:nth-child(6)) > :is(.reviewList, .lastWord) {
     grid-column: 2;
-    grid-row: 1 / -1;
-    min-height: min(calc(100dvh - 12rem), 44rem);
   }
 
-  .playTop {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
+  .scroll > .reviewList:has(> li:nth-child(6)) {
+    grid-row: 1 / span 4;
+    align-self: start;
+  }
+
+  .screen:has(.reviewList > li:nth-child(6)) .footer {
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+
+  /*
+   * The round: one centred column, the clock and tally above and the word circle with
+   * its two zones as tall as the screen allows.
+   */
+  .play {
+    width: 100%;
+    max-width: 46rem;
+    margin-inline: auto;
+    padding-block: var(--space-4) var(--space-6);
   }
 
   .timer {
-    flex: none;
-    font-size: 5rem;
-    text-align: left;
+    font-size: 3.5rem;
   }
 
   .tally {
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
   }
 
   .tallyYes,
   .tallyNo {
-    height: 3rem;
-    min-width: 4rem;
+    height: 2.75rem;
+    min-width: 3.5rem;
   }
 
   .stage {
-    --zone: 6rem;
+    --zone: 5.5rem;
   }
 
   .puck {
-    --size: min(80%, 26rem, calc(var(--room, 24rem) - 2 * var(--zone) - 2rem));
+    --size: min(80%, 24rem, calc(var(--room, 24rem) - 2 * var(--zone) - 2rem));
   }
 
   .wordXl {
-    font-size: 3.5rem;
+    font-size: 3.25rem;
   }
 
   .wordLg {

@@ -13,22 +13,25 @@ export function EndScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFirs
 
   return (
     <section className={styles.screen}>
-      <div className={styles.scroll}>
-        <GameResults players={game.players} note={note} />
-      </div>
-      <div className={styles.footer}>
-        <Button onClick={whosFirst.rematch}>{t('whosFirst.end.rematch')}</Button>
-        <Button variant="secondary" onClick={whosFirst.newGame}>
-          {t('whosFirst.end.newGame')}
-        </Button>
-        <button
-          type="button"
-          className={styles.textButton}
-          onClick={game.endedEarly ? whosFirst.resume : whosFirst.undo}
-        >
-          {game.endedEarly ? t('whosFirst.end.backToGame') : t('whosFirst.end.undoLast')}
-        </button>
-      </div>
+      <GameResults
+        players={game.players}
+        note={note}
+        actions={
+          <>
+            <Button onClick={whosFirst.rematch}>{t('whosFirst.end.rematch')}</Button>
+            <Button variant="secondary" onClick={whosFirst.newGame}>
+              {t('whosFirst.end.newGame')}
+            </Button>
+            <button
+              type="button"
+              className={styles.textButton}
+              onClick={game.endedEarly ? whosFirst.resume : whosFirst.undo}
+            >
+              {game.endedEarly ? t('whosFirst.end.backToGame') : t('whosFirst.end.undoLast')}
+            </button>
+          </>
+        }
+      />
     </section>
   )
 }

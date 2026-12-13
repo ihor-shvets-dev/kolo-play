@@ -49,28 +49,51 @@ test.describe('desktop', () => {
   })
 
   for (const id of GAME_IDS) {
-    test(`opens ${id} across the whole screen without sideways scrolling`, async ({ page }) => {
+    test(`opens ${id} centred, without sideways scrolling`, async ({ page }) => {
       await page.goto(`/games/${id}`)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
       const layout = await page.evaluate(() => {
         const root = document.documentElement
         const main = document.querySelector('main')?.getBoundingClientRect()
-        return { overflow: root.scrollWidth - root.clientWidth, width: main?.width ?? 0 }
+        return {
+          overflow: root.scrollWidth - root.clientWidth,
+          left: main?.left ?? 0,
+          right: root.clientWidth - (main?.right ?? 0),
+        }
       })
       expect(layout.overflow).toBe(0)
-      expect(layout.width).toBeGreaterThan(1200)
+      // A balanced page: the same margin on both sides, never a column stuck to the left.
+      expect(Math.abs(layout.left - layout.right)).toBeLessThan(2)
     })
   }
 
-  test('crocodile: the card sits beside the answer buttons', async ({ page }) => {
+  test('a setup step is one centred column that fits the screen', async ({ page }) => {
+    await page.goto('/games/whos-closer')
+    await page.getByRole('button', { name: 'Нова гра' }).click()
+    await fillPlayers(page)
+
+    const field = await box(page.getByRole('textbox', { name: 'Ім’я гравця 1' }))
+    const next = await box(page.getByRole('button', { name: 'Далі' }))
+    const width = page.viewportSize()?.width ?? 0
+    // Narrower than the screen, centred, with the button in the same column.
+    expect(field.width).toBeLessThan(width * 0.6)
+    expect(Math.abs(next.x + next.width / 2 - width / 2)).toBeLessThan(4)
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(
+      true,
+    )
+  })
+
+  test('crocodile: the card is in the middle, the scores beside it', async ({ page }) => {
     await startWithPlayers(page, 'crocodile', 'Почати гру')
     await page.getByRole('button', { name: /Закрита картка/ }).click()
 
     const card = await box(page.getByRole('button', { name: /^Слово: / }))
     const guessed = await box(page.getByRole('button', { name: 'Вгадали!' }))
-    expect(guessed.x).toBeGreaterThan(card.x + card.width)
-    expect(card.height).toBeGreaterThan(400)
+    const scores = await box(page.getByRole('list', { name: 'Рахунок' }))
+    expect(scores.x).toBeGreaterThan(card.x + card.width)
+    expect(guessed.y).toBeGreaterThan(card.y + card.height)
+    expect(card.height).toBeGreaterThan(350)
   })
 
   test("who's first: letter and category cards sit side by side", async ({ page }) => {
@@ -88,13 +111,17 @@ test.describe('desktop', () => {
     expect(category.x).toBeGreaterThan(letter.x + 300)
   })
 
-  test('guess the word: the letter keyboard sits beside the word', async ({ page }) => {
+  test('guess the word: the keyboard sits under the word, the scores beside it', async ({
+    page,
+  }) => {
     await startWithPlayers(page, 'guess-the-word', 'Далі')
     await page.getByRole('button', { name: 'Почати гру' }).click()
 
     const board = await box(page.getByRole('region', { name: 'Загадане слово' }))
     const key = await box(page.getByRole('button', { name: 'А', exact: true }))
-    expect(key.x).toBeGreaterThan(board.x + board.width)
+    const scores = await box(page.getByRole('list', { name: 'Рахунок' }))
+    expect(key.y).toBeGreaterThan(board.y + board.height)
+    expect(scores.x).toBeGreaterThan(board.x + board.width)
   })
 
   test('would you rather: the two options face each other left and right', async ({ page }) => {

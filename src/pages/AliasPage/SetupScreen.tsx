@@ -34,6 +34,8 @@ export function SetupScreen({ alias }: { alias: Alias }) {
 
   return (
     <ScreenLayout
+      width={step === 'settings' ? 'columns' : 'column'}
+      aside={step === 'home' && <Rules />}
       header={
         step !== 'home' && (
           <StepHeader
@@ -73,12 +75,17 @@ function HomeStep() {
         title={t('games.alias.name')}
         tagline={t('alias.tagline')}
       />
-      <HowToPlay
-        steps={RULES.map((rule) => ({
-          text: <Trans i18nKey={`alias.rules.${rule}`} components={{ b: <strong /> }} />,
-        }))}
-      />
     </>
+  )
+}
+
+function Rules() {
+  return (
+    <HowToPlay
+      steps={RULES.map((rule) => ({
+        text: <Trans i18nKey={`alias.rules.${rule}`} components={{ b: <strong /> }} />,
+      }))}
+    />
   )
 }
 

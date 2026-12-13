@@ -70,6 +70,7 @@ export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
 
   return (
     <ScreenLayout
+      width={step === 'topics' ? 'wide' : 'column'}
       header={
         <StepHeader
           title={t(STEP_TITLES[step])}

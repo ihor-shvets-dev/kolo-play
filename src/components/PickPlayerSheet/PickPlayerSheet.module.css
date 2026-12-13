@@ -100,3 +100,16 @@
   font-weight: 800;
   cursor: pointer;
 }
+
+/* Desktop: a centred dialog, as there is no thumb at the bottom edge of a laptop. */
+@media (min-width: 64rem) {
+  .backdrop {
+    align-items: center;
+  }
+
+  .sheet {
+    max-width: 34rem;
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+  }
+}

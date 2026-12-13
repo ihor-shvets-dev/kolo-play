@@ -20,15 +20,23 @@ export function TurnScreen({ game, match }: { game: WhoAmI; match: Match }) {
         endLabel={t('whoAmI.turn.end')}
         onEnd={game.endGame}
       />
-      <ScoreBoard label={t('ui.scores')} players={scoreboard(match)} target={match.target} />
-      <h1 className={styles.guesser}>{t('whoAmI.turn.guesser', { name })}</h1>
-      <p className={styles.lead}>{t('whoAmI.turn.hint', { name })}</p>
-      <Button
-        className={match.mode === 'fast' ? undefined : styles.primarySun}
-        onClick={game.beginTurn}
-      >
-        {t('whoAmI.turn.start')}
-      </Button>
+      <ScoreBoard
+        label={t('ui.scores')}
+        players={scoreboard(match)}
+        target={match.target}
+        side
+        className={styles.scores}
+      />
+      <div className={styles.turnMain}>
+        <h1 className={styles.guesser}>{t('whoAmI.turn.guesser', { name })}</h1>
+        <p className={styles.lead}>{t('whoAmI.turn.hint', { name })}</p>
+        <Button
+          className={match.mode === 'fast' ? undefined : styles.primarySun}
+          onClick={game.beginTurn}
+        >
+          {t('whoAmI.turn.start')}
+        </Button>
+      </div>
     </section>
   )
 }
