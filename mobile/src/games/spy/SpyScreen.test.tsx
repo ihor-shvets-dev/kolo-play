@@ -1,12 +1,13 @@
-import { act, fireEvent, screen } from '@testing-library/react-native'
+import { fireEvent, screen } from '@testing-library/react-native'
 import { renderGame } from '@/test/renderGame'
+import { wait } from '@/test/wait'
 
 const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }))
 
 /** The card flips in two quick halves; let them finish. */
 async function flip(name: RegExp) {
   await press(name)
-  await act(() => jest.advanceTimersByTimeAsync(1000))
+  await wait(1500)
 }
 
 describe('Spy on mobile', () => {

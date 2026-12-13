@@ -31,14 +31,22 @@ export function parseInput(input: string): number | null {
   return Number.isFinite(value) ? value : null
 }
 
+/**
+ * The locale's thousands and decimal signs, read from a formatted sample.
+ * Not `formatToParts`: Hermes, the React Native engine, doesn't have it.
+ */
+function separators(locale: string): { group: string; decimal: string } {
+  const sample = new Intl.NumberFormat(locale).format(1234.5)
+  const match = /^1(\D*)234(\D)5$/.exec(sample)
+  return { group: match?.[1] ?? ',', decimal: match?.[2] ?? '.' }
+}
+
 /** Groups thousands and uses the locale's decimal sign, keeping what the player typed. */
 export function formatInput(input: string, locale: string): string {
   if (input === '') return ''
   const negative = input.startsWith('-')
   const [whole = '', fraction] = input.replace('-', '').split('.')
-  const parts = new Intl.NumberFormat(locale).formatToParts(1234.5)
-  const group = parts.find((part) => part.type === 'group')?.value ?? ','
-  const decimal = parts.find((part) => part.type === 'decimal')?.value ?? '.'
+  const { group, decimal } = separators(locale)
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, group)
   return `${negative ? '−' : ''}${grouped}${fraction === undefined ? '' : decimal + fraction}`
 }

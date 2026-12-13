@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native'
 import { WORDS } from '@shared/games/crocodile/words'
 import { renderGame } from '@/test/renderGame'
+import { wait } from '@/test/wait'
 
 async function startWith(names: string[]) {
   await fireEvent.press(screen.getByRole('button', { name: 'New game' }))
@@ -16,7 +17,11 @@ function openWord(): string {
 }
 
 describe('Crocodile on mobile', () => {
-  beforeEach(() => globalThis.localStorage.clear())
+  beforeEach(() => {
+    jest.useFakeTimers()
+    globalThis.localStorage.clear()
+  })
+  afterEach(() => jest.useRealTimers())
 
   it('plays a round with the shared rules, words and players', async () => {
     await renderGame('crocodile')
@@ -24,10 +29,12 @@ describe('Crocodile on mobile', () => {
     expect(screen.getByText('Acting: Olena')).toBeOnTheScreen()
 
     await fireEvent.press(screen.getByRole('button', { name: /Face-down card/ }))
+    await wait(700)
     expect(WORDS.en.easy).toContain(openWord())
 
     await fireEvent.press(screen.getByRole('button', { name: 'Got it!' }))
     await fireEvent.press(screen.getByRole('button', { name: 'Taras' }))
+    await wait(700)
     expect(screen.getByText('Acting: Taras')).toBeOnTheScreen()
 
     await fireEvent.press(screen.getByRole('button', { name: 'End game' }))
@@ -47,6 +54,7 @@ describe('Crocodile on mobile', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Hard' }))
     await fireEvent.press(screen.getByRole('button', { name: /Face-down card/ }))
+    await wait(700)
     expect(WORDS.en.hard).toContain(openWord())
   })
 })
