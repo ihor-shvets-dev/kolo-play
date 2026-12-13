@@ -6,11 +6,14 @@ import { useKeyboard } from '../../hooks/useKeyboard'
 import {
   back,
   currentQuestion,
+  finish,
   pick,
   skip,
+  turnPlayer,
   type Game,
   type Side,
 } from '../../games/would-you-rather/wouldYouRather'
+import { playerColor } from '../../players/players'
 import styles from './WouldYouRatherPage.module.css'
 
 /** How long the picked side glows before the next question. */
@@ -24,6 +27,9 @@ function sizeClass(text: string): string | undefined {
   if (text.length <= 42) return styles.sizeMd
   return styles.sizeSm
 }
+
+/** From 64rem the options sit side by side, so the arrow keys follow them left and right. */
+const isWide = () => globalThis.matchMedia?.('(min-width: 64rem)').matches ?? false
 
 function vibrate() {
   try {
@@ -40,15 +46,18 @@ interface PlayScreenProps {
 }
 
 /**
- * One question at a time: the screen splits into two halves, each a big
- * button. The picked half grows and glows, then the next question fades in.
- * Keys: ↑ or 1 for the top, ↓ or 2 for the bottom, → or Space to skip,
- * ← or Backspace to go back, Esc to leave.
+ * One question at a time, one player at a time: the screen splits into two
+ * halves, each a big button. The picked half grows and glows, then the next
+ * player (or question) fades in.
+ * Keys: ↑/← or 1 for the first option, ↓/→ or 2 for the second, Space to skip,
+ * Backspace to go back, Esc to leave.
  */
 export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<Side | null>(null)
   const question = currentQuestion(game)
+  const player = turnPlayer(game)
+  const wide = isWide()
 
   useEffect(() => {
     if (picked === null) return
@@ -70,12 +79,15 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
   }
   const onSkip = () => picked === null && onChange(skip(game))
   const onBack = () => picked === null && onChange(back(game))
+  const onFinish = () => picked === null && onChange(finish(game))
+  const first = game.index === 0 && game.picks.length === 0
+  const turn = `${game.index}-${game.picks.length}`
 
   useKeyboard((event) => {
-    if (event.key === 'ArrowUp' || event.key === '1') choose('a')
-    else if (event.key === 'ArrowDown' || event.key === '2') choose('b')
-    else if (event.key === 'ArrowRight' || event.key === ' ') onSkip()
-    else if (event.key === 'ArrowLeft' || event.key === 'Backspace') onBack()
+    if (['ArrowUp', 'ArrowLeft', '1'].includes(event.key)) choose('a')
+    else if (['ArrowDown', 'ArrowRight', '2'].includes(event.key)) choose('b')
+    else if (event.key === ' ') onSkip()
+    else if (event.key === 'Backspace') onBack()
     else if (event.key === 'Escape') onExit()
     else return false
   })
@@ -100,12 +112,21 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
         >
           <Icon name="close" size={18} />
         </button>
-        <h1 className={styles.meta}>{t(`wouldYouRather.categories.${question.category}`)}</h1>
-        <span className={styles.barSpacer} />
+        <h1 className={styles.meta}>
+          <span className={styles.category}>
+            {t(`wouldYouRather.categories.${question.category}`)}
+          </span>
+          <span key={turn} className={styles.turn} style={{ color: playerColor(player) }}>
+            {t('wouldYouRather.play.turn', { name: game.players[player] })}
+          </span>
+        </h1>
+        <button type="button" className={styles.pill} onClick={onFinish}>
+          {t('wouldYouRather.play.finish')}
+        </button>
       </div>
 
       <button
-        key={`a-${game.index}`}
+        key={`a-${turn}`}
         type="button"
         className={`${styles.half} ${styles.halfA}`}
         onClick={() => choose('a')}
@@ -116,7 +137,7 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
         <span className={styles.or}>{t('wouldYouRather.play.or')}</span>
       </div>
       <button
-        key={`b-${game.index}`}
+        key={`b-${turn}`}
         type="button"
         className={`${styles.half} ${styles.halfB}`}
         onClick={() => choose('b')}
@@ -125,7 +146,7 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
       </button>
 
       <div className={`${styles.bar} ${styles.barBottom}`}>
-        <button type="button" className={styles.pill} disabled={game.index === 0} onClick={onBack}>
+        <button type="button" className={styles.pill} disabled={first} onClick={onBack}>
           {t('wouldYouRather.play.back')}
         </button>
         <button type="button" className={styles.pill} onClick={onSkip}>
@@ -135,10 +156,10 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
 
       <KeyboardHints
         hints={[
-          { keys: ['↑', '1'], label: t('keyboard.actions.first') },
-          { keys: ['↓', '2'], label: t('keyboard.actions.second') },
-          { keys: ['→'], label: t('keyboard.actions.skip') },
-          { keys: ['←'], label: t('keyboard.actions.back') },
+          { keys: [wide ? '←' : '↑', '1'], label: t('keyboard.actions.first') },
+          { keys: [wide ? '→' : '↓', '2'], label: t('keyboard.actions.second') },
+          { keys: [t('keyboard.keys.space')], label: t('keyboard.actions.skip') },
+          { keys: [t('keyboard.keys.backspace')], label: t('keyboard.actions.back') },
         ]}
       />
     </section>

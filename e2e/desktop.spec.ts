@@ -124,9 +124,10 @@ test.describe('desktop', () => {
     expect(scores.x).toBeGreaterThan(board.x + board.width)
   })
 
-  test('would you rather: the two options face each other left and right', async ({ page }) => {
+  test('would you rather: the options face each other, and ← → pick them', async ({ page }) => {
     await page.goto('/games/would-you-rather')
     await page.getByRole('button', { name: 'Нова гра' }).click()
+    await page.getByRole('button', { name: 'Далі' }).click()
     await page.getByRole('button', { name: 'Почати' }).click()
 
     const [first, second] = await page.locator('button[class*="half"]').all()
@@ -135,6 +136,10 @@ test.describe('desktop', () => {
     const b = await box(second)
     expect(Math.abs(a.y - b.y)).toBeLessThan(4)
     expect(b.x).toBeGreaterThan(a.x + a.width - 1)
+
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Обирає Гравець 1')
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Обирає Гравець 2')
   })
 
   test('goes full screen and back', async ({ page }) => {

@@ -1,8 +1,8 @@
 import { shuffle, type RandomSource } from '../shared/shuffle'
 
 /**
- * «Те чи те»: two options, one choice. No "both", no "neither". The table
- * goes through a shuffled deck of questions and taps the side they pick.
+ * «Те чи те»: two options, one choice. No "both", no "neither". Every player
+ * picks a side on every question, then the game shows who answered alike.
  * Pure rules only; the screens live in src/pages/WouldYouRatherPage.
  */
 
@@ -44,8 +44,17 @@ export const CATEGORY_EMOJI: Readonly<Record<Category, string>> = {
 export type Pair = readonly [string, string]
 export type QuestionBank = Readonly<Record<Category, readonly Pair[]>>
 
-/** 'a' is the top half of the screen, 'b' the bottom. */
+/** 'a' is the first option (top on a phone, left on a wide screen), 'b' the second. */
 export type Side = 'a' | 'b'
+
+/** How many questions one game asks. */
+export const ROUNDS = [10, 20, 30] as const
+export type Rounds = (typeof ROUNDS)[number]
+export const DEFAULT_ROUNDS: Rounds = 10
+
+export function isRounds(value: unknown): value is Rounds {
+  return ROUNDS.some((rounds) => rounds === value)
+}
 
 export interface Question {
   category: Category
@@ -54,18 +63,29 @@ export interface Question {
 }
 
 export interface Game {
+  players: readonly string[]
   deck: Question[]
-  /** The question on screen. Equal to deck.length once every question is answered. */
+  /** The question on screen. Equal to deck.length once the game is over. */
   index: number
-  /** One entry per answered question: the side picked, or null if skipped. */
-  answers: (Side | null)[]
+  /** One entry per finished question: each player's side by player index, or null if skipped. */
+  answers: (Side[] | null)[]
+  /** Sides picked so far on the question on screen, in turn order. */
+  picks: Side[]
 }
 
-export interface Choice {
-  category: Category
-  side: Side
-  picked: string
-  other: string
+/** How alike two players answered: `a` and `b` are player indexes. */
+export interface Match {
+  a: number
+  b: number
+  same: number
+  percent: number
+}
+
+/** A player's closest and furthest match. Ties list every tied player. */
+export interface PlayerMatches {
+  player: number
+  closest: { players: number[]; percent: number }
+  furthest: { players: number[]; percent: number }
 }
 
 export function toggleCategory(selected: readonly Category[], category: Category): Category[] {
@@ -83,10 +103,15 @@ export function questionCount(bank: QuestionBank, selected: readonly Category[])
   return selected.reduce((sum, category) => sum + bank[category].length, 0)
 }
 
-/** Shuffles the chosen questions and which option goes on top, so no side is "the usual one". */
+/**
+ * Deals `rounds` questions from the chosen categories. Which option goes first
+ * is shuffled too, so no side is "the usual one".
+ */
 export function startGame(
   bank: QuestionBank,
   selected: readonly Category[],
+  players: readonly string[],
+  rounds: number,
   random: RandomSource = Math.random,
 ): Game | null {
   const questions = selected.flatMap((category) =>
@@ -95,8 +120,9 @@ export function startGame(
       return { category, a: flip ? second : first, b: flip ? first : second }
     }),
   )
-  if (questions.length === 0) return null
-  return { deck: shuffle(questions, random), index: 0, answers: [] }
+  if (questions.length === 0 || players.length < 2) return null
+  const deck = shuffle(questions, random).slice(0, rounds)
+  return { players: [...players], deck, index: 0, answers: [], picks: [] }
 }
 
 export function currentQuestion(game: Game): Question | null {
@@ -107,31 +133,92 @@ export function isOver(game: Game): boolean {
   return game.index >= game.deck.length
 }
 
-function answer(game: Game, side: Side | null): Game {
-  if (isOver(game)) return game
-  return { ...game, index: game.index + 1, answers: [...game.answers.slice(0, game.index), side] }
+/** The player picking now. The first picker moves one seat on with every question. */
+export function turnPlayer(game: Game): number {
+  return (game.index + game.picks.length) % game.players.length
 }
 
-export const pick = (game: Game, side: Side): Game => answer(game, side)
-export const skip = (game: Game): Game => answer(game, null)
+/** Turns picks in turn order into sides by player index, and back. */
+function bySeat(picks: readonly Side[], index: number, count: number): Side[] {
+  const sides: Side[] = []
+  picks.forEach((side, turn) => (sides[(index + turn) % count] = side))
+  return sides
+}
 
-/** Goes back one question and forgets its answer. */
+function byTurn(sides: readonly Side[], index: number): Side[] {
+  return sides.map((_, turn) => sides[(index + turn) % sides.length] ?? 'a')
+}
+
+/** The current player picks a side. After the last player, the next question comes up. */
+export function pick(game: Game, side: Side): Game {
+  if (isOver(game)) return game
+  const picks = [...game.picks, side]
+  if (picks.length < game.players.length) return { ...game, picks }
+  const answer = bySeat(picks, game.index, game.players.length)
+  return { ...game, index: game.index + 1, answers: [...game.answers, answer], picks: [] }
+}
+
+/** Nobody answers this question. */
+export function skip(game: Game): Game {
+  if (isOver(game)) return game
+  return { ...game, index: game.index + 1, answers: [...game.answers, null], picks: [] }
+}
+
+/** Takes back the last pick, going back to the previous question if needed. */
 export function back(game: Game): Game {
+  if (game.picks.length > 0) return { ...game, picks: game.picks.slice(0, -1) }
   if (game.index === 0) return game
   const index = game.index - 1
-  return { ...game, index, answers: game.answers.slice(0, index) }
+  const previous = game.answers[index]
+  return {
+    ...game,
+    index,
+    answers: game.answers.slice(0, index),
+    picks: previous ? byTurn(previous, index).slice(0, -1) : [],
+  }
 }
 
-/** What the table chose, in the order they played. */
-export function choices(game: Game): Choice[] {
-  return game.answers.flatMap((side, at) => {
-    const question = game.deck[at]
-    if (side === null || !question) return []
-    const [picked, other] = side === 'a' ? [question.a, question.b] : [question.b, question.a]
-    return [{ category: question.category, side, picked, other }]
+/** Ends the game now. A question that is only partly answered is dropped. */
+export function finish(game: Game): Game {
+  return { ...game, deck: game.deck.slice(0, game.index), picks: [] }
+}
+
+function answered(game: Game): Side[][] {
+  return game.answers.filter((answer): answer is Side[] => answer !== null)
+}
+
+export function answeredCount(game: Game): number {
+  return answered(game).length
+}
+
+/** Every pair of players with the share of questions they answered the same way, most alike first. */
+export function matches(game: Game): Match[] {
+  const answers = answered(game)
+  if (answers.length === 0) return []
+  const pairs: Match[] = []
+  for (let a = 0; a < game.players.length; a++) {
+    for (let b = a + 1; b < game.players.length; b++) {
+      const same = answers.filter((answer) => answer[a] === answer[b]).length
+      pairs.push({ a, b, same, percent: Math.round((same / answers.length) * 100) })
+    }
+  }
+  return pairs.sort((x, y) => y.same - x.same)
+}
+
+/** For each player, who answered most like them and who least. */
+export function playerMatches(game: Game): PlayerMatches[] {
+  const pairs = matches(game)
+  if (pairs.length === 0) return []
+  return game.players.map((_, player) => {
+    const own = pairs
+      .filter((pair) => pair.a === player || pair.b === player)
+      .map((pair) => ({ other: pair.a === player ? pair.b : pair.a, percent: pair.percent }))
+    const best = Math.max(...own.map((match) => match.percent))
+    const worst = Math.min(...own.map((match) => match.percent))
+    const at = (percent: number) => ({
+      players: own.filter((match) => match.percent === percent).map((match) => match.other),
+      percent,
+    })
+    return { player, closest: at(best), furthest: at(worst) }
   })
-}
-
-export function skippedCount(game: Game): number {
-  return game.answers.filter((side) => side === null).length
 }
