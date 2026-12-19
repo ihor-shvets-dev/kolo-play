@@ -4,7 +4,7 @@ Guidance for AI coding agents (Claude Code and others) working in this repositor
 
 ## Product context
 
-Kolo Play is a mobile-first party-games app for family and friends. First release mode
+Razom (Ukrainian «Разом», "together") is a mobile-first party-games app for family and friends. First release mode
 is **pass-and-play**: one device passed around the table, fully offline, no accounts.
 Audience is worldwide, Ukrainian first. UI languages: Ukrainian (default) and English.
 

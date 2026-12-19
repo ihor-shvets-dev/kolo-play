@@ -25,7 +25,7 @@ describe('HomePage', () => {
 
     expect(screen.getByRole('heading', { name: 'Pick a game' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'EN' })).toHaveAttribute('aria-pressed', 'true')
-    expect(localStorage.getItem('kolo-play.language')).toBe('en')
+    expect(localStorage.getItem('razom.language')).toBe('en')
     expect(document.documentElement.lang).toBe('en')
   })
 

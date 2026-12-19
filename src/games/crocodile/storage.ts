@@ -8,7 +8,7 @@ import {
 } from './crocodile'
 import { parseScoreboard } from '../../players/scoring'
 
-const STORAGE_KEY = 'kolo-play.crocodile'
+const STORAGE_KEY = 'razom.crocodile'
 
 /** What survives a reload: everything but the open card, so no word leaks. */
 type SavedState = Omit<CrocodileState, 'current'>

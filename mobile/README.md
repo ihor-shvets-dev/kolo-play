@@ -1,4 +1,4 @@
-# Kolo Play mobile
+# Razom mobile
 
 The iOS and Android app, built with Expo and React Native. It shares the game
 rules, word lists and translations with the web app in `../src` through the

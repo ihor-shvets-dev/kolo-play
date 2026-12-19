@@ -2,15 +2,15 @@
   <img src="public/icons/icon-192.png" alt="" width="96" height="96" />
 </p>
 
-<h1 align="center">Kolo Play</h1>
+<h1 align="center">Razom</h1>
 
 <p align="center">
   Party games for family and friends. One phone, passed around the table.<br />
-  <em>Kolo</em> (коло) is Ukrainian for "circle": the people sitting around you.
+  <em>Razom</em> (разом) is Ukrainian for "together".
 </p>
 
 <p align="center">
-  <a href="https://kolo-play.ihor-shvets-dev.workers.dev/"><strong>Play it in your browser</strong></a>
+  <a href="https://razom.ihor-shvets-dev.workers.dev/"><strong>Play it in your browser</strong></a>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 ## About
 
-Kolo Play is a mobile-first web app for playing party games together in person.
+Razom is a mobile-first web app for playing party games together in person.
 The first release is built around **pass-and-play**: a single device goes around the
 table, everything works offline, and there is no account to create.
 

@@ -1,6 +1,6 @@
 import { DEFAULT_PLAYERS, MAX_NAME_LENGTH, MAX_PLAYERS } from './players'
 
-export const PLAYERS_KEY = 'kolo-play.players'
+export const PLAYERS_KEY = 'razom.players'
 
 /** Reads the saved player names, falling back to two empty rows. */
 export function loadPlayers(

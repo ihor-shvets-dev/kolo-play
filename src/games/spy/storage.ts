@@ -1,7 +1,7 @@
 import { defaultSettings, normalizeSettings, type SpySettings } from './spy'
 import { LOCATION_CATEGORIES } from './locations/bank'
 
-const STORAGE_KEY = 'kolo-play.spy'
+const STORAGE_KEY = 'razom.spy'
 
 /**
  * Only settings are saved. A deal in progress is never stored, so a reload

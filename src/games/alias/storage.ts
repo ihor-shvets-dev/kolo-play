@@ -11,7 +11,7 @@ import {
 } from './alias'
 
 /** Alias's key. Crocodile's team mode plays the same rounds and saves under its own key. */
-export const ALIAS_STORAGE_KEY = 'kolo-play.alias'
+export const ALIAS_STORAGE_KEY = 'razom.alias'
 
 export type SetupStep = 'home' | 'teams' | 'settings'
 

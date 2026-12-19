@@ -15,7 +15,7 @@ function countDown() {
 }
 
 function setUp() {
-  localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'Петро']))
+  localStorage.setItem('razom.players', JSON.stringify(['Оля', 'Петро']))
   const view = renderRoute('/games/who-am-i')
   return { ...view, user: userEvent.setup({ advanceTimers: vi.advanceTimersByTime }) }
 }

@@ -30,7 +30,7 @@ describe('PlayerList', () => {
 
   it('stops a game that takes fewer players than the list has', async () => {
     localStorage.setItem(
-      'kolo-play.players',
+      'razom.players',
       JSON.stringify(Array.from({ length: 13 }, (_, i) => `Гравець ${i + 1}`)),
     )
     const { user } = renderRoute('/games/whos-first')

@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "Kolo Play",
-    "slug": "kolo-play",
-    "scheme": "kolo-play",
+    "name": "Razom",
+    "slug": "razom",
+    "scheme": "razom",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#141210",
     "ios": {
-      "bundleIdentifier": "dev.koloplay.app",
+      "bundleIdentifier": "dev.razom.app",
       "supportsTablet": true
     },
     "android": {
-      "package": "dev.koloplay.app",
+      "package": "dev.razom.app",
       "adaptiveIcon": {
         "backgroundColor": "#141210",
         "foregroundImage": "./assets/adaptive-icon.png"

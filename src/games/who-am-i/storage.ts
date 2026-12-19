@@ -12,7 +12,7 @@ import {
   type Turn,
 } from './whoAmI'
 
-const STORAGE_KEY = 'kolo-play.who-am-i'
+const STORAGE_KEY = 'razom.who-am-i'
 
 export interface SavedWhoAmI {
   settings: Settings

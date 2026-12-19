@@ -4,7 +4,7 @@ import { renderRoute } from '../../test/renderRoute'
 
 /** Opens the game with two saved players, past the player setup. */
 async function openMenu() {
-  localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'Петро']))
+  localStorage.setItem('razom.players', JSON.stringify(['Оля', 'Петро']))
   const view = renderRoute('/games/guess-the-word')
   await view.user.click(screen.getByRole('button', { name: 'Нова гра' }))
   await view.user.click(screen.getByRole('button', { name: 'Далі' }))

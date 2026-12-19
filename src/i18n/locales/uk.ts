@@ -2,7 +2,7 @@ import type { Translation } from './en'
 
 export const uk: Translation = {
   app: {
-    name: 'Kolo Play',
+    name: 'Разом',
     fullscreen: {
       enter: 'На весь екран',
       exit: 'Вийти з повноекранного режиму',
