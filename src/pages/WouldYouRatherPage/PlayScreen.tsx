@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon/Icon'
+import { vibrate } from '../../feedback/feedback'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import {
@@ -30,14 +31,6 @@ function sizeClass(text: string): string | undefined {
 
 /** From 64rem the options sit side by side, so the arrow keys follow them left and right. */
 const isWide = () => globalThis.matchMedia?.('(min-width: 64rem)').matches ?? false
-
-function vibrate() {
-  try {
-    globalThis.navigator?.vibrate?.(12)
-  } catch {
-    // No vibration is fine.
-  }
-}
 
 interface PlayScreenProps {
   game: Game
@@ -74,7 +67,7 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
 
   const choose = (side: Side) => {
     if (picked !== null) return
-    vibrate()
+    vibrate(12)
     setPicked(side)
   }
   const onSkip = () => picked === null && onChange(skip(game))

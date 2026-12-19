@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { FullscreenButton } from '../FullscreenButton/FullscreenButton'
-import { LanguageSwitcher } from '../LanguageSwitcher/LanguageSwitcher'
+import { SettingsButton } from '../SettingsButton/SettingsButton'
 import styles from './AppHeader.module.css'
 
 export function AppHeader() {
@@ -14,7 +14,7 @@ export function AppHeader() {
         <span>{t('app.name')}</span>
       </Link>
       <div className={styles.tools}>
-        <LanguageSwitcher />
+        <SettingsButton />
         <FullscreenButton />
       </div>
     </header>

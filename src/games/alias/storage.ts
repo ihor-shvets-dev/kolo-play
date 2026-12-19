@@ -101,7 +101,6 @@ function parseSettings(value: unknown): Settings {
   }
   if (typeof value.penalty === 'boolean') settings.penalty = value.penalty
   if (typeof value.lastWordForAll === 'boolean') settings.lastWordForAll = value.lastWordForAll
-  if (typeof value.sound === 'boolean') settings.sound = value.sound
   return settings
 }
 

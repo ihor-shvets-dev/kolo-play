@@ -31,17 +31,6 @@ describe('HomePage', () => {
     expect(gamesIn('Телефон або комп’ютер')).toEqual(['Хто ближче', 'Те чи те'])
   })
 
-  it('switches to English and remembers the choice', async () => {
-    const { user } = renderRoute('/')
-
-    await user.click(screen.getByRole('button', { name: 'EN' }))
-
-    expect(screen.getByRole('heading', { name: 'Best on a phone' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'EN' })).toHaveAttribute('aria-pressed', 'true')
-    expect(localStorage.getItem('razom.language')).toBe('en')
-    expect(document.documentElement.lang).toBe('en')
-  })
-
   it('opens a game from its card', async () => {
     const { user } = renderRoute('/')
 

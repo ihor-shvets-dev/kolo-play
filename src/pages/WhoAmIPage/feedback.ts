@@ -1,54 +1,17 @@
+import { beep, vibrate } from '../../feedback/feedback'
+
 /**
- * Beeps, haptic taps and keeping the screen on, all best effort: browsers
- * without these features (and tests) simply skip them. Sounds are made with
- * the Web Audio API, so nothing has to be downloaded.
+ * Who Am I's beeps and haptic taps (the settings dialog can mute either), and
+ * keeping the screen on in landscape while the word is on show. All best
+ * effort: browsers without these features (and tests) simply skip them.
  */
-let context: AudioContext | null = null
-
-/** Call from a tap: browsers only allow audio to start after a user gesture. */
-export function unlockAudio(): void {
-  try {
-    context ??= new AudioContext()
-    if (context.state === 'suspended') void context.resume()
-  } catch {
-    context = null
-  }
-}
-
-function beep(frequency: number, seconds: number, volume = 0.08, type: OscillatorType = 'sine') {
-  if (!context) return
-  try {
-    const oscillator = context.createOscillator()
-    const gain = context.createGain()
-    const now = context.currentTime
-    oscillator.type = type
-    oscillator.frequency.value = frequency
-    gain.gain.setValueAtTime(volume, now)
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds)
-    oscillator.connect(gain)
-    gain.connect(context.destination)
-    oscillator.start(now)
-    oscillator.stop(now + seconds + 0.02)
-  } catch {
-    // No sound is fine.
-  }
-}
-
-function vibrate(pattern: number | number[]): void {
-  try {
-    globalThis.navigator?.vibrate?.(pattern)
-  } catch {
-    // No vibration is fine.
-  }
-}
-
 export const sounds = {
-  count: () => beep(520, 0.12),
-  go: () => beep(880, 0.25),
+  count: () => beep(520, 0.12, 0.08),
+  go: () => beep(880, 0.25, 0.08),
   tick: () => beep(1000, 0.05, 0.05, 'square'),
   guessed: () => {
-    beep(660, 0.1)
-    setTimeout(() => beep(990, 0.16), 90)
+    beep(660, 0.1, 0.08)
+    setTimeout(() => beep(990, 0.16, 0.08), 90)
     vibrate(60)
   },
   missed: () => {

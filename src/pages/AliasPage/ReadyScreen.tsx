@@ -3,7 +3,6 @@ import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import type { Game } from '../../games/alias/alias'
 import styles from './AliasPage.module.css'
-import { unlockAudio } from './feedback'
 import { Scoreboard } from './Scoreboard'
 import { teamColor } from './teamColor'
 import type { Alias } from './useAlias'
@@ -42,15 +41,7 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
         <Scoreboard game={game} highlight={game.turn} tag={t(alias.config.text.turnTag)} />
       </div>
       <div className={styles.footer}>
-        <Button
-          onClick={() => {
-            // Browsers only let sound start from a tap, so wake it up here.
-            if (settings.sound) unlockAudio()
-            alias.startRound()
-          }}
-        >
-          {t('alias.ready.start')}
-        </Button>
+        <Button onClick={alias.startRound}>{t('alias.ready.start')}</Button>
         <Button variant="secondary" onClick={alias.endGame}>
           {t('alias.ready.end')}
         </Button>

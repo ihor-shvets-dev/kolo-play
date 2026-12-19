@@ -38,8 +38,6 @@ export interface Settings {
   penalty: boolean
   /** When time runs out, any team may guess the last word. */
   lastWordForAll: boolean
-  /** Timer beeps and vibration. */
-  sound: boolean
 }
 
 export const defaultSettings: Settings = {
@@ -48,7 +46,6 @@ export const defaultSettings: Settings = {
   target: 50,
   penalty: true,
   lastWordForAll: true,
-  sound: true,
 }
 
 export interface Team {

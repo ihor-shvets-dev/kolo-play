@@ -16,11 +16,9 @@ export function EndScreen({ game, alias }: { game: Game; alias: Alias }) {
   const isDraw = !nobodyScored && winners.length > 1
   const first = game.teams[winners[0] ?? 0]
   const topScore = first?.score ?? 0
-  const sound = game.settings.sound
-
   useEffect(() => {
-    if (sound && !nobodyScored) sounds.win()
-  }, [sound, nobodyScored])
+    if (!nobodyScored) sounds.win()
+  }, [nobodyScored])
 
   let label: string = t('alias.end.winner')
   let title: string = first?.name ?? ''
