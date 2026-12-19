@@ -13,12 +13,29 @@
   gap: var(--space-4);
 }
 
+/*
+ * The actions float at the bottom of the viewport, over the rules and anything else
+ * below the fold, so players can start without scrolling. No backing bar, so the glow
+ * still shows; only the buttons themselves catch taps and cast a shadow.
+ */
 .footer {
   margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4) 0 var(--space-2);
+  position: sticky;
+  bottom: env(safe-area-inset-bottom);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.footer > * {
+  pointer-events: auto;
+}
+
+.footer > :is(button, a) {
+  box-shadow: var(--shadow-card);
 }
 
 /*

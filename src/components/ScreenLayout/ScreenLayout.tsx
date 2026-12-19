@@ -4,7 +4,7 @@ import styles from './ScreenLayout.module.css'
 interface ScreenLayoutProps {
   /** Usually a `StepHeader`, above the content. */
   header?: ReactNode
-  /** Main actions, kept at the bottom of the screen (no background, so the glow shows). */
+  /** Main actions, floating at the bottom of the viewport (no background, so the glow shows). */
   footer?: ReactNode
   /**
    * A second half for desktop, such as the rules beside a game's intro. On a phone it
