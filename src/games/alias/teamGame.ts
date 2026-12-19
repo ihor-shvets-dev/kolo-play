@@ -41,7 +41,7 @@ export const ALIAS: TeamGame = {
 
 export const CROCODILE_TEAMS: TeamGame = {
   id: 'crocodile',
-  storageKey: 'kolo-play.crocodile-teams',
+  storageKey: 'razom.crocodile-teams',
   words: CROCODILE_WORDS,
   text: {
     turn: 'crocodile.teams.turn',

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://kolo-play.ihor-shvets-dev.workers.dev/"><strong>Play it in your browser</strong></a>
+  <a href="https://razom.ihor-shvets-dev.workers.dev/"><strong>Play it in your browser</strong></a>
 </p>
 
 <p align="center">

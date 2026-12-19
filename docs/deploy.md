@@ -1,6 +1,6 @@
 # Deploying the web app
 
-Live at <https://kolo-play.ihor-shvets-dev.workers.dev/>. Every push to `main` deploys.
+Live at <https://razom.ihor-shvets-dev.workers.dev/>. Every push to `main` deploys.
 
 The web app is a static PWA, so it is hosted as static assets on
 [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) (free plan).
@@ -28,16 +28,16 @@ The web app is a static PWA, so it is hosted as static assets on
 
 1. Sign up at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up) (free plan).
 2. Go to **Workers & Pages → Create → Import a repository**, connect GitHub and pick
-   `kolo-play`.
+   `razom`.
 3. Use these build settings:
-   - Project name: `kolo-play` (must match `name` in `wrangler.jsonc`)
+   - Project name: `razom` (must match `name` in `wrangler.jsonc`)
    - Build command: `npm run build`
    - Deploy command: `npx wrangler deploy`
    - Non-production branch deploy command: `npx wrangler preview` (needs the `previews`
      block in `wrangler.jsonc`)
    - Root directory: `/`
    - Environment variable: `NODE_VERSION` = `22`
-4. Save and deploy. The app is live at `https://kolo-play.<account>.workers.dev`.
+4. Save and deploy. The app is live at `https://razom.<account>.workers.dev`.
 5. Optional: buy a domain (for example through Cloudflare Registrar), then add it under
    **Settings → Domains & Routes → Custom domain**.
 

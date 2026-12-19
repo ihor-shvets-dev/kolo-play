@@ -1,7 +1,7 @@
 import { parseScoreboard, type ScoredPlayer } from '../../players/scoring'
 import { MIN_PLAYERS, THEMES, type Decks, type ThemeId } from './guessTheWord'
 
-const STORAGE_KEY = 'kolo-play.guess-the-word'
+const STORAGE_KEY = 'razom.guess-the-word'
 
 /**
  * The chosen themes, the shuffled decks (so words don't repeat after a reload)

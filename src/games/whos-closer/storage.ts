@@ -9,7 +9,7 @@ import {
   type Settings,
 } from './whosCloser'
 
-const STORAGE_KEY = 'kolo-play.whos-closer'
+const STORAGE_KEY = 'razom.whos-closer'
 
 export type SetupStep = 'home' | 'players' | 'settings'
 

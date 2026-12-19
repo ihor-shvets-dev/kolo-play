@@ -11,7 +11,7 @@ function memoryStorage(initial: Record<string, string> = {}) {
 
 describe('detectLanguage', () => {
   it('prefers the saved choice over the browser language', () => {
-    const storage = memoryStorage({ 'kolo-play.language': 'en' })
+    const storage = memoryStorage({ 'razom.language': 'en' })
     expect(detectLanguage(storage, ['uk-UA'])).toBe('en')
   })
 
@@ -24,7 +24,7 @@ describe('detectLanguage', () => {
   })
 
   it('ignores an unsupported saved value', () => {
-    const storage = memoryStorage({ 'kolo-play.language': 'fr' })
+    const storage = memoryStorage({ 'razom.language': 'fr' })
     expect(detectLanguage(storage, ['en'])).toBe('en')
   })
 

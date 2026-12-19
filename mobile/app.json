@@ -9,11 +9,11 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#141210",
     "ios": {
-      "bundleIdentifier": "dev.koloplay.app",
+      "bundleIdentifier": "dev.razom.app",
       "supportsTablet": true
     },
     "android": {
-      "package": "dev.koloplay.app",
+      "package": "dev.razom.app",
       "adaptiveIcon": {
         "backgroundColor": "#141210",
         "foregroundImage": "./assets/adaptive-icon.png"

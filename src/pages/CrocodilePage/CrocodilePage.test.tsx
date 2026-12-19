@@ -14,7 +14,7 @@ const scores = () =>
 
 /** Opens Crocodile with three saved players and starts the game at `difficulty`. */
 async function startGame(difficulty?: RegExp) {
-  localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'Петро', 'Іра']))
+  localStorage.setItem('razom.players', JSON.stringify(['Оля', 'Петро', 'Іра']))
   const view = renderRoute('/games/crocodile')
   await view.user.click(screen.getByRole('button', { name: 'Нова гра' }))
   await view.user.click(screen.getByRole('button', { name: 'Далі' }))

@@ -4,7 +4,7 @@ import { renderRoute } from '../../test/renderRoute'
 
 /** Opens Spy with these players on the shared list, at the settings step. */
 async function openSpy(names = ['Оля', 'Петро', 'Іра']) {
-  localStorage.setItem('kolo-play.players', JSON.stringify(names))
+  localStorage.setItem('razom.players', JSON.stringify(names))
   const view = renderRoute('/games/spy')
   await view.user.click(screen.getByRole('button', { name: 'Нова гра' }))
   await view.user.click(screen.getByRole('button', { name: 'Далі' }))
@@ -13,7 +13,7 @@ async function openSpy(names = ['Оля', 'Петро', 'Іра']) {
 
 describe('SpyPage', () => {
   it('takes players from the shared list and limits spies to a minority', async () => {
-    localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'Петро', 'Іра']))
+    localStorage.setItem('razom.players', JSON.stringify(['Оля', 'Петро', 'Іра']))
     const { user } = renderRoute('/games/spy')
     expect(screen.getByRole('heading', { level: 1, name: 'Шпигун' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Нова гра' }))
@@ -24,7 +24,7 @@ describe('SpyPage', () => {
   })
 
   it('needs different names', async () => {
-    localStorage.setItem('kolo-play.players', JSON.stringify(['Оля', 'оля', 'Іра']))
+    localStorage.setItem('razom.players', JSON.stringify(['Оля', 'оля', 'Іра']))
     const { user } = renderRoute('/games/spy')
     await user.click(screen.getByRole('button', { name: 'Нова гра' }))
     await user.click(screen.getByRole('button', { name: 'Далі' }))

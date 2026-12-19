@@ -4,7 +4,7 @@ export type Language = (typeof SUPPORTED_LANGUAGES)[number]
 /** Ukrainian first: used when neither a saved choice nor the browser gives a supported language. */
 export const DEFAULT_LANGUAGE: Language = 'uk'
 
-const STORAGE_KEY = 'kolo-play.language'
+const STORAGE_KEY = 'razom.language'
 
 export function isSupportedLanguage(value: unknown): value is Language {
   return SUPPORTED_LANGUAGES.includes(value as Language)

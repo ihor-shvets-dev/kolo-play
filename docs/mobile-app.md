@@ -157,7 +157,7 @@ Steps 1 to 3 are done: every game is playable on phones.
 
 - **Monorepo timing**: keep the `@shared` alias for now, or move to workspaces
   after the open web PRs merge.
-- **App ids**: `dev.koloplay.app` is a placeholder for the iOS bundle id and
+- **App ids**: `dev.razom.app` is a placeholder for the iOS bundle id and
   Android package. It is permanent once published, so pick it before the first
   store upload (for example a domain you own, reversed).
 - **Store accounts**: Apple Developer Program (99 USD per year) and Google Play

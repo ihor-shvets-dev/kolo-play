@@ -1,7 +1,7 @@
 import { CATEGORIES, GROUPS, type CategoryId, type GroupId } from './categories/bank'
 import { clampTarget, defaultSettings, MIN_PLAYERS, type Game, type Settings } from './whosFirst'
 
-const STORAGE_KEY = 'kolo-play.whos-first'
+const STORAGE_KEY = 'razom.whos-first'
 
 export type SetupStep = 'home' | 'players' | 'settings'
 

@@ -2,7 +2,7 @@
 // Setup and deploy steps: docs/deploy.md
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "kolo-play",
+  "name": "razom",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",

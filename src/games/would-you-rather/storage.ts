@@ -1,6 +1,6 @@
 import { CATEGORIES, DEFAULT_ROUNDS, isRounds, type Category, type Rounds } from './wouldYouRather'
 
-const STORAGE_KEY = 'kolo-play.would-you-rather'
+const STORAGE_KEY = 'razom.would-you-rather'
 
 export interface Settings {
   categories: Category[]
