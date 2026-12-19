@@ -1,6 +1,6 @@
 /**
  * Shared scoring for individual games: who won, and everyone's place.
- * Pure functions, so the React Native app can reuse them.
+ * Pure functions, so they are easy to test.
  */
 export interface Scored {
   score: number

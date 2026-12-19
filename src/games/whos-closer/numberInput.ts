@@ -33,7 +33,7 @@ export function parseInput(input: string): number | null {
 
 /**
  * The locale's thousands and decimal signs, read from a formatted sample.
- * Not `formatToParts`: Hermes, the React Native engine, doesn't have it.
+ * Avoids `formatToParts`, which some JavaScript engines lack.
  */
 function separators(locale: string): { group: string; decimal: string } {
   const sample = new Intl.NumberFormat(locale).format(1234.5)
