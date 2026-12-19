@@ -4,7 +4,7 @@ test.describe('home screen', () => {
   test('lists the first release games in Ukrainian', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page).toHaveTitle(/Kolo Play/)
+    await expect(page).toHaveTitle(/Razom/)
     await expect(page.getByRole('heading', { level: 1, name: 'Граймо разом' })).toBeVisible()
     for (const name of ['Крокодил', 'Хто ближче', 'Шпигун']) {
       await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible()
@@ -27,7 +27,7 @@ test.describe('home screen', () => {
     await expect(page).toHaveURL('/games/spy')
     await expect(page.getByRole('heading', { level: 1, name: 'Шпигун' })).toBeVisible()
 
-    await page.getByRole('link', { name: 'Kolo Play' }).click()
+    await page.getByRole('link', { name: 'Разом' }).click()
     await expect(page).toHaveURL('/')
   })
 

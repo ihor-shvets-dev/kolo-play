@@ -1,8 +1,8 @@
 {
-  "name": "kolo-play-mobile",
+  "name": "razom-mobile",
   "version": "0.1.0",
   "private": true,
-  "description": "Kolo Play for iOS and Android (Expo). Shares game rules, word lists and translations with the web app in ../src.",
+  "description": "Razom for iOS and Android (Expo). Shares game rules, word lists and translations with the web app in ../src.",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",

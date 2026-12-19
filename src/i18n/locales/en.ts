@@ -4,7 +4,7 @@
  */
 export const en = {
   app: {
-    name: 'Kolo Play',
+    name: 'Razom',
     fullscreen: {
       enter: 'Full screen',
       exit: 'Exit full screen',

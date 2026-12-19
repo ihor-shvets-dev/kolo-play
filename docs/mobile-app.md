@@ -1,6 +1,6 @@
 # Mobile app plan (React Native + Expo)
 
-Kolo Play ships as a mobile-first web app first, then as an iOS and Android app.
+Razom ships as a mobile-first web app first, then as an iOS and Android app.
 This document explains how the mobile app is built and how it shares code with
 the web app. `mobile/` is an Expo app that plays all eight games in Expo Go,
 using the web app's own rules, words and translations.
