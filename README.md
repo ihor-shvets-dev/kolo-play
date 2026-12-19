@@ -28,25 +28,25 @@ table, everything works offline, and there is no account to create.
 - **Games in the first release:** Crocodile, Who's Closer, Spy
 - **Next up:** Alias, Who's First, Guess the Word, Who Am I, Would You Rather
 - **Languages:** Ukrainian (default) and English
-- **Platforms:** installable web app (PWA) now; React Native / Expo apps for the App Store and Google Play later
+- **Platforms:** installable web app (PWA); store apps later by wrapping the same web app
 
 > **Status:** early development. The app shell, theme, languages and offline support are in
 > place; the games themselves are being built one at a time.
 
 ## Tech stack
 
-| Area        | Choice                                                     | Why                                                                     |
-| ----------- | ---------------------------------------------------------- | ----------------------------------------------------------------------- |
-| UI          | [React 19](https://react.dev) + TypeScript                 | Strict types everywhere; the game logic will carry over to React Native |
-| Build       | [Vite](https://vite.dev)                                   | Fast dev server, simple config                                          |
-| Routing     | [React Router](https://reactrouter.com)                    | One route per screen, works with the offline app shell                  |
-| i18n        | [i18next](https://www.i18next.com) + react-i18next         | Type-checked translation keys; every locale must match English          |
-| Offline     | [vite-plugin-pwa](https://vite-pwa-org.netlify.app)        | Precaches the whole app so it runs with no network and can be installed |
-| Styling     | CSS Modules + design tokens                                | No runtime cost; one place for the warm dark + bonfire palette          |
-| Tests       | [Vitest](https://vitest.dev) + Testing Library             | Tests read like what a player does                                      |
-| E2E tests   | [Playwright](https://playwright.dev)                       | Plays every game on an emulated phone against the production build      |
-| Lint/format | [Oxlint](https://oxc.rs) + [Prettier](https://prettier.io) | Oxlint is the current Vite template default and runs in milliseconds    |
-| CI          | GitHub Actions                                             | Typecheck, lint, format, test, build and e2e on every pull request      |
+| Area        | Choice                                                     | Why                                                                         |
+| ----------- | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
+| UI          | [React 19](https://react.dev) + TypeScript                 | Strict types everywhere; game logic is plain TypeScript, kept apart from UI |
+| Build       | [Vite](https://vite.dev)                                   | Fast dev server, simple config                                              |
+| Routing     | [React Router](https://reactrouter.com)                    | One route per screen, works with the offline app shell                      |
+| i18n        | [i18next](https://www.i18next.com) + react-i18next         | Type-checked translation keys; every locale must match English              |
+| Offline     | [vite-plugin-pwa](https://vite-pwa-org.netlify.app)        | Precaches the whole app so it runs with no network and can be installed     |
+| Styling     | CSS Modules + design tokens                                | No runtime cost; one place for the warm dark + bonfire palette              |
+| Tests       | [Vitest](https://vitest.dev) + Testing Library             | Tests read like what a player does                                          |
+| E2E tests   | [Playwright](https://playwright.dev)                       | Plays every game on an emulated phone against the production build          |
+| Lint/format | [Oxlint](https://oxc.rs) + [Prettier](https://prettier.io) | Oxlint is the current Vite template default and runs in milliseconds        |
+| CI          | GitHub Actions                                             | Typecheck, lint, format, test, build and e2e on every pull request          |
 
 ## Getting started
 
@@ -84,7 +84,6 @@ src/
 ├── styles/       # Design tokens and global styles
 └── test/         # Test setup and helpers
 e2e/              # Playwright tests: full games played on a phone-sized screen
-mobile/           # iOS and Android app (Expo), sharing src/games and src/i18n
 ```
 
 Unit and screen tests sit next to the code they cover (`*.test.ts(x)`). End-to-end tests
@@ -104,4 +103,4 @@ sitting around a fire with friends. All colors, spacing and type sizes are token
 - [ ] Who's Closer
 - [ ] Spy
 - [x] Deploy the web app on Cloudflare Workers ([docs/deploy.md](docs/deploy.md))
-- [ ] React Native / Expo app (started in [`mobile/`](mobile/), plan in [docs/mobile-app.md](docs/mobile-app.md))
+- [ ] App Store and Google Play: wrap the PWA (for example with Capacitor)

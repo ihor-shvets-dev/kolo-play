@@ -1,7 +1,7 @@
 /**
  * The shared list of players. Set it up once and every individual game starts
  * from the same names, so switching from Who's Closer to Who's First needs no
- * retyping. Pure functions only, so the React Native app can reuse them.
+ * retyping. Pure functions only, so they are easy to test.
  */
 
 /** Spy takes the most players of any game. */

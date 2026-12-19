@@ -34,10 +34,8 @@ npm run build        # production build with service worker
   under `ui.*` in the locales. A game recolours a `Button` by setting `--button-bg`/`--button-fg`.
 - `src/games/registry.ts` is the game catalogue. Game ids are kebab-case and double as
   URL slugs (`/games/whos-closer`) and translation keys (`games.whos-closer.name`).
-- `mobile/` is the Expo (React Native) app. It imports shared code from `src/` as
-  `@shared/*` (see `docs/mobile-app.md`), so files under `src/games/`, `src/layout/` and
-  `src/i18n/locales/` must stay free of React, the DOM and npm imports. Run
-  `npm run check` inside `mobile/` when you touch it or shared code.
+- Files under `src/games/`, `src/layout/` and `src/i18n/locales/` stay free of React, the DOM
+  and npm imports, so game rules are plain TypeScript that is easy to test and reuse.
 - `src/i18n/` holds i18next setup. `locales/en.ts` is the source of truth for keys; other
   locales are typed as `Translation`, so a missing key is a compile error.
 
@@ -78,7 +76,7 @@ npm run build        # production build with service worker
 1. Add its id to `GAME_IDS` and an entry to `GAMES` in `src/games/registry.ts`.
 2. Add `games.<id>.name` and `games.<id>.description` to every locale.
 3. Put the game's logic in `src/games/<id>/` as pure, tested TypeScript (state + rules),
-   separate from its React screens, so it can be reused in the React Native app later.
+   separate from its React screens.
 4. Give it a colour theme in `src/styles/game-themes.css` (`[data-game='<id>']`).
 5. Flip its `status` to `'available'` when it is playable.
 
