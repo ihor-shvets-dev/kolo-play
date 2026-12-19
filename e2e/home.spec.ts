@@ -48,7 +48,7 @@ test.describe('language', () => {
 
     await page.getByRole('button', { name: 'EN', exact: true }).click()
 
-    await expect(page.getByRole('heading', { name: 'Pick a game' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Best on a phone' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -56,7 +56,7 @@ test.describe('language', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Pick a game' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Best on a phone' })).toBeVisible()
   })
 
   test.describe('with an English browser', () => {
@@ -65,7 +65,7 @@ test.describe('language', () => {
     test('starts in English', async ({ page }) => {
       await page.goto('/')
 
-      await expect(page.getByRole('heading', { name: 'Pick a game' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Best on a phone' })).toBeVisible()
       await expect(page.getByRole('link', { name: /Crocodile/ })).toBeVisible()
     })
   })
