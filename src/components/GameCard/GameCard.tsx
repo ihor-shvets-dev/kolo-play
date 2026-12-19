@@ -17,7 +17,7 @@ export function GameCard({ game }: GameCardProps) {
       </span>
       <div className={styles.body}>
         <div className={styles.titleRow}>
-          <h2 className={styles.name}>{t(`games.${game.id}.name`)}</h2>
+          <h3 className={styles.name}>{t(`games.${game.id}.name`)}</h3>
           {game.status === 'comingSoon' && (
             <span className={styles.badge}>{t('game.comingSoon')}</span>
           )}

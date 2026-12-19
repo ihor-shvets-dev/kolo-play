@@ -5,6 +5,13 @@
  */
 export type GameStatus = 'available' | 'comingSoon'
 
+/**
+ * Where a game plays best. Phone games are passed around the table or held
+ * up to a forehead; desktop games want one big screen everyone can see.
+ */
+export const DEVICES = ['phone', 'desktop', 'any'] as const
+export type Device = (typeof DEVICES)[number]
+
 export interface GameInfo {
   id: GameId
   emoji: string
@@ -12,31 +19,54 @@ export interface GameInfo {
   /** Omitted when there is no practical upper limit. */
   maxPlayers?: number
   status: GameStatus
+  device: Device
 }
 
 export const GAME_IDS = [
   'crocodile',
-  'whos-closer',
-  'spy',
   'alias',
+  'who-am-i',
+  'spy',
   'whos-first',
   'guess-the-word',
-  'who-am-i',
+  'whos-closer',
   'would-you-rather',
 ] as const
 export type GameId = (typeof GAME_IDS)[number]
 
 export const GAMES: readonly GameInfo[] = [
-  { id: 'crocodile', emoji: '🐊', minPlayers: 3, status: 'available' },
-  { id: 'whos-closer', emoji: '🎯', minPlayers: 2, maxPlayers: 12, status: 'available' },
-  { id: 'spy', emoji: '🕵️', minPlayers: 3, maxPlayers: 20, status: 'available' },
-  { id: 'alias', emoji: '🗣️', minPlayers: 4, status: 'available' },
-  { id: 'whos-first', emoji: '⚡', minPlayers: 2, maxPlayers: 12, status: 'available' },
-  { id: 'guess-the-word', emoji: '🔤', minPlayers: 2, status: 'available' },
-  { id: 'who-am-i', emoji: '🤔', minPlayers: 2, status: 'available' },
-  { id: 'would-you-rather', emoji: '⚖️', minPlayers: 2, status: 'available' },
+  { id: 'crocodile', emoji: '🐊', minPlayers: 3, status: 'available', device: 'phone' },
+  { id: 'alias', emoji: '🗣️', minPlayers: 4, status: 'available', device: 'phone' },
+  { id: 'who-am-i', emoji: '🤔', minPlayers: 2, status: 'available', device: 'phone' },
+  { id: 'spy', emoji: '🕵️', minPlayers: 3, maxPlayers: 20, status: 'available', device: 'phone' },
+  {
+    id: 'whos-first',
+    emoji: '⚡',
+    minPlayers: 2,
+    maxPlayers: 12,
+    status: 'available',
+    device: 'desktop',
+  },
+  { id: 'guess-the-word', emoji: '🔤', minPlayers: 2, status: 'available', device: 'desktop' },
+  {
+    id: 'whos-closer',
+    emoji: '🎯',
+    minPlayers: 2,
+    maxPlayers: 12,
+    status: 'available',
+    device: 'any',
+  },
+  { id: 'would-you-rather', emoji: '⚖️', minPlayers: 2, status: 'available', device: 'any' },
 ]
 
 export function findGame(id: string | undefined): GameInfo | undefined {
   return GAMES.find((game) => game.id === id)
+}
+
+/** The catalogue split by device, in `DEVICES` order. Empty groups are left out. */
+export function gamesByDevice(): { device: Device; games: GameInfo[] }[] {
+  return DEVICES.map((device) => ({
+    device,
+    games: GAMES.filter((game) => game.device === device),
+  })).filter((group) => group.games.length > 0)
 }
