@@ -11,8 +11,9 @@ export const en = {
     },
   },
   home: {
-    heroTitle: 'Play together',
-    heroSubtitle: 'Party games for family and friends. One phone, passed around the table.',
+    heroTitle: 'Time together you’ll remember',
+    heroSubtitle:
+      'Games for family and friends to spend an evening that truly counts: laughing, arguing and getting to know each other better. One phone goes around, and everyone is right there.',
     devices: {
       phone: 'Best on a phone',
       desktop: 'Best on a computer',

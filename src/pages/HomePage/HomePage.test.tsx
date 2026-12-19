@@ -6,7 +6,9 @@ describe('HomePage', () => {
   it('lists the first release games in Ukrainian by default', () => {
     renderRoute('/')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Граймо разом' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Час разом, який запам’ятається' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Крокодил/ })).toHaveAttribute(
       'href',
       '/games/crocodile',
