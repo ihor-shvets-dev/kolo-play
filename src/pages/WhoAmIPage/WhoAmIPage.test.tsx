@@ -14,6 +14,11 @@ function countDown() {
   for (let step = 0; step < 3; step++) wait(1000)
 }
 
+/** The word on stage, which the guesser can't see but the others read out of. */
+function shownWord() {
+  return document.querySelector('section p[aria-live="polite"]')?.textContent ?? ''
+}
+
 function setUp() {
   localStorage.setItem('razom.players', JSON.stringify(['Оля', 'Петро']))
   const view = renderRoute('/games/who-am-i')
@@ -38,7 +43,9 @@ async function yesNoTurn(user: User, seconds: number | null) {
   await user.click(screen.getByRole('button', { name: 'Почати хід' }))
   countDown()
   wait((seconds ?? 1) * 1000)
-  await user.click(screen.getByRole('button', { name: seconds === null ? 'Здаюсь' : 'Вгадано!' }))
+  await user.click(
+    screen.getByRole('button', { name: seconds === null ? 'Завершити хід' : 'Вгадано!' }),
+  )
   wait(1400)
 }
 
@@ -184,6 +191,26 @@ describe('WhoAmIPage', () => {
     await user.click(screen.getByRole('button', { name: 'Хто переміг?' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
     expect(screen.getByText(/Раундів: 4/)).toBeInTheDocument()
+  })
+
+  it('shows the word that was guessed, and swaps a strange word for another', async () => {
+    const { user } = setUp()
+    await setUpGame(user, /Так чи ні/, '3')
+    await user.click(screen.getByRole('button', { name: 'Почати хід' }))
+    countDown()
+    const first = shownWord()
+    wait(30_000)
+    await user.click(screen.getByRole('button', { name: 'Інше слово' }))
+    const second = shownWord()
+    expect(second).not.toBe(first)
+    // The stopwatch starts again for the new word.
+    expect(screen.getByRole('timer')).toHaveTextContent('0:00')
+
+    wait(7000)
+    await user.click(screen.getByRole('button', { name: 'Вгадано!' }))
+    wait(1400)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Оля вгадує за 0:07')
+    expect(screen.getByText('Слово було').nextElementSibling).toHaveTextContent(second)
   })
 
   it('keeps a game in progress for later', async () => {

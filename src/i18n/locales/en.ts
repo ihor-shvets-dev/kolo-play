@@ -99,6 +99,7 @@ export const en = {
     endedEarly: 'ended early',
   },
   crocodile: {
+    tagline: 'Act out the word without a sound, and let the others guess it.',
     modeLabel: 'Game mode',
     modes: {
       players: {
@@ -112,7 +113,7 @@ export const en = {
     },
     difficulty: 'Word difficulty',
     difficulties: {
-      easy: { name: 'Easy', example: 'cat, frog, fish: for kids and warming up' },
+      easy: { name: 'Easy', example: 'cat, frog, fish' },
       medium: { name: 'Medium', example: 'firefighter, chef, photographer' },
       hard: { name: 'Hard', example: 'ghost, mermaid, earthquake' },
       mix: { name: 'Mix', example: 'all levels shuffled together' },
@@ -387,7 +388,7 @@ export const en = {
       title: 'Settings',
       difficulty: 'Word difficulty',
       difficulties: {
-        easy: { name: 'Easy', example: 'cat, ball, cake: for kids and warming up' },
+        easy: { name: 'Easy', example: 'cat, ball, cake' },
         medium: { name: 'Medium', example: 'lighthouse, vacuum cleaner, karaoke' },
         hard: { name: 'Hard', example: 'nostalgia, deadline, karma' },
         mix: { name: 'Mix', example: 'all levels shuffled together' },
@@ -447,7 +448,7 @@ export const en = {
       noPoints: 'No team scored any points.',
       winnerTag: 'winner',
       playAgain: 'Play again',
-      changeSettings: 'Change teams or settings',
+      changeSettings: 'Change settings',
     },
   },
   whosFirst: {
@@ -539,6 +540,7 @@ export const en = {
     },
   },
   guessTheWord: {
+    tagline: 'Open the hidden word letter by letter. Whoever names it first scores a point.',
     categoriesTitle: 'Categories',
     noCategories: 'Pick at least one category.',
     players: {
@@ -629,7 +631,7 @@ export const en = {
         description:
           'One word each. Ask questions, the others answer only “yes” or “no”. The fastest of each lap gets a point.',
         intro:
-          'One word per turn. Ask questions, the others answer only “yes” or “no”. The stopwatch shows how long it takes you.',
+          'One word per turn. Ask questions, the others answer only “yes” or “no”. The stopwatch shows how long it takes you. Strange word? The others can tap “Another word”, and the stopwatch starts over.',
       },
     },
     setup: {
@@ -670,7 +672,7 @@ export const en = {
       score: 'Guessed',
       guessed: 'Got it',
       skip: 'Skip',
-      giveUp: 'Give up',
+      otherWord: 'Another word',
       swipeHint: 'Swipe up if guessed, down to skip',
       guessedFlash: 'Got it!',
       skippedFlash: 'Skip',
@@ -775,7 +777,7 @@ export const en = {
       typeLetters: 'type letters',
       nextWord: 'next word',
       first: 'first option',
-      giveUp: 'give up',
+      otherWord: 'another word',
       second: 'second option',
     },
   },

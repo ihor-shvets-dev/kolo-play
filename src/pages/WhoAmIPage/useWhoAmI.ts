@@ -38,6 +38,14 @@ export type Screen =
   | { name: 'yesNoResult'; word: string; guessed: boolean; ms: number }
   | { name: 'results' }
 
+/** How a yes-or-no turn ended: its word, and any words the others swapped away first. */
+export interface YesNoResult {
+  word: string
+  guessed: boolean
+  ms: number
+  skipped: string[]
+}
+
 /** Connects the pure «Хто я?» rules to React state, the UI language and local storage. */
 export function useWhoAmI() {
   const { t, i18n } = useTranslation()
@@ -82,8 +90,8 @@ export function useWhoAmI() {
     [settings.duration],
   )
 
-  const finishYesNo = useCallback((word: string, guessed: boolean, ms: number) => {
-    setUsed((words) => markUsed(words, [word]))
+  const finishYesNo = useCallback(({ word, guessed, ms, skipped }: YesNoResult) => {
+    setUsed((words) => markUsed(words, [...skipped, word]))
     setMatch((current) => current && addTurn(current, { guessed: guessed ? 1 : 0, ms }))
     setScreen({ name: 'yesNoResult', word, guessed, ms })
   }, [])

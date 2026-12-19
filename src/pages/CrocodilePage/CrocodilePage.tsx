@@ -68,10 +68,7 @@ function TeamsGame({ game }: { game: Crocodile }) {
       alias={alias}
       intro={<Intro game={game} />}
       rules={
-        <HowToPlay
-          defaultOpen
-          steps={TEAM_RULES.map((rule) => ({ text: t(`crocodile.teamRules.${rule}`) }))}
-        />
+        <HowToPlay steps={TEAM_RULES.map((rule) => ({ text: t(`crocodile.teamRules.${rule}`) }))} />
       }
     />
   )
@@ -82,7 +79,7 @@ function Intro({ game }: { game: Crocodile }) {
   const { t } = useTranslation()
   return (
     <>
-      <GameIntro art="🐊" title={t('games.crocodile.name')} />
+      <GameIntro art="🐊" title={t('games.crocodile.name')} tagline={t('crocodile.tagline')} />
       <ModePicker
         label={t('crocodile.modeLabel')}
         value={game.state.mode}
@@ -113,12 +110,7 @@ function SetupScreen({ game, step, onStep }: SetupScreenProps) {
     return (
       <ScreenLayout
         footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}
-        aside={
-          <HowToPlay
-            defaultOpen
-            steps={RULES.map((rule) => ({ text: t(`crocodile.rules.${rule}`) }))}
-          />
-        }
+        aside={<HowToPlay steps={RULES.map((rule) => ({ text: t(`crocodile.rules.${rule}`) }))} />}
       >
         <Intro game={game} />
       </ScreenLayout>

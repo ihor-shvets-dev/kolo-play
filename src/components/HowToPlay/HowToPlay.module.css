@@ -86,6 +86,11 @@
   color: var(--color-text);
 }
 
+/* Extra content after the steps, such as a points table, keeps its distance from them. */
+.steps + * {
+  margin-top: var(--space-4);
+}
+
 /* Desktop: the rules sit beside the intro as a card of their own. */
 @media (min-width: 64rem) {
   .rules {
