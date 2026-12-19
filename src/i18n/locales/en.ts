@@ -13,7 +13,11 @@ export const en = {
   home: {
     heroTitle: 'Play together',
     heroSubtitle: 'Party games for family and friends. One phone, passed around the table.',
-    title: 'Pick a game',
+    devices: {
+      phone: 'Best on a phone',
+      desktop: 'Best on a computer',
+      any: 'Phone or computer',
+    },
   },
   games: {
     crocodile: {

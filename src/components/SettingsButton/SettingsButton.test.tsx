@@ -14,7 +14,7 @@ describe('Settings', () => {
 
     await user.click(within(dialog).getByRole('button', { name: 'English' }))
 
-    expect(screen.getByRole('heading', { name: 'Pick a game' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Best on a phone' })).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'English' })).toHaveAttribute(
       'aria-pressed',
       'true',

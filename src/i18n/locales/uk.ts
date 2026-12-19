@@ -11,7 +11,11 @@ export const uk: Translation = {
   home: {
     heroTitle: 'Граймо разом',
     heroSubtitle: 'Ігри для компанії рідних і друзів. Один телефон, що йде по колу.',
-    title: 'Оберіть гру',
+    devices: {
+      phone: 'Краще на телефоні',
+      desktop: 'Краще на комп’ютері',
+      any: 'Телефон або комп’ютер',
+    },
   },
   games: {
     crocodile: {
