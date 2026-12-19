@@ -5,7 +5,9 @@ test.describe('home screen', () => {
     await page.goto('/')
 
     await expect(page).toHaveTitle(/Razom/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Граймо разом' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Відкладіть телефони. Крім одного.' }),
+    ).toBeVisible()
     for (const name of ['Крокодил', 'Хто ближче', 'Шпигун']) {
       await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible()
     }

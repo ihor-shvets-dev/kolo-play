@@ -11,8 +11,9 @@ export const en = {
     },
   },
   home: {
-    heroTitle: 'Play together',
-    heroSubtitle: 'Party games for family and friends. One phone, passed around the table.',
+    heroTitle: 'Put your phones away. All but one.',
+    heroSubtitle:
+      'Games for looking at each other, not at screens. One phone goes around the table, and the laughs and memories stay with you.',
     devices: {
       phone: 'Best on a phone',
       desktop: 'Best on a computer',
