@@ -11,9 +11,9 @@ export const en = {
     },
   },
   home: {
-    heroTitle: 'Put your phones away. All but one.',
+    heroTitle: 'Time together you’ll remember',
     heroSubtitle:
-      'Games for looking at each other, not at screens. One phone goes around the table, and the laughs and memories stay with you.',
+      'Games for family and friends to spend an evening that truly counts: laughing, arguing and getting to know each other better. One phone goes around, and everyone is right there.',
     devices: {
       phone: 'Best on a phone',
       desktop: 'Best on a computer',

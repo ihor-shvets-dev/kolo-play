@@ -7,7 +7,7 @@ describe('HomePage', () => {
     renderRoute('/')
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Відкладіть телефони. Крім одного.' }),
+      screen.getByRole('heading', { level: 1, name: 'Час разом, який запам’ятається' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Крокодил/ })).toHaveAttribute(
       'href',
