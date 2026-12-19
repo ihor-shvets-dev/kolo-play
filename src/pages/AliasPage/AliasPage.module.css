@@ -564,8 +564,8 @@
   justify-content: center;
   gap: var(--space-3);
   padding: var(--space-6);
-  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
-  backdrop-filter: blur(6px);
+  /* Solid, so the round underneath doesn't show through the countdown or the pause. */
+  background: var(--color-bg);
 }
 
 .overlayTitle {

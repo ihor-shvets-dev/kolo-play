@@ -16,6 +16,7 @@ import {
   type Answer,
   type Mode,
 } from '../../games/who-am-i/whoAmI'
+import type { YesNoResult } from './useWhoAmI'
 import { enterStage, leaveStage, sounds } from './feedback'
 import { useElapsed } from './useTimer'
 import styles from './WhoAmIPage.module.css'
@@ -36,7 +37,8 @@ interface StageScreenProps {
   /** Round length in seconds, for the fast mode. */
   duration: number
   onFinishFast: (answers: Answer[]) => void
-  onFinishYesNo: (word: string, guessed: boolean, ms: number) => void
+  /** Yes or no: the word the turn ended on, and the words swapped away before it. */
+  onFinishYesNo: (result: YesNoResult) => void
   onQuit: () => void
 }
 
@@ -60,8 +62,10 @@ export function StageScreen({
   const [flash, setFlash] = useState<Flash | null>(null)
   /** Fast mode: the round was ended early with the close button. */
   const [ended, setEnded] = useState(false)
-  /** Yes or no: how the single word went. */
-  const [outcome, setOutcome] = useState<{ guessed: boolean; ms: number } | null>(null)
+  /** Yes or no: how the turn's word went. Kept with the word, which must not change after. */
+  const [outcome, setOutcome] = useState<YesNoResult | null>(null)
+  /** Yes or no: when the current word came up, since "Another word" restarts the stopwatch. */
+  const [wordStart, setWordStart] = useState(0)
 
   const fast = mode === 'fast'
   const counting = count > 0
@@ -74,6 +78,7 @@ export function StageScreen({
   const running = !counting && !over && outcome === null
   const seconds = Math.ceil((limit - elapsed) / 1000)
   const word = wordAt(deck, index)
+  const wordMs = elapsed - wordStart
   const canAnswer = running && flash === null
   const shown: Flash | null = over ? { tone: 'end', text: t('whoAmI.stage.timeUp') } : flash
 
@@ -93,15 +98,15 @@ export function StageScreen({
     return () => clearTimeout(timer)
   }, [count])
 
-  // After "Got it!" or "Skip", show the next word.
+  // After "Got it!" or "Skip", show the next word. Yes or no ends on the answer instead.
   useEffect(() => {
-    if (flash === null || over) return
+    if (flash === null || over || outcome !== null) return
     const timer = setTimeout(() => {
       setFlash(null)
       setIndex((at) => at + 1)
     }, FLASH_MS)
     return () => clearTimeout(timer)
-  }, [flash, over])
+  }, [flash, over, outcome])
 
   // The last seconds tick.
   useEffect(() => {
@@ -122,9 +127,9 @@ export function StageScreen({
   }, [over, answers, index, word, onFinishFast])
   useEffect(() => {
     if (outcome === null) return
-    const timer = setTimeout(() => onFinishYesNo(word, outcome.guessed, outcome.ms), END_MS)
+    const timer = setTimeout(() => onFinishYesNo(outcome), END_MS)
     return () => clearTimeout(timer)
-  }, [outcome, word, onFinishYesNo])
+  }, [outcome, onFinishYesNo])
 
   const answer = (guessed: boolean) => {
     if (!canAnswer) return
@@ -136,18 +141,30 @@ export function StageScreen({
       text: t(guessed ? 'whoAmI.stage.guessedFlash' : missed),
     })
     if (fast) setAnswers([...answers, { word, guessed }])
-    else setOutcome({ guessed, ms: elapsed })
+    else setOutcome({ word, guessed, ms: wordMs, skipped: deck.slice(0, index) })
   }
 
+  /** Yes or no: the others swap a strange word for the next one, and the stopwatch restarts. */
+  const otherWord = () => {
+    if (!canAnswer) return
+    sounds.missed()
+    setIndex(index + 1)
+    setWordStart(elapsed)
+  }
+
+  /** Ends the turn: fast mode scores what was guessed, yes or no counts as not guessed. */
   const quit = () => {
     if (fast && running) setEnded(true)
+    else if (!fast && running) answer(false)
     else if (!over && outcome === null) onQuit()
   }
 
   useKeyboard((event) => {
     if (event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'Enter') answer(true)
-    else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') answer(false)
-    else if (event.key === 'Escape') quit()
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') {
+      if (fast) answer(false)
+      else otherWord()
+    } else if (event.key === 'Escape') quit()
     else return false
   })
 
@@ -167,7 +184,7 @@ export function StageScreen({
           className={`${styles.clock} ${fast && seconds <= LOW_TIME ? styles.hurry : ''}`}
           role="timer"
         >
-          {fast ? formatTime(seconds * 1000) : formatTime(elapsed)}
+          {fast ? formatTime(seconds * 1000) : formatTime(wordMs)}
         </p>
         <p className={styles.stageScore}>
           {fast && (
@@ -196,9 +213,9 @@ export function StageScreen({
               type="button"
               className={`${styles.zone} ${styles.zoneNo}`}
               disabled={!canAnswer}
-              onClick={() => answer(false)}
+              onClick={otherWord}
             >
-              {t('whoAmI.stage.giveUp')}
+              {t('whoAmI.stage.otherWord')}
             </button>
             <button
               type="button"
@@ -217,7 +234,7 @@ export function StageScreen({
           { keys: ['↑', '→'], label: t('keyboard.actions.guessed') },
           {
             keys: ['↓', '←'],
-            label: t(fast ? 'keyboard.actions.skip' : 'keyboard.actions.giveUp'),
+            label: t(fast ? 'keyboard.actions.skip' : 'keyboard.actions.otherWord'),
           },
           { keys: [t('keyboard.keys.esc')], label: t('keyboard.actions.exit') },
         ]}

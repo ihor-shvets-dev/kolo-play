@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { FormError } from '../../components/FormError/FormError'
+import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { GameResults } from '../../components/GameResults/GameResults'
 import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
@@ -32,13 +33,10 @@ export function SetupScreen({ game, step, onStep }: SetupScreenProps) {
       <ScreenLayout
         footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}
         aside={
-          <HowToPlay
-            defaultOpen
-            steps={RULES.map((rule) => ({ text: t(`guessTheWord.rules.${rule}`) }))}
-          />
+          <HowToPlay steps={RULES.map((rule) => ({ text: t(`guessTheWord.rules.${rule}`) }))} />
         }
       >
-        <Logo />
+        <GameIntro title={<Logo />} tagline={t('guessTheWord.tagline')} />
       </ScreenLayout>
     )
   }

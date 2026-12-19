@@ -146,7 +146,6 @@ function Rules({ game }: { game: WhosCloser }) {
 
   return game.settings.mode === 'moreLess' ? (
     <HowToPlay
-      defaultOpen
       steps={[
         { text: t('whosCloser.moreLessRules.step1') },
         { text: <Trans i18nKey="whosCloser.moreLessRules.step2" components={bold} /> },
@@ -161,7 +160,6 @@ function Rules({ game }: { game: WhosCloser }) {
     </HowToPlay>
   ) : (
     <HowToPlay
-      defaultOpen
       steps={[
         { text: <Trans i18nKey="whosCloser.closestRules.step1" components={bold} /> },
         { text: t('whosCloser.closestRules.step2') },

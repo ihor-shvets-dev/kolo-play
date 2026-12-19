@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import styles from './GuessTheWordPage.module.css'
 
-/** Shown like a word mid-game: green letters guessed, gray still hidden, red ones missed. */
+/**
+ * The game's name for the page heading, shown like a word mid-game: green letters guessed,
+ * gray still hidden, red ones missed.
+ */
 const TONES = [styles.hit, styles.rest, styles.hit, styles.miss, styles.hit, styles.rest]
 
 export function Logo({ size = 'large' }: { size?: 'large' | 'small' }) {
@@ -12,7 +15,7 @@ export function Logo({ size = 'large' }: { size?: 'large' | 'small' }) {
     words.slice(0, index).reduce((sum, word) => sum + word.length, 0),
   )
   return (
-    <h1 className={size === 'large' ? styles.logo : `${styles.logo} ${styles.logoSmall}`}>
+    <span className={size === 'large' ? styles.logo : `${styles.logo} ${styles.logoSmall}`}>
       <span className={styles.srOnly}>{name}</span>
       <span className={styles.logoWords} aria-hidden="true">
         {words.map((word, wordIndex) => (
@@ -28,6 +31,6 @@ export function Logo({ size = 'large' }: { size?: 'large' | 'small' }) {
           </span>
         ))}
       </span>
-    </h1>
+    </span>
   )
 }

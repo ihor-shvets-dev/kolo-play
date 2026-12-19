@@ -97,6 +97,7 @@ export const uk: Translation = {
     endedEarly: 'гру завершено достроково',
   },
   crocodile: {
+    tagline: 'Покажи слово без слів і звуків, а решта нехай вгадує.',
     modeLabel: 'Режим гри',
     modes: {
       players: {
@@ -110,7 +111,7 @@ export const uk: Translation = {
     },
     difficulty: 'Складність слів',
     difficulties: {
-      easy: { name: 'Легкі', example: 'кіт, жаба, риба — для дітей і розминки' },
+      easy: { name: 'Легкі', example: 'кіт, жаба, риба' },
       medium: { name: 'Середні', example: 'пожежник, кухар, фотограф' },
       hard: { name: 'Складні', example: 'привид, русалка, землетрус' },
       mix: { name: 'Мікс', example: 'усі рівні впереміш' },
@@ -387,7 +388,7 @@ export const uk: Translation = {
       title: 'Налаштування',
       difficulty: 'Складність слів',
       difficulties: {
-        easy: { name: 'Легкі', example: 'кіт, м’яч, торт — для дітей і розминки' },
+        easy: { name: 'Легкі', example: 'кіт, м’яч, торт' },
         medium: { name: 'Середні', example: 'маяк, пилосос, караоке' },
         hard: { name: 'Складні', example: 'ностальгія, дедлайн, карма' },
         mix: { name: 'Мікс', example: 'усі рівні впереміш' },
@@ -447,7 +448,7 @@ export const uk: Translation = {
       noPoints: 'Жодна команда не набрала балів.',
       winnerTag: 'переможець',
       playAgain: 'Грати ще раз',
-      changeSettings: 'Змінити команди чи налаштування',
+      changeSettings: 'Змінити налаштування',
     },
   },
   whosFirst: {
@@ -539,6 +540,8 @@ export const uk: Translation = {
     },
   },
   guessTheWord: {
+    tagline:
+      'Відкривайте приховане слово літера за літерою. Хто перший його назве, той і отримує бал.',
     categoriesTitle: 'Категорії',
     noCategories: 'Оберіть хоча б одну категорію.',
     players: {
@@ -630,7 +633,7 @@ export const uk: Translation = {
         description:
           'Кожному по слову. Став питання, інші відповідають лише «так» або «ні». Найшвидший у колі отримує бал.',
         intro:
-          'Одне слово за хід. Став питання, інші відповідають лише «так» або «ні». Секундомір рахує, за скільки ти вгадаєш.',
+          'Одне слово за хід. Став питання, інші відповідають лише «так» або «ні». Секундомір рахує, за скільки ти вгадаєш. Дивне слово? Інші можуть натиснути «Інше слово», і секундомір почнеться заново.',
       },
     },
     setup: {
@@ -671,7 +674,7 @@ export const uk: Translation = {
       score: 'Вгадано',
       guessed: 'Вгадано',
       skip: 'Пропуск',
-      giveUp: 'Здаюсь',
+      otherWord: 'Інше слово',
       swipeHint: 'Свайп угору — вгадано, вниз — пропуск',
       guessedFlash: 'Вгадано!',
       skippedFlash: 'Пропуск',
@@ -777,7 +780,7 @@ export const uk: Translation = {
       typeLetters: 'вводити літери',
       nextWord: 'наступне слово',
       first: 'перший варіант',
-      giveUp: 'здатися',
+      otherWord: 'інше слово',
       second: 'другий варіант',
     },
   },
