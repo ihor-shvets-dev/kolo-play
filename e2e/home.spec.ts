@@ -47,8 +47,12 @@ test.describe('language', () => {
     await page.goto('/')
 
     await page.getByRole('button', { name: 'Налаштування застосунку' }).click()
-    const settings = page.getByRole('dialog', { name: 'Налаштування' })
-    await settings.getByRole('button', { name: 'English' }).click()
+    await page
+      .getByRole('dialog', { name: 'Налаштування' })
+      .getByRole('button', { name: 'English' })
+      .click()
+
+    const settings = page.getByRole('dialog', { name: 'Settings' })
 
     await expect(settings.getByRole('button', { name: 'English' })).toHaveAttribute(
       'aria-pressed',

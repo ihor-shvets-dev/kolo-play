@@ -110,11 +110,15 @@ function SavedPlayers() {
         <div className={styles.confirm}>
           <p>{t('settings.players.confirm')}</p>
           <div className={styles.actions}>
-            <Button variant="secondary" onClick={() => setConfirming(false)}>
+            <Button
+              variant="secondary"
+              className={styles.small}
+              onClick={() => setConfirming(false)}
+            >
               {t('settings.players.keep')}
             </Button>
             <Button
-              className={styles.danger}
+              className={`${styles.small} ${styles.danger}`}
               onClick={() => {
                 forgetPlayers()
                 setConfirming(false)
@@ -125,7 +129,12 @@ function SavedPlayers() {
           </div>
         </div>
       ) : (
-        <Button variant="secondary" disabled={saved === 0} onClick={() => setConfirming(true)}>
+        <Button
+          variant="secondary"
+          className={styles.small}
+          disabled={saved === 0}
+          onClick={() => setConfirming(true)}
+        >
           {t('settings.players.forget')}
         </Button>
       )}

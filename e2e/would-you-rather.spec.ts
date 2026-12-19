@@ -40,6 +40,6 @@ test('would you rather: everyone picks, then see who answered alike', async ({ p
     'Найближче: Оля, Петро · 0%',
   )
 
-  await page.getByRole('button', { name: 'Налаштування' }).click()
+  await page.getByRole('button', { name: 'Налаштування', exact: true }).click()
   await expect(page.getByRole('button', { name: /Час і світ/ })).toBeVisible()
 })
