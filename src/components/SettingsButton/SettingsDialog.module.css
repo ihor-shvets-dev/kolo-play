@@ -1,0 +1,97 @@
+/* A bottom sheet on phones, where the thumb is; a centred dialog on desktop. */
+.dialog {
+  inset: auto 0 0;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--content-max-width);
+  max-height: 90dvh;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  display: flex;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: 900;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  margin-right: calc(-1 * var(--space-2));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--color-text);
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-weight: 700;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.danger {
+  --button-bg: var(--color-danger-fill);
+  --button-fg: var(--color-on-feedback);
+  --button-shadow: none;
+}
+
+.about {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.about a {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+@media (min-width: 64rem) {
+  .dialog {
+    inset: 0;
+    max-width: 30rem;
+    margin: auto;
+    padding: var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+}

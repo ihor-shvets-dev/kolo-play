@@ -11,7 +11,8 @@ import { Icon } from '../../components/Icon/Icon'
 import type { Game, Round } from '../../games/alias/alias'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import styles from './AliasPage.module.css'
-import { prefersReducedMotion, sounds } from './feedback'
+import { prefersReducedMotion } from '../../feedback/feedback'
+import { sounds } from './feedback'
 import type { Alias } from './useAlias'
 import { useClock } from './useClock'
 
@@ -67,30 +68,29 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
   const remaining = useClock(settings.duration * 1000, running)
   const seconds = Math.ceil(remaining / 1000)
   const low = !isLastWord && seconds <= LOW_TIME
-  const play = (sound: () => void) => settings.sound && sound()
 
   // 3, 2, 1, go.
   useEffect(() => {
     if (count === 0) return
-    if (settings.sound) sounds.count()
+    sounds.count()
     const timer = setTimeout(() => {
-      if (count === 1 && settings.sound) sounds.go()
+      if (count === 1) sounds.go()
       setCount(count - 1)
     }, COUNTDOWN_STEP_MS)
     return () => clearTimeout(timer)
-  }, [count, settings.sound])
+  }, [count])
 
   // Tick through the last seconds, then keep the last word on screen.
   const { timeUp } = alias
   useEffect(() => {
     if (!running) return
     if (seconds <= 0) {
-      if (settings.sound) sounds.timeUp()
+      sounds.timeUp()
       timeUp()
-    } else if (seconds <= LOW_TIME && settings.sound) {
+    } else if (seconds <= LOW_TIME) {
       sounds.tick(seconds <= 3)
     }
-  }, [seconds, running, settings.sound, timeUp])
+  }, [seconds, running, timeUp])
 
   // A phone call or a switched tab should not eat the team's time.
   useEffect(() => {
@@ -114,7 +114,8 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
     if (!canAnswer) return
     drag.current = null
     setDragging(false)
-    play(guessed ? sounds.guessed : sounds.skipped)
+    if (guessed) sounds.guessed()
+    else sounds.skipped()
     if (prefersReducedMotion()) {
       setOffset(0)
       alias.answer(guessed)

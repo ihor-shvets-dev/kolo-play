@@ -43,7 +43,7 @@ describe('alias storage', () => {
     })
     expect(loadAlias(teams, memoryStorage(raw))).toEqual({
       ...freshSave(teams),
-      settings: { ...defaultSettings, target: 30, sound: false },
+      settings: { ...defaultSettings, target: 30 },
     })
   })
 })

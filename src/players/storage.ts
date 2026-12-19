@@ -28,3 +28,13 @@ export function savePlayers(
     // Private mode or a full disk: the list just won't survive a reload.
   }
 }
+
+export function clearPlayers(
+  storage: Pick<Storage, 'removeItem'> | undefined = globalThis.localStorage,
+): void {
+  try {
+    storage?.removeItem(PLAYERS_KEY)
+  } catch {
+    // Blocked storage holds nothing to clear.
+  }
+}

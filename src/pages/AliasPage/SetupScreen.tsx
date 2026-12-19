@@ -160,11 +160,7 @@ function TeamsStep({ alias }: { alias: Alias }) {
 function SettingsStep({ alias }: { alias: Alias }) {
   const { t } = useTranslation()
   const { settings } = alias
-  const toggles = [
-    'penalty',
-    'lastWordForAll',
-    'sound',
-  ] as const satisfies readonly (keyof Settings)[]
+  const toggles = ['penalty', 'lastWordForAll'] as const satisfies readonly (keyof Settings)[]
 
   return (
     <>

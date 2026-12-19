@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { padPlayers } from '../../players/players'
-import { loadPlayers, PLAYERS_KEY, savePlayers } from '../../players/storage'
+import { clearPlayers, loadPlayers, PLAYERS_KEY, savePlayers } from '../../players/storage'
 
 /*
  * One player list for the whole app, kept in localStorage. Every screen that
@@ -35,6 +35,12 @@ function subscribe(listener: () => void): () => void {
 
 function setPlayers(names: readonly string[]): void {
   savePlayers(names)
+  listeners.forEach((listener) => listener())
+}
+
+/** Forgets every saved name, e.g. before handing the phone to another group. */
+export function forgetPlayers(): void {
+  clearPlayers()
   listeners.forEach((listener) => listener())
 }
 
