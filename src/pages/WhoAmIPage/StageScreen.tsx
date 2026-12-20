@@ -29,6 +29,7 @@ const FLASH_MS = 550
 const END_MS = 1300
 const LOW_TIME = 10
 
+type Direction = 'up' | 'down'
 type Flash = { tone: 'ok' | 'bad' | 'end'; text: string }
 
 interface StageScreenProps {
@@ -44,8 +45,10 @@ interface StageScreenProps {
 
 /**
  * The round itself, shown full screen to the other players. A 3-2-1 countdown,
- * then either a timer and a swipeable card (fast) or a stopwatch and two big
- * buttons (yes or no). The arrow keys work too, for testing on a laptop.
+ * then a deck of word cards: with a timer and a swipe up or down (fast), or with a
+ * stopwatch and two big buttons (yes or no). Each new word is dealt off the deck and
+ * an answered card flies off over the "Got it!" or "Skip" flash. The arrow keys work
+ * too, for testing on a laptop.
  */
 export function StageScreen({
   mode,
@@ -202,11 +205,25 @@ export function StageScreen({
       </div>
 
       {fast ? (
-        <SwipeCard key={index} word={counting ? '' : word} enabled={canAnswer} onAnswer={answer} />
+        <SwipeCard
+          key={index}
+          word={counting ? '' : word}
+          enabled={canAnswer}
+          gone={flash ? (flash.tone === 'ok' ? 'up' : 'down') : null}
+          onAnswer={answer}
+        />
       ) : (
         <>
           <div className={styles.wordBox}>
-            <WordText word={counting ? '' : word} />
+            <div className={styles.deck}>
+              <div
+                key={index}
+                className={`${styles.card} ${styles.cardYesNo}`}
+                data-gone={outcome ? (outcome.guessed ? 'up' : 'down') : undefined}
+              >
+                <WordText word={counting ? '' : word} />
+              </div>
+            </div>
           </div>
           <div className={styles.zones}>
             <button
@@ -270,22 +287,18 @@ function WordText({ word }: { word: string }) {
 interface SwipeCardProps {
   word: string
   enabled: boolean
+  /** Where the answered card flies off to. */
+  gone: Direction | null
   onAnswer: (guessed: boolean) => void
 }
 
 /** Swipe up for "got it", down for "skip". The two labels are buttons as well. */
-function SwipeCard({ word, enabled, onAnswer }: SwipeCardProps) {
+function SwipeCard({ word, enabled, gone, onAnswer }: SwipeCardProps) {
   const { t } = useTranslation()
   const box = useRef<HTMLDivElement>(null)
   const start = useRef<{ y: number; time: number } | null>(null)
   const [offset, setOffset] = useState(0)
   const [dragging, setDragging] = useState(false)
-  const [gone, setGone] = useState<'up' | 'down' | null>(null)
-
-  const commit = (guessed: boolean) => {
-    setGone(guessed ? 'up' : 'down')
-    onAnswer(guessed)
-  }
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!enabled) return
@@ -306,13 +319,13 @@ function SwipeCard({ word, enabled, onAnswer }: SwipeCardProps) {
     const distance = event.clientY - from.y
     const speed = distance / Math.max(1, event.timeStamp - from.time)
     const reach = Math.min(110, (box.current?.clientHeight ?? 400) * 0.18)
-    if (distance < -reach || (distance < -35 && speed < -0.5)) commit(true)
-    else if (distance > reach || (distance > 35 && speed > 0.5)) commit(false)
+    if (distance < -reach || (distance < -35 && speed < -0.5)) onAnswer(true)
+    else if (distance > reach || (distance > 35 && speed > 0.5)) onAnswer(false)
     else setOffset(0)
   }
 
   const direction = gone ?? (offset < -30 ? 'up' : offset > 30 ? 'down' : null)
-  const shift = gone === 'up' ? '-110vh' : gone === 'down' ? '110vh' : `${offset}px`
+  const shift = gone ? null : `0 ${offset}px`
 
   return (
     <div ref={box} className={styles.wordBox}>
@@ -320,32 +333,35 @@ function SwipeCard({ word, enabled, onAnswer }: SwipeCardProps) {
         type="button"
         className={styles.swipeHint}
         disabled={!enabled}
-        onClick={() => commit(true)}
+        onClick={() => onAnswer(true)}
       >
         <Icon name="arrowUp" size={20} />
         {t('whoAmI.stage.guessed')}
       </button>
-      <div
-        className={`${styles.card} ${dragging ? styles.dragging : ''}`}
-        data-direction={direction ?? undefined}
-        style={{ transform: `translateY(${shift}) rotate(${gone ? 0 : offset * 0.03}deg)` }}
-        title={t('whoAmI.stage.swipeHint')}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          start.current = null
-          setDragging(false)
-          setOffset(0)
-        }}
-      >
-        <WordText word={word} />
+      <div className={styles.deck}>
+        <div
+          className={`${styles.card} ${dragging ? styles.dragging : ''}`}
+          data-direction={direction ?? undefined}
+          data-gone={gone ?? undefined}
+          style={shift ? { translate: shift, rotate: `${offset * 0.03}deg` } : undefined}
+          title={t('whoAmI.stage.swipeHint')}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            start.current = null
+            setDragging(false)
+            setOffset(0)
+          }}
+        >
+          <WordText word={word} />
+        </div>
       </div>
       <button
         type="button"
         className={styles.swipeHint}
         disabled={!enabled}
-        onClick={() => commit(false)}
+        onClick={() => onAnswer(false)}
       >
         <Icon name="arrowDown" size={20} />
         {t('whoAmI.stage.skip')}
