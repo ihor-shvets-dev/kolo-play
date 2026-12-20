@@ -44,3 +44,30 @@
     overscroll-behavior: none;
   }
 }
+
+/*
+ * Since iOS 26 an app added to the Home Screen draws a frosted blur under the status bar.
+ * WebKit skips it when a fixed, full-width, opaque bar more than 10px tall sits at the top
+ * of the page, and gives the status bar that bar's colour instead. The layout makes room
+ * for the bar, so it never covers anything.
+ * See https://github.com/rexdotsh/ios-pwa-top-blur.
+ */
+.statusBar {
+  display: none;
+}
+
+@media (display-mode: standalone) and (max-width: 63.99rem) {
+  .layout {
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+
+  .statusBar {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    height: max(12px, env(safe-area-inset-top));
+    background-color: var(--color-bg);
+    pointer-events: none;
+  }
+}
