@@ -5,7 +5,7 @@ import { renderRoute } from '../../test/renderRoute'
 function saved() {
   return JSON.parse(localStorage.getItem('razom.players') ?? 'null') as {
     players: { id: number; name: string; color: number }[]
-    teams: { name: string; members: number[] }[]
+    teams: { name: string; color: number; members: number[] }[]
   }
 }
 
@@ -71,6 +71,40 @@ describe('PlayersPage', () => {
     document.elementFromPoint = original
 
     expect(saved().teams.map((team) => team.members.length)).toEqual([1, 3])
+  })
+
+  it('sets how many players there are with one tap', async () => {
+    seat(['Оля', 'Тарас', 'Іра'])
+    const { user } = renderRoute('/players')
+    await user.click(screen.getByRole('button', { name: '6' }))
+    expect(screen.getAllByRole('textbox', { name: /Ім’я гравця/ })).toHaveLength(6)
+
+    await user.click(screen.getByRole('button', { name: '2' }))
+    expect(saved().players.map((player) => player.name)).toEqual(['Оля', 'Тарас'])
+  })
+
+  it('moves on to the next name on Enter and leaves the last one', async () => {
+    seat(['Оля', 'Тарас'])
+    const { user } = renderRoute('/players')
+    await user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 1' }), '{Enter}')
+    expect(screen.getByRole('textbox', { name: 'Ім’я гравця 2' })).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('textbox', { name: 'Ім’я гравця 2' })).not.toHaveFocus()
+  })
+
+  it('picks a team colour and rolls random team names', async () => {
+    seat(['Оля', 'Тарас', 'Іра', 'Петро'])
+    const { user } = renderRoute('/players?tab=teams')
+    await user.click(screen.getByRole('button', { name: 'Розбити на команди навмання' }))
+    await user.click(screen.getByRole('button', { name: 'Колір команди 2' }))
+    await user.click(screen.getByRole('button', { name: 'Колір 9' }))
+    expect(saved().teams[1]?.color).toBe(8)
+
+    await user.click(screen.getByRole('button', { name: 'Випадкові назви' }))
+    const names = saved().teams.map((team) => team.name)
+    expect(names.every((name) => name !== '')).toBe(true)
+    expect(new Set(names).size).toBe(names.length)
   })
 
   it('starts a new list after a confirm step', async () => {

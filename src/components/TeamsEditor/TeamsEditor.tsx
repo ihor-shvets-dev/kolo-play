@@ -10,12 +10,15 @@ import {
   MAX_TEAMS,
   MIN_TEAMS,
   movePlayer,
+  nameTeamsAtRandom,
+  recolorTeam,
   renameTeam,
   splitIntoTeams,
   type Player,
   type Roster,
 } from '../../players/roster'
 import { Button } from '../Button/Button'
+import { ColorPalette } from '../ColorPalette/ColorPalette'
 import { Icon } from '../Icon/Icon'
 import { OptionGroup } from '../OptionGroup/OptionGroup'
 import { PlayerCircles } from '../PlayerCircles/PlayerCircles'
@@ -49,6 +52,8 @@ export function TeamsEditor({ roster }: { roster: Roster }) {
   const language = isSupportedLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE
   const [count, setCount] = useState(Math.max(MIN_TEAMS, roster.teams.length))
   const [selected, setSelected] = useState<number | null>(null)
+  // The team whose colour palette is open.
+  const [picking, setPicking] = useState<number | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   // A drag ends with a click on the same chip: this swallows it.
   const dragged = useRef(false)
@@ -66,6 +71,7 @@ export function TeamsEditor({ roster }: { roster: Roster }) {
     setSelected(null)
     setRoster(splitIntoTeams(roster, size, TEAM_NAMES[language]))
   }
+  const randomNames = () => setRoster(nameTeamsAtRandom(roster, TEAM_NAMES[language]))
   const move = (id: number, target: Target) => {
     setSelected(null)
     setRoster(movePlayer(roster, id, target === 'bench' ? null : target))
@@ -161,17 +167,27 @@ export function TeamsEditor({ roster }: { roster: Roster }) {
         />
       </SettingsSection>
 
-      <Button variant="secondary" onClick={() => split(Math.min(count, maxTeams))}>
-        <Icon name={teams.length > 0 ? 'refresh' : 'dice'} />
-        {teams.length > 0 ? t('teams.reshuffle') : t('teams.split')}
-      </Button>
+      <div className={styles.actions}>
+        <Button variant="secondary" onClick={() => split(Math.min(count, maxTeams))}>
+          <Icon name={teams.length > 0 ? 'refresh' : 'dice'} />
+          {teams.length > 0 ? t('teams.reshuffle') : t('teams.split')}
+        </Button>
+        {teams.length > 0 && (
+          <Button variant="secondary" onClick={randomNames}>
+            <Icon name="dice" />
+            {t('teams.randomNames')}
+          </Button>
+        )}
+      </div>
 
       {teams.length > 0 && (
         <>
           <p className={styles.hint}>{t('teams.dragHint')}</p>
           <div className={styles.teams}>
             {teams.map((team, index) => {
-              const label = team.name.trim() || t('teams.placeholder', { number: index + 1 })
+              const number = index + 1
+              const label = team.name.trim() || t('teams.placeholder', { number })
+              const open = picking === index
               return (
                 <section
                   key={index}
@@ -182,18 +198,34 @@ export function TeamsEditor({ roster }: { roster: Roster }) {
                   aria-label={label}
                 >
                   <div className={styles.teamHead}>
-                    <span className={styles.teamDot} aria-hidden="true" />
+                    <button
+                      type="button"
+                      className={styles.teamColor}
+                      aria-label={t('teams.color', { number })}
+                      aria-expanded={open}
+                      onClick={() => setPicking(open ? null : index)}
+                    />
                     <input
                       className={styles.teamName}
                       value={team.name}
                       maxLength={MAX_NAME_LENGTH}
                       autoComplete="off"
-                      placeholder={t('teams.placeholder', { number: index + 1 })}
-                      aria-label={t('teams.label', { number: index + 1 })}
+                      placeholder={t('teams.placeholder', { number })}
+                      aria-label={t('teams.label', { number })}
                       onChange={(event) => setRoster(renameTeam(roster, index, event.target.value))}
                     />
                     <span className={styles.size}>{team.members.length}</span>
                   </div>
+                  {open && (
+                    <ColorPalette
+                      label={t('teams.color', { number })}
+                      value={team.color}
+                      onChange={(color) => {
+                        setRoster(recolorTeam(roster, index, color))
+                        setPicking(null)
+                      }}
+                    />
+                  )}
                   <ul className={styles.members}>
                     {team.members.flatMap((id) => {
                       const player = byId.get(id)

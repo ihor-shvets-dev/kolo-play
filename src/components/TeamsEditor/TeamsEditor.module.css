@@ -47,12 +47,36 @@
   gap: var(--space-2);
 }
 
-.teamDot {
+/* The team's colour: a tap opens the palette. The dot is small, the tap area is not. */
+.teamColor {
   flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  margin: calc(-1 * var(--space-1)) 0;
+  padding: var(--space-2);
+  border: 0;
   border-radius: var(--radius-full);
-  background: var(--team);
+  background: var(--team) content-box;
+  cursor: pointer;
+}
+
+.teamColor[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-text);
+}
+
+.teamColor:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actions > * {
+  flex: 1 1 10rem;
 }
 
 .teamName {

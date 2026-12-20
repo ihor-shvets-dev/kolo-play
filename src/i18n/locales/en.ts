@@ -97,6 +97,7 @@ export const en = {
     tabs: { players: 'Players', teams: 'Teams' },
     playersLead:
       'Everyone at the table, set up once for the evening. Tap a circle to pick a colour.',
+    count: 'How many players',
     startOver: 'Start a new list',
     confirm: 'Clear every name and team? Games will start from an empty list.',
     keep: 'Keep them',
@@ -109,6 +110,8 @@ export const en = {
     dragHint: 'Drag players between teams, or tap a player, then pick a team.',
     placeholder: 'Team {{number}}',
     label: 'Team {{number}} name',
+    color: 'Team {{number}} colour',
+    randomNames: 'Random names',
     moveHere: 'Move {{player}} to {{team}}',
     bench: 'No team',
     empty: 'Nobody here yet',
@@ -748,8 +751,6 @@ export const en = {
       none: 'No names saved yet',
       edit: 'Edit players and teams',
     },
-    about: 'Razom works offline and keeps everything on this device.',
-    source: 'Source code',
   },
   language: {
     uk: 'Українська',
