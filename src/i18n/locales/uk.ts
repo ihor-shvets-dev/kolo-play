@@ -2,16 +2,16 @@ import type { Translation } from './en'
 
 export const uk: Translation = {
   app: {
-    name: 'Разом',
+    // The brand stays in Latin letters in every language.
+    name: 'Razom',
     fullscreen: {
       enter: 'На весь екран',
       exit: 'Вийти з повноекранного режиму',
     },
   },
   home: {
-    heroTitle: 'Час разом, який запам’ятається',
-    heroSubtitle:
-      'Ігри для рідних і друзів, щоб провести вечір по-справжньому: сміятися, сперечатися й краще пізнавати одне одного. Один телефон іде по колу, а всі ви поруч.',
+    heroTitle: 'Якісний час разом',
+    heroSubtitle: 'Ігри для рідних і друзів. Один телефон іде по колу, а всі поруч.',
     devices: {
       phone: 'Краще на телефоні',
       desktop: 'Краще на комп’ютері',

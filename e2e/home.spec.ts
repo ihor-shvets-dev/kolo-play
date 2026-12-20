@@ -5,9 +5,7 @@ test.describe('home screen', () => {
     await page.goto('/')
 
     await expect(page).toHaveTitle(/Razom/)
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Час разом, який запам’ятається' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Якісний час разом' })).toBeVisible()
     for (const name of ['Крокодил', 'Хто ближче', 'Шпигун']) {
       await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible()
     }
@@ -29,7 +27,7 @@ test.describe('home screen', () => {
     await expect(page).toHaveURL('/games/spy')
     await expect(page.getByRole('heading', { level: 1, name: 'Шпигун' })).toBeVisible()
 
-    await page.getByRole('link', { name: 'Разом' }).click()
+    await page.getByRole('link', { name: 'Razom' }).click()
     await expect(page).toHaveURL('/')
   })
 

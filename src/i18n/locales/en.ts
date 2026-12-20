@@ -11,9 +11,8 @@ export const en = {
     },
   },
   home: {
-    heroTitle: 'Time together you’ll remember',
-    heroSubtitle:
-      'Games for family and friends to spend an evening that truly counts: laughing, arguing and getting to know each other better. One phone goes around, and everyone is right there.',
+    heroTitle: 'Quality time together',
+    heroSubtitle: 'Games for family and friends. One phone goes around, everyone joins in.',
     devices: {
       phone: 'Best on a phone',
       desktop: 'Best on a computer',

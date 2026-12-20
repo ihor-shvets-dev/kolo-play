@@ -13,11 +13,24 @@
     box-shadow var(--duration-fast);
 }
 
-.card:hover,
+/* Touch screens have no real hover: a tap would leave the card lit, so only mice get it. */
 .card:focus-visible {
   border-color: var(--color-accent);
   background: var(--color-surface-raised);
   box-shadow: var(--glow-accent);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--color-accent);
+    background: var(--color-surface-raised);
+    box-shadow: var(--glow-accent);
+  }
+}
+
+/* A tap still gets a brief press, without the glow. */
+.card:active {
+  background: var(--color-surface-raised);
 }
 
 .emoji {

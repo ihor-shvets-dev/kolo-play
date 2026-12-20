@@ -11,6 +11,8 @@ export type GameStatus = 'available' | 'comingSoon'
  */
 export const DEVICES = ['phone', 'desktop', 'any'] as const
 export type Device = (typeof DEVICES)[number]
+/** Device order on a computer: what it plays best first, phone games last. */
+export const DESKTOP_FIRST: readonly Device[] = ['desktop', 'any', 'phone']
 
 export interface GameInfo {
   id: GameId
@@ -63,10 +65,17 @@ export function findGame(id: string | undefined): GameInfo | undefined {
   return GAMES.find((game) => game.id === id)
 }
 
-/** The catalogue split by device, in `DEVICES` order. Empty groups are left out. */
-export function gamesByDevice(): { device: Device; games: GameInfo[] }[] {
-  return DEVICES.map((device) => ({
-    device,
-    games: GAMES.filter((game) => game.device === device),
-  })).filter((group) => group.games.length > 0)
+/**
+ * The catalogue split by device. Groups come in `order`, phone games first by default;
+ * a computer passes `DESKTOP_FIRST` so the games it plays best come first. Empty groups are left out.
+ */
+export function gamesByDevice(
+  order: readonly Device[] = DEVICES,
+): { device: Device; games: GameInfo[] }[] {
+  return order
+    .map((device) => ({
+      device,
+      games: GAMES.filter((game) => game.device === device),
+    }))
+    .filter((group) => group.games.length > 0)
 }
