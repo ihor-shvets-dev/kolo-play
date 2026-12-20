@@ -1,15 +1,15 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MAX_NAME_LENGTH, MAX_PLAYERS } from '../../players/players'
 import {
   addPlayer,
-  COLOR_COUNT,
   colorToken,
   recolorPlayer,
   removePlayer,
   renamePlayer,
   type Roster,
 } from '../../players/roster'
+import { ColorPalette } from '../ColorPalette/ColorPalette'
 import { Icon } from '../Icon/Icon'
 import { PlayerCircles } from '../PlayerCircles/PlayerCircles'
 import styles from './PlayerList.module.css'
@@ -22,6 +22,20 @@ interface PlayerListProps {
   lead?: ReactNode
   /** Called on every change, so the screen can clear an old error. */
   onEdit?: () => void
+}
+
+/**
+ * Enter in a name field moves on to the next name, like a form on paper. In
+ * the last one it closes the phone's keyboard.
+ */
+function focusNextName(event: KeyboardEvent<HTMLInputElement>) {
+  if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+  event.preventDefault()
+  const field = event.currentTarget
+  const fields = [...(field.closest('ul')?.querySelectorAll('input') ?? [])]
+  const next = fields[fields.indexOf(field) + 1]
+  if (next) next.focus()
+  else field.blur()
 }
 
 /**
@@ -69,6 +83,8 @@ export function PlayerList({ minPlayers, maxPlayers, lead, onEdit }: PlayerListP
                   autoComplete="off"
                   placeholder={t('players.placeholder', { number })}
                   aria-label={t('players.label', { number })}
+                  enterKeyHint={index === roster.players.length - 1 ? 'done' : 'next'}
+                  onKeyDown={focusNextName}
                   onChange={(event) => update(renamePlayer(roster, player.id, event.target.value))}
                 />
                 {roster.players.length > minPlayers && (
@@ -83,22 +99,14 @@ export function PlayerList({ minPlayers, maxPlayers, lead, onEdit }: PlayerListP
                 )}
               </div>
               {open && (
-                <fieldset className={styles.palette} aria-label={t('players.color', { number })}>
-                  {Array.from({ length: COLOR_COUNT }, (_, color) => (
-                    <button
-                      key={color}
-                      type="button"
-                      aria-pressed={player.color === color}
-                      aria-label={t('players.colorOption', { number: color + 1 })}
-                      className={styles.swatch}
-                      style={{ background: colorToken(color) }}
-                      onClick={() => {
-                        update(recolorPlayer(roster, player.id, color))
-                        setPicking(null)
-                      }}
-                    />
-                  ))}
-                </fieldset>
+                <ColorPalette
+                  label={t('players.color', { number })}
+                  value={player.color}
+                  onChange={(color) => {
+                    update(recolorPlayer(roster, player.id, color))
+                    setPicking(null)
+                  }}
+                />
               )}
             </li>
           )

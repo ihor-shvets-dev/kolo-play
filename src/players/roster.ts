@@ -74,6 +74,17 @@ export function padRoster(roster: Roster, count: number): Roster {
   return padded
 }
 
+/**
+ * Sets how many players there are in one go: adds empty rows, or drops rows
+ * from the end of the list (and from their teams).
+ */
+export function setPlayerCount(roster: Roster, count: number): Roster {
+  const size = Math.min(count, MAX_PLAYERS)
+  let resized = padRoster(roster, size)
+  for (const player of resized.players.slice(size)) resized = removePlayer(resized, player.id)
+  return resized
+}
+
 export function renamePlayer(roster: Roster, id: number, name: string): Roster {
   return updatePlayer(roster, id, { name: name.slice(0, MAX_NAME_LENGTH) })
 }
@@ -152,6 +163,26 @@ export function renameTeam(roster: Roster, index: number, name: string): Roster 
     teams: roster.teams.map((team, i) =>
       i === index ? { ...team, name: name.slice(0, MAX_NAME_LENGTH) } : team,
     ),
+  }
+}
+
+export function recolorTeam(roster: Roster, index: number, color: number): Roster {
+  return {
+    ...roster,
+    teams: roster.teams.map((team, i) => (i === index ? { ...team, color } : team)),
+  }
+}
+
+/** Gives every team a different random name from `names`. */
+export function nameTeamsAtRandom(
+  roster: Roster,
+  names: readonly string[],
+  random: RandomSource = Math.random,
+): Roster {
+  const picked = shuffle(names, random)
+  return {
+    ...roster,
+    teams: roster.teams.map((team, index) => ({ ...team, name: picked[index] ?? team.name })),
   }
 }
 

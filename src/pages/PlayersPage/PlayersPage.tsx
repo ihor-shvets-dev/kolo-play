@@ -2,16 +2,20 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '../../components/Button/Button'
+import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { setRoster, useRoster } from '../../components/PlayerList/usePlayers'
+import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
 import { TeamsEditor } from '../../components/TeamsEditor/TeamsEditor'
 import { MAX_PLAYERS } from '../../players/players'
-import { DEFAULT_ROSTER } from '../../players/roster'
+import { DEFAULT_ROSTER, setPlayerCount } from '../../players/roster'
 import styles from './PlayersPage.module.css'
 
 const TABS = ['players', 'teams'] as const
+/** The quick picks for how many players: most tables. "Add a player" goes beyond. */
+const COUNTS = Array.from({ length: 10 }, (_, index) => index + 2)
 type Tab = (typeof TABS)[number]
 
 /**
@@ -60,6 +64,14 @@ export function PlayersPage() {
       >
         {tab === 'players' ? (
           <>
+            <SettingsSection title={t('roster.count')}>
+              <OptionGroup
+                label={t('roster.count')}
+                value={roster.players.length}
+                options={COUNTS.map((count) => ({ value: count, label: String(count) }))}
+                onChange={(count) => setRoster(setPlayerCount(roster, count))}
+              />
+            </SettingsSection>
             <PlayerList minPlayers={2} maxPlayers={MAX_PLAYERS} lead={t('roster.playersLead')} />
             <StartOver />
           </>

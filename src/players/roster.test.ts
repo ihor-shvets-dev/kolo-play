@@ -7,10 +7,13 @@ import {
   freeColor,
   hasTeams,
   movePlayer,
+  nameTeamsAtRandom,
   padRoster,
   recolorPlayer,
+  recolorTeam,
   removePlayer,
   renamePlayer,
+  setPlayerCount,
   splitIntoTeams,
   teamLineups,
   type Roster,
@@ -48,6 +51,26 @@ describe('roster', () => {
   it('pads up to a game’s minimum and never trims', () => {
     expect(padRoster(DEFAULT_ROSTER, 4).players).toHaveLength(4)
     expect(padRoster(table(5), 2).players).toHaveLength(5)
+  })
+
+  it('sets the number of players in one go, dropping rows from the end', () => {
+    const four = setPlayerCount(DEFAULT_ROSTER, 4)
+    expect(four.players.map((player) => player.id)).toEqual([1, 2, 3, 4])
+
+    const teamed = splitIntoTeams(four, 2, NAMES, () => 0)
+    const three = setPlayerCount(teamed, 3)
+    expect(three.players.map((player) => player.id)).toEqual([1, 2, 3])
+    expect(three.teams.flatMap((team) => team.members)).not.toContain(4)
+    expect(setPlayerCount(DEFAULT_ROSTER, MAX_PLAYERS + 5).players).toHaveLength(MAX_PLAYERS)
+  })
+
+  it('recolours a team and gives every team a different random name', () => {
+    const teamed = splitIntoTeams(setPlayerCount(DEFAULT_ROSTER, 6), 3, NAMES, () => 0)
+    expect(recolorTeam(teamed, 1, 7).teams.map((team) => team.color)).toEqual([0, 7, 2])
+
+    const named = nameTeamsAtRandom(teamed, NAMES, () => 0.5)
+    expect(new Set(named.teams.map((team) => team.name)).size).toBe(3)
+    expect(named.teams.every((team) => NAMES.includes(team.name))).toBe(true)
   })
 
   it('deals every player into teams as evenly as possible', () => {

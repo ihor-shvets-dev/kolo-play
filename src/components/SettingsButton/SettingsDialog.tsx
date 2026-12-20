@@ -14,8 +14,6 @@ import { SettingsSection } from '../SettingsSection/SettingsSection'
 import { Toggle } from '../Toggle/Toggle'
 import styles from './SettingsDialog.module.css'
 
-const REPO_URL = 'https://github.com/ihor-shvets-dev/razom'
-
 /**
  * A modal dialog with the app-wide preferences. It is a native <dialog>, so
  * the browser traps focus, closes it on Esc and hands focus back to the gear.
@@ -85,13 +83,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       </SettingsSection>
 
       <RosterSection onOpen={() => dialog.current?.close()} />
-
-      <p className={styles.about}>
-        {t('settings.about')}{' '}
-        <a href={REPO_URL} target="_blank" rel="noreferrer">
-          {t('settings.source')}
-        </a>
-      </p>
     </dialog>
   )
 }
@@ -104,6 +95,7 @@ function RosterSection({ onOpen }: { onOpen: () => void }) {
 
   return (
     <SettingsSection
+      className={styles.roster}
       title={t('settings.players.title')}
       hint={
         named.length > 0
