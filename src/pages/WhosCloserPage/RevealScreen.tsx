@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ActionBar } from '../../components/ActionBar/ActionBar'
 import { Button } from '../../components/Button/Button'
+import { RoundResults, type RoundResult } from '../../components/RoundResults/RoundResults'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../games/whos-closer/numberInput'
 import { layoutRuler } from '../../games/whos-closer/ruler'
@@ -11,7 +12,6 @@ import {
   leaders,
   type Game,
 } from '../../games/whos-closer/whosCloser'
-import { PlayerAvatar } from './PlayerAvatar'
 import { playerColor } from '../../players/players'
 import { useShownQuestion } from './questionText'
 import type { WhosCloser } from './useWhosCloser'
@@ -113,32 +113,26 @@ function ClosestResult({ game, correct, format }: ResultProps) {
         />
       )}
       <h2 className={styles.sectionTitle}>{t('whosCloser.reveal.answers')}</h2>
-      <ul className={styles.results}>
-        {sorted.map((player) => {
-          const points = game.points[player] ?? 0
-          const note = label(points)
-          return (
-            <ResultRow
-              key={player}
-              game={game}
-              player={player}
-              detail={`${t('whosCloser.reveal.gap', { gap: format(distance(answerOf(player), correct)) })}${note ? ` · ${note}` : ''}`}
-              answer={format(answerOf(player))}
-              points={points}
-            />
-          )
-        })}
-        {passed.map((player) => (
-          <ResultRow
-            key={player}
-            game={game}
-            player={player}
-            detail={t('whosCloser.reveal.passed')}
-            points={0}
-            faded
-          />
-        ))}
-      </ul>
+      <RoundResults
+        label={t('whosCloser.reveal.answers')}
+        rows={[
+          ...sorted.map((player) => {
+            const points = game.points[player] ?? 0
+            const note = label(points)
+            const gap = t('whosCloser.reveal.gap', {
+              gap: format(distance(answerOf(player), correct)),
+            })
+            return row(game, player, {
+              detail: note ? `${gap} · ${note}` : gap,
+              answer: format(answerOf(player)),
+              points,
+            })
+          }),
+          ...passed.map((player) =>
+            row(game, player, { detail: t('whosCloser.reveal.passed'), points: 0, faded: true }),
+          ),
+        ]}
+      />
     </>
   )
 }
@@ -169,53 +163,31 @@ function MoreLessResult({ game, correct, format }: ResultProps) {
         {verdict}
       </p>
       <h2 className={styles.sectionTitle}>{t('whosCloser.reveal.round')}</h2>
-      <ul className={styles.results}>
-        <ResultRow
-          game={game}
-          player={numberTeam}
-          detail={t('whosCloser.reveal.enteredNumber')}
-          answer={format(claim)}
-          points={game.points[numberTeam] ?? 0}
-        />
-        <ResultRow
-          game={game}
-          player={judgingTeam}
-          detail={t('whosCloser.reveal.chose')}
-          answer={
-            game.direction === 'more'
-              ? t('whosCloser.reveal.moreArrow')
-              : t('whosCloser.reveal.lessArrow')
-          }
-          points={game.points[judgingTeam] ?? 0}
-        />
-      </ul>
+      <RoundResults
+        label={t('whosCloser.reveal.round')}
+        rows={[
+          row(game, numberTeam, {
+            detail: t('whosCloser.reveal.enteredNumber'),
+            answer: format(claim),
+            points: game.points[numberTeam] ?? 0,
+          }),
+          row(game, judgingTeam, {
+            detail: t('whosCloser.reveal.chose'),
+            answer:
+              game.direction === 'more'
+                ? t('whosCloser.reveal.moreArrow')
+                : t('whosCloser.reveal.lessArrow'),
+            points: game.points[judgingTeam] ?? 0,
+          }),
+        ]}
+      />
     </>
   )
 }
 
-function ResultRow(props: {
-  game: Game
-  player: number
-  detail: string
-  answer?: string
-  points: number
-  faded?: boolean
-}) {
-  const name = props.game.players[props.player]?.name ?? ''
-  const tone = props.points > 0 ? styles.plus : props.points < 0 ? styles.minus : ''
-  return (
-    <li className={props.faded ? `${styles.resultRow} ${styles.faded}` : styles.resultRow}>
-      <PlayerAvatar name={name} index={props.player} size="sm" />
-      <div className={styles.resultInfo}>
-        <p className={styles.resultName}>{name}</p>
-        <p className={styles.resultDetail}>{props.detail}</p>
-      </div>
-      {props.answer && <span className={styles.resultAnswer}>{props.answer}</span>}
-      <span className={`${styles.points} ${tone}`}>
-        {props.points > 0 ? `+${props.points}` : props.points < 0 ? `−${-props.points}` : '0'}
-      </span>
-    </li>
-  )
+/** One player's line in the round's table. */
+function row(game: Game, player: number, result: Omit<RoundResult, 'seat' | 'name'>): RoundResult {
+  return { seat: player, name: game.players[player]?.name ?? '', ...result }
 }
 
 /** Marks slide from the correct answer to each guess, so the gap is easy to see. */

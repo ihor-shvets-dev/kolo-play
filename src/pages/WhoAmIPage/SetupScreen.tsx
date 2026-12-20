@@ -9,6 +9,7 @@ import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
 import { TextField } from '../../components/TextField/TextField'
+import { Toggle } from '../../components/Toggle/Toggle'
 import { useSplitSettings } from '../../hooks/useSplitSettings'
 import { MAX_PLAYERS, type PlayersError } from '../../players/players'
 import {
@@ -185,6 +186,14 @@ function OptionsColumn({ game, mode }: { game: WhoAmI; mode: Mode }) {
           />
         </SettingsSection>
       )}
+      <SettingsSection title={t('ui.rules')}>
+        <Toggle
+          label={t('ui.shuffle.label')}
+          note={settings.shuffleOrder ? t('ui.shuffle.on') : t('ui.shuffle.off')}
+          checked={settings.shuffleOrder}
+          onChange={(shuffleOrder) => update({ ...settings, shuffleOrder })}
+        />
+      </SettingsSection>
     </div>
   )
 }

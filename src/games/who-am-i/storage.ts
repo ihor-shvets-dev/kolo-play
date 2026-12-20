@@ -3,6 +3,7 @@ import {
   defaultSettings,
   DURATIONS,
   MAX_CUSTOM_LENGTH,
+  MAX_WORD_LENGTH,
   MODES,
   TARGETS,
   TOPICS,
@@ -51,26 +52,49 @@ function readSettings(value: unknown): Settings {
     duration: duration ?? defaultSettings.duration,
     custom: text(value.custom, MAX_CUSTOM_LENGTH),
     targets: { fast: readTarget('fast', targets.fast), yesNo: readTarget('yesNo', targets.yesNo) },
+    shuffleOrder:
+      typeof value.shuffleOrder === 'boolean' ? value.shuffleOrder : defaultSettings.shuffleOrder,
   }
 }
 
-function readTurn(value: unknown): Turn | null {
-  return isRecord(value) && isCount(value.guessed) && isCount(value.ms)
-    ? { guessed: value.guessed, ms: value.ms }
-    : null
+const MAX_TURN_WORDS = 200
+
+function readTurn(value: unknown, players: number): Turn | null {
+  if (!isRecord(value) || !isCount(value.guessed) || !isCount(value.ms)) return null
+  if (!isCount(value.player) || value.player >= players || !Array.isArray(value.words)) return null
+  const words: unknown[] = value.words.slice(0, MAX_TURN_WORDS)
+  return {
+    player: value.player,
+    guessed: value.guessed,
+    ms: value.ms,
+    words: words.map((word) => text(word, MAX_WORD_LENGTH)),
+  }
+}
+
+/** A lap's order must name every player exactly once. */
+function readOrder(value: unknown, players: number): number[] | null {
+  if (!Array.isArray(value) || value.length !== players) return null
+  const order = value.filter((seat): seat is number => isCount(seat) && seat < players)
+  return new Set(order).size === players ? order : null
 }
 
 function readMatch(value: unknown): Match | null {
   if (!isRecord(value) || !isMode(value.mode)) return null
   const players = Array.isArray(value.players) ? value.players : []
-  const turns = Array.isArray(value.turns) ? value.turns.map(readTurn) : []
   const names = players.filter((name): name is string => typeof name === 'string')
   if (names.length < 2 || names.length > MAX_PLAYERS || names.length !== players.length) return null
+  const order = readOrder(value.order, names.length)
+  const turns = Array.isArray(value.turns)
+    ? value.turns.map((turn) => readTurn(turn, names.length))
+    : []
+  if (!order || typeof value.shuffleOrder !== 'boolean') return null
   if (turns.some((turn) => turn === null)) return null
   return {
     mode: value.mode,
     target: readTarget(value.mode, value.target),
     players: names.map((name) => name.slice(0, MAX_NAME_LENGTH)),
+    shuffleOrder: value.shuffleOrder,
+    order,
     turns: turns.filter((turn): turn is Turn => turn !== null),
   }
 }

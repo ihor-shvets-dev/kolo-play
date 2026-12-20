@@ -4,7 +4,7 @@ import styles from './WhosCloserPage.module.css'
 interface PlayerAvatarProps {
   name: string
   index: number
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'md' | 'lg'
 }
 
 /** A coloured square with the player's initial. Each player keeps one colour all game. */

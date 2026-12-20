@@ -9,7 +9,6 @@ import {
   finishedLap,
   formatTime,
   isOver,
-  lapWinner,
   scoreboard,
   type Answer,
   type Match,
@@ -17,10 +16,9 @@ import {
 import styles from './WhoAmIPage.module.css'
 import type { WhoAmI } from './useWhoAmI'
 
-/** The player who just guessed: the turn before the current one. */
+/** The player who just guessed. */
 function lastGuesser(match: Match): string {
-  const count = match.players.length
-  return match.players[(match.turns.length - 1 + count) % count] ?? ''
+  return match.players[match.turns.at(-1)?.player ?? 0] ?? ''
 }
 
 interface FastResultProps {
@@ -82,8 +80,6 @@ interface YesNoResultProps {
 export function YesNoResultScreen({ game, match, word, guessed, ms }: YesNoResultProps) {
   const { t } = useTranslation()
   const name = lastGuesser(match)
-  const lap = finishedLap(match)
-  const winner = lap && lapWinner(lap)
 
   return (
     <section className={styles.screen}>
@@ -102,13 +98,6 @@ export function YesNoResultScreen({ game, match, word, guessed, ms }: YesNoResul
         <small>{t('whoAmI.result.wordWas')}</small>
         <strong>{word}</strong>
       </p>
-      {lap && (
-        <output className={styles.lapPoint}>
-          {winner === null
-            ? t('whoAmI.result.lapNoPoint')
-            : t('whoAmI.result.lapPoint', { name: match.players[winner] })}
-        </output>
-      )}
       <NextButton game={game} match={match} sun />
     </section>
   )
@@ -119,7 +108,7 @@ function NextButton({ game, match, sun = false }: { game: WhoAmI; match: Match; 
   return (
     <ActionBar>
       <Button className={sun ? styles.primarySun : undefined} onClick={game.next}>
-        {isOver(match) ? t('whoAmI.result.winner') : t('whoAmI.result.next')}
+        {finishedLap(match) ? t('whoAmI.result.toRound') : t('whoAmI.result.next')}
       </Button>
     </ActionBar>
   )

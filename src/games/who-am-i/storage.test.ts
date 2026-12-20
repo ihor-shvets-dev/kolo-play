@@ -22,12 +22,15 @@ describe('who am I storage', () => {
         duration: 90,
         custom: 'Grandma',
         targets: { fast: 20, yesNo: 5 },
+        shuffleOrder: false,
       },
       match: {
         mode: 'yesNo',
         target: 5,
         players: ['Ira', 'Petro'],
-        turns: [{ guessed: 1, ms: 42_000 }],
+        shuffleOrder: true,
+        order: [1, 0],
+        turns: [{ player: 1, guessed: 1, ms: 42_000, words: ['Cat'] }],
       },
       used: ['Cat'],
     }
@@ -48,6 +51,24 @@ describe('who am I storage', () => {
       match: null,
       used: ['Cat'],
     })
+  })
+
+  it('drops a game whose order or turns name a player who is not there', () => {
+    const match = {
+      mode: 'yesNo',
+      target: 5,
+      players: ['Ira', 'Petro'],
+      shuffleOrder: true,
+      order: [0, 1],
+      turns: [{ player: 0, guessed: 1, ms: 1000, words: ['Cat'] }],
+    }
+    const load = (value: object) =>
+      loadWhoAmI(memoryStorage(JSON.stringify({ match: value }))).match
+    expect(load(match)).toEqual(match)
+    expect(load({ ...match, order: [0, 0] })).toBeNull()
+    expect(load({ ...match, turns: [{ player: 2, guessed: 1, ms: 1000, words: [] }] })).toBeNull()
+    // A game saved before turns knew their guesser can't be scored, so it is dropped.
+    expect(load({ ...match, turns: [{ guessed: 1, ms: 1000 }] })).toBeNull()
   })
 
   it('falls back to defaults when nothing is saved or the data is broken', () => {
