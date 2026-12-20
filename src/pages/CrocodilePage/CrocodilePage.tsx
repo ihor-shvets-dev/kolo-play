@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { FormError } from '../../components/FormError/FormError'
+import { GameArt } from '../../components/GameArt/GameArt'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { GameTopBar } from '../../components/GameTopBar/GameTopBar'
 import { GameResults } from '../../components/GameResults/GameResults'
@@ -68,7 +69,11 @@ function Intro({ game }: { game: Crocodile }) {
   const { t } = useTranslation()
   return (
     <>
-      <GameIntro art="🐊" title={t('games.crocodile.name')} tagline={t('crocodile.tagline')} />
+      <GameIntro
+        art={<GameArt game="crocodile" />}
+        title={t('games.crocodile.name')}
+        tagline={t('crocodile.tagline')}
+      />
       <ModePicker
         label={t('crocodile.modeLabel')}
         value={game.state.mode}

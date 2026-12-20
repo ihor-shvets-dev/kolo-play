@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
 import { FormError } from '../../components/FormError/FormError'
+import { GameArt } from '../../components/GameArt/GameArt'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { ModePicker } from '../../components/ModePicker/ModePicker'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
@@ -125,6 +126,7 @@ function HomeStep({ game }: { game: WhosCloser }) {
   return (
     <>
       <GameIntro
+        art={<GameArt game="whos-closer" />}
         title={
           <>
             {t('games.whos-closer.name')}

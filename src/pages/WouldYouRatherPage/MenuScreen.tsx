@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
 import { FormError } from '../../components/FormError/FormError'
+import { GameArt } from '../../components/GameArt/GameArt'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
@@ -56,6 +57,7 @@ export function MenuScreen({
     return (
       <ScreenLayout footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}>
         <GameIntro
+          art={<GameArt game="would-you-rather" />}
           title={
             <>
               {t('wouldYouRather.titleTop')}

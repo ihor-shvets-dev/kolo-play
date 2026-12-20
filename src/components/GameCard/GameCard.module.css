@@ -33,15 +33,12 @@
   background: var(--color-surface-raised);
 }
 
-.emoji {
+.art {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 3.5rem;
+  width: 4.5rem;
   height: 3.5rem;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface-raised));
-  font-size: 2rem;
 }
 
 .body {
@@ -74,4 +71,18 @@
 
 .description {
   color: var(--color-text-muted);
+}
+
+/* Desktop: four cards to a row, so the picture sits above the name and the text gets the width. */
+@media (min-width: 64rem) {
+  .card {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .art {
+    place-items: center start;
+    width: auto;
+    padding-left: var(--space-1);
+  }
 }

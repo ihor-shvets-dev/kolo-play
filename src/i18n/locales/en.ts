@@ -53,6 +53,11 @@ export const en = {
       description: 'Two options, one choice. No “both”, no “neither”. Then argue about it.',
     },
   },
+  /** Letters drawn on the games' little cards (see GameArt). */
+  gameArt: {
+    word: 'CAT',
+    letter: 'A',
+  },
   game: {
     comingSoon: 'Coming soon',
     comingSoonDescription: "We're still building this game. Check back soon!",
@@ -445,7 +450,6 @@ export const en = {
       hardLettersNote: 'Add {{letters}}',
       groups: 'Categories',
       categoryCount: 'Categories: {{count}}',
-      summary: 'Play to {{target}} · Letters: {{letters}} · Categories: {{categories}}',
       start: 'Start the game',
     },
     groups: {

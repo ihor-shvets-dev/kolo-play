@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
+import { GameArt } from '../../components/GameArt/GameArt'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { ModePicker } from '../../components/ModePicker/ModePicker'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
@@ -25,7 +26,11 @@ export function HomeScreen({ game }: { game: WhoAmI }) {
         </>
       }
     >
-      <GameIntro title={t('games.who-am-i.name')} tagline={t('whoAmI.tagline')} />
+      <GameIntro
+        art={<GameArt game="who-am-i" />}
+        title={t('games.who-am-i.name')}
+        tagline={t('whoAmI.tagline')}
+      />
       <ModePicker
         label={t('whoAmI.modeLabel')}
         value={game.settings.mode}
