@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useIsDesktop } from './useIsDesktop'
+import { useMediaQuery } from './useMediaQuery'
 
 export interface SplitSettings {
   /** True on a phone: the game settings take two steps instead of one. */
@@ -17,7 +17,7 @@ export interface SplitSettings {
  * into two steps there, so neither needs scrolling. On desktop both stay on one step.
  */
 export function useSplitSettings(): SplitSettings {
-  const desktop = useIsDesktop()
+  const desktop = useMediaQuery('(min-width: 64rem)')
   const [opened, setOpened] = useState(false)
   return {
     separate: !desktop,
