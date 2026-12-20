@@ -27,8 +27,12 @@ describe('HomePage', () => {
         .map((game) => game.textContent)
 
     expect(gamesIn('Краще на телефоні')).toEqual(['Крокодил', 'Alias', 'Хто я?', 'Шпигун'])
-    expect(gamesIn('Краще на комп’ютері')).toEqual(['Хто перший', 'Вгадай слово'])
-    expect(gamesIn('Телефон або комп’ютер')).toEqual(['Хто ближче', 'Те чи те'])
+    expect(gamesIn('Телефон або комп’ютер')).toEqual([
+      'Хто перший',
+      'Вгадай слово',
+      'Хто ближче',
+      'Те чи те',
+    ])
   })
 
   it('opens a game from its card', async () => {

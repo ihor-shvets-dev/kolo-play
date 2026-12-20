@@ -7,12 +7,12 @@ export type GameStatus = 'available' | 'comingSoon'
 
 /**
  * Where a game plays best. Phone games are passed around the table or held
- * up to a forehead; desktop games want one big screen everyone can see.
+ * up to a forehead; the rest play just as well on a phone or a computer screen.
  */
-export const DEVICES = ['phone', 'desktop', 'any'] as const
+export const DEVICES = ['phone', 'any'] as const
 export type Device = (typeof DEVICES)[number]
-/** Device order on a computer: what it plays best first, phone games last. */
-export const DESKTOP_FIRST: readonly Device[] = ['desktop', 'any', 'phone']
+/** Device order on a computer: games it plays well first, phone games last. */
+export const DESKTOP_FIRST: readonly Device[] = ['any', 'phone']
 
 export interface GameInfo {
   id: GameId
@@ -47,9 +47,9 @@ export const GAMES: readonly GameInfo[] = [
     minPlayers: 2,
     maxPlayers: 12,
     status: 'available',
-    device: 'desktop',
+    device: 'any',
   },
-  { id: 'guess-the-word', emoji: '🔤', minPlayers: 2, status: 'available', device: 'desktop' },
+  { id: 'guess-the-word', emoji: '🔤', minPlayers: 2, status: 'available', device: 'any' },
   {
     id: 'whos-closer',
     emoji: '🎯',
@@ -67,7 +67,7 @@ export function findGame(id: string | undefined): GameInfo | undefined {
 
 /**
  * The catalogue split by device. Groups come in `order`, phone games first by default;
- * a computer passes `DESKTOP_FIRST` so the games it plays best come first. Empty groups are left out.
+ * a computer passes `DESKTOP_FIRST` so the games it plays well come first. Empty groups are left out.
  */
 export function gamesByDevice(
   order: readonly Device[] = DEVICES,

@@ -42,6 +42,15 @@
   flex: 1;
 }
 
+/* The reveal's Finish and Continue float at the bottom like every screen's main buttons. */
+.revealActions {
+  flex-direction: row;
+}
+
+.revealActions > * {
+  flex: 1;
+}
+
 .muted {
   color: var(--color-text-muted);
   font-weight: 600;
@@ -152,6 +161,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  /* Holds the "Another question" chip's height after it goes, so the question doesn't jump. */
+  min-height: var(--tap-target);
 }
 
 .pill {
@@ -638,7 +649,8 @@
 
   /* Actions: centred under the round, two buttons sharing a column's width. */
   .footer,
-  .footerRow {
+  .footerRow,
+  .revealActions {
     flex-direction: row;
     width: 100%;
     max-width: var(--content-max-width);
@@ -648,5 +660,11 @@
   .footer > *,
   .footerRow > * {
     flex: 1;
+  }
+
+  /* A long table of answers can run past a laptop screen: the buttons stay in view anyway. */
+  .screen > .revealActions {
+    position: sticky;
+    padding-bottom: var(--space-4);
   }
 }

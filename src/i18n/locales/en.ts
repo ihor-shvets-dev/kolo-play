@@ -15,7 +15,6 @@ export const en = {
     heroSubtitle: 'Games for family and friends. One phone goes around, everyone joins in.',
     devices: {
       phone: 'Best on a phone',
-      desktop: 'Best on a computer',
       any: 'Phone or computer',
     },
   },
