@@ -3,7 +3,8 @@ import { GameCard } from '../../components/GameCard/GameCard'
 import type { IconName } from '../../components/Icon/Icon'
 import { Icon } from '../../components/Icon/Icon'
 import type { Device } from '../../games/registry'
-import { gamesByDevice } from '../../games/registry'
+import { DESKTOP_FIRST, gamesByDevice } from '../../games/registry'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import styles from './HomePage.module.css'
 
 const DEVICE_ICONS: Record<Device, IconName[]> = {
@@ -14,6 +15,8 @@ const DEVICE_ICONS: Record<Device, IconName[]> = {
 
 export function HomePage() {
   const { t } = useTranslation()
+  // A computer shows the games it plays best first; a phone keeps phone games on top.
+  const isDesktop = useMediaQuery('(min-width: 64rem)')
 
   return (
     <div className={styles.page}>
@@ -23,7 +26,7 @@ export function HomePage() {
       </section>
 
       <div className={styles.groups}>
-        {gamesByDevice().map(({ device, games }) => (
+        {gamesByDevice(isDesktop ? DESKTOP_FIRST : undefined).map(({ device, games }) => (
           <section
             key={device}
             aria-labelledby={`games-${device}`}
