@@ -70,34 +70,6 @@
 
 /* Home */
 
-.logoCards {
-  display: flex;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}
-
-.miniLetter,
-.miniCategory {
-  display: grid;
-  place-items: center;
-  width: 3.4rem;
-  height: 4.5rem;
-  border-radius: var(--radius-md);
-  font-size: 1.6rem;
-  font-weight: 900;
-}
-
-.miniLetter {
-  background: var(--first-letter);
-  color: var(--on-first-letter);
-  transform: rotate(-6deg);
-}
-
-.miniCategory {
-  background: var(--first-category);
-  transform: rotate(5deg) translateY(4px);
-}
-
 .logoMark {
   color: var(--color-accent);
 }
@@ -141,13 +113,6 @@
 .off {
   opacity: 0.25;
   text-decoration: line-through;
-}
-
-.summary {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-align: center;
 }
 
 .cards {

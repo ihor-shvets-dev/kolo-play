@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { GameInfo } from '../../games/registry'
+import { GameArt } from '../GameArt/GameArt'
 import styles from './GameCard.module.css'
 
 interface GameCardProps {
@@ -12,8 +13,8 @@ export function GameCard({ game }: GameCardProps) {
 
   return (
     <Link to={`/games/${game.id}`} className={styles.card} data-game={game.id}>
-      <span className={styles.emoji} aria-hidden="true">
-        {game.emoji}
+      <span className={styles.art}>
+        <GameArt game={game.id} size="card" />
       </span>
       <div className={styles.body}>
         <div className={styles.titleRow}>

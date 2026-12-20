@@ -1,0 +1,62 @@
+/*
+ * Little tilted playing cards. Everything is sized in `em`, so one font size scales the
+ * whole picture: big on a game's first screen, small on its home screen card.
+ */
+.art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  line-height: 1;
+}
+
+.sizeIntro {
+  font-size: 2.2rem;
+  margin-block: var(--space-2);
+}
+
+.sizeCard {
+  font-size: 0.95rem;
+}
+
+.card {
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.9em;
+  border-radius: 0.4em;
+  background: var(--art-back, var(--gradient-accent));
+  box-shadow: var(--shadow-card);
+  color: var(--art-on-back, var(--color-on-accent));
+  font-size: 1em;
+  font-weight: 900;
+}
+
+.card0 {
+  transform: rotate(-7deg);
+}
+
+.card1 {
+  background: var(--art-front, var(--color-accent-2));
+  color: var(--art-on-front, var(--color-on-accent-2));
+  transform: rotate(5deg) translateY(0.15em);
+}
+
+/* Three cards overlap a little, so they take about the room of two. */
+.art:has(> .card2) {
+  gap: 0;
+}
+
+.art:has(> .card2) > .card {
+  margin-inline: -0.12em;
+}
+
+.card2 {
+  transform: rotate(9deg) translateY(-0.05em);
+}
+
+@media (min-width: 64rem) {
+  .sizeIntro {
+    font-size: 2.6rem;
+  }
+}

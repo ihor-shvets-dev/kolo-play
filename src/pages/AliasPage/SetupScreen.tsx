@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Button } from '../../components/Button/Button'
 import { useRoster } from '../../components/PlayerList/usePlayers'
 import { hasTeams } from '../../players/roster'
+import { GameArt } from '../../components/GameArt/GameArt'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { Icon } from '../../components/Icon/Icon'
 import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
@@ -82,11 +83,7 @@ export function AliasIntro() {
   return (
     <>
       <GameIntro
-        art={
-          <span className={styles.demo}>
-            <span />
-          </span>
-        }
+        art={<GameArt game="alias" />}
         title={t('games.alias.name')}
         tagline={t('alias.tagline')}
       />

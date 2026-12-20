@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
 import { FormError } from '../../components/FormError/FormError'
+import { GameArt } from '../../components/GameArt/GameArt'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
@@ -14,7 +15,6 @@ import { useSplitSettings, type SplitSettings } from '../../hooks/useSplitSettin
 import { GROUP_EMOJI, GROUPS } from '../../games/whos-first/categories/bank'
 import type { SetupStep } from '../../games/whos-first/storage'
 import {
-  categoriesIn,
   lettersFor,
   MAX_PLAYERS,
   MAX_TARGET,
@@ -84,7 +84,6 @@ export function SetupScreen({ whosFirst }: { whosFirst: WhosFirst }) {
       }
       footer={
         <>
-          {lastStep && <Summary whosFirst={whosFirst} />}
           {error && <FormError>{errorText(error)}</FormError>}
           <Button onClick={goForward}>
             {step === 'home'
@@ -116,12 +115,7 @@ function HomeStep() {
   return (
     <>
       <GameIntro
-        art={
-          <span className={styles.logoCards}>
-            <span className={styles.miniLetter}>{t('whosFirst.game.letter').charAt(0)}</span>
-            <span className={styles.miniCategory}>🍳</span>
-          </span>
-        }
+        art={<GameArt game="whos-first" />}
         title={
           <>
             {t('games.whos-first.name')}
@@ -205,19 +199,5 @@ function SettingsStep({ whosFirst, show, onEdit }: SettingsStepProps) {
         />
       )}
     </div>
-  )
-}
-
-function Summary({ whosFirst }: { whosFirst: WhosFirst }) {
-  const { t } = useTranslation()
-  const { settings, alphabet } = whosFirst
-  return (
-    <p className={styles.summary}>
-      {t('whosFirst.settings.summary', {
-        target: settings.target,
-        letters: lettersFor(alphabet, settings.hardLetters).length,
-        categories: categoriesIn(settings.groups).length,
-      })}
-    </p>
   )
 }
