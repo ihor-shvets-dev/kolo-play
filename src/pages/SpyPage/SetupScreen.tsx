@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
 import { FormError } from '../../components/FormError/FormError'
+import { GameArt } from '../../components/GameArt/GameArt'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
@@ -42,7 +43,11 @@ export function SetupScreen(props: SetupScreenProps) {
   if (step === 'intro') {
     return (
       <ScreenLayout footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}>
-        <GameIntro art="🕵️" title={t('games.spy.name')} tagline={t('spy.tagline')} />
+        <GameIntro
+          art={<GameArt game="spy" />}
+          title={t('games.spy.name')}
+          tagline={t('spy.tagline')}
+        />
       </ScreenLayout>
     )
   }

@@ -91,6 +91,11 @@
   --on-first-letter: #1d1206;
   --first-category: radial-gradient(120% 90% at 30% 10%, #ff8a8f 0%, #ff5d6f 40%, #e5395a 100%);
   --on-first-category: #ffffff;
+  /* Its little cards on the home screen and intro: the letter and the category */
+  --art-back: var(--first-letter);
+  --art-on-back: var(--on-first-letter);
+  --art-front: var(--first-category);
+  --art-on-front: var(--on-first-category);
   --gradient-coral: linear-gradient(135deg, #ff5d6f 0%, #e5395a 100%);
   --gradient-mint: linear-gradient(135deg, #5fe3a8 0%, #2fb67c 100%);
   --on-mint: #062015;

@@ -52,6 +52,11 @@ export const uk: Translation = {
       description: 'Два варіанти, один вибір. Без «обидва» і без «жодне». А тоді сперечайтеся.',
     },
   },
+  /** Letters drawn on the games' little cards (see GameArt). */
+  gameArt: {
+    word: 'КІТ',
+    letter: 'Л',
+  },
   game: {
     comingSoon: 'Скоро буде',
     comingSoonDescription: 'Ми ще працюємо над цією грою. Заходьте згодом!',
@@ -439,7 +444,6 @@ export const uk: Translation = {
       hardLettersNote: 'Додати {{letters}}',
       groups: 'Категорії',
       categoryCount: 'Категорій: {{count}}',
-      summary: 'Гра до {{target}} · Літер: {{letters}} · Категорій: {{categories}}',
       start: 'Почати гру',
     },
     groups: {

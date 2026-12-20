@@ -12,6 +12,15 @@
   gap: var(--space-3);
 }
 
+/* A game's first screen: its picture, name and modes in the middle, the buttons at the bottom. */
+.intro .content {
+  margin-block: auto;
+}
+
+.intro .footer {
+  margin-top: 0;
+}
+
 /*
  * Desktop: one centred column of a comfortable width, never stretched across the screen.
  * The actions stay at the bottom, in the same column, side by side when there are two.
@@ -73,9 +82,5 @@
   .intro {
     justify-content: center;
     padding-block: var(--space-6) var(--space-12);
-  }
-
-  .intro .footer {
-    margin-top: 0;
   }
 }
