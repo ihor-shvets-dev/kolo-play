@@ -432,29 +432,47 @@
   }
 }
 
-.rail {
-  position: absolute;
-  top: 30%;
-  bottom: 30%;
-  left: 50%;
-  width: 4px;
-  margin-left: -2px;
-  border-radius: 2px;
-  background: var(--color-border);
-}
-
-.puck {
-  /* As big as fits between the two zones. --room is the play area's measured height. */
-  --size: min(80%, 18rem, calc(var(--room, 24rem) - 2 * var(--zone) - 1.5rem));
+.card,
+.deck {
+  /* A playing card as big as fits between the two zones. --room is the play area's height. */
+  --card-h: min(24rem, calc(var(--room, 24rem) - 2 * var(--zone) - 2rem));
   position: absolute;
   top: 50%;
   left: 50%;
+  /* Portrait when there is room; never so narrow that a word breaks. */
+  width: min(88%, max(calc(var(--card-h) * 0.78), 18rem));
+  height: var(--card-h);
+  translate: -50% -50%;
+}
+
+.card {
   z-index: 1;
-  width: var(--size);
-  aspect-ratio: 1;
-  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
   cursor: grab;
   touch-action: none;
+}
+
+/* Two more cards peek out below the top one, so the words read as a deck. */
+.deck::before,
+.deck::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  background: var(--alias-puck);
+  box-shadow: var(--shadow-card);
+  transform-origin: 50% 100%;
+}
+
+.deck::before {
+  translate: 0 calc(var(--space-3) * 2);
+  scale: 0.86;
+  opacity: 0.35;
+}
+
+.deck::after {
+  translate: 0 var(--space-3);
+  scale: 0.93;
+  opacity: 0.6;
 }
 
 .grabbing {
@@ -462,7 +480,7 @@
 }
 
 .leaving {
-  transition: transform 0.26s cubic-bezier(0.4, 0, 0.6, 1);
+  transition: transform 0.26s cubic-bezier(0.5, 0, 0.75, 0);
 }
 
 .face {
@@ -470,19 +488,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: 1.75rem;
   background: var(--alias-puck);
   color: var(--on-alias-puck);
   box-shadow:
-    0 14px 30px rgb(0 0 0 / 0.35),
+    var(--shadow-card),
     inset 0 -6px 0 rgb(0 0 0 / 0.1);
-  transition:
-    background var(--duration-fast),
-    opacity 0.2s,
-    scale 0.2s;
+  transform-origin: 50% 100%;
+  transition: background var(--duration-fast);
+  animation: dealt 0.3s ease-out;
 }
 
 .face svg {
@@ -497,9 +514,20 @@
   background: var(--alias-no);
 }
 
-.leaving .face {
-  opacity: 0;
-  scale: 0.7;
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* The next card lifts off the deck into place. */
+@keyframes dealt {
+  from {
+    translate: 0 var(--space-3);
+    scale: 0.93;
+    filter: brightness(0.75);
+  }
 }
 
 .word {
@@ -509,7 +537,6 @@
   letter-spacing: -0.02em;
   text-align: center;
   overflow-wrap: anywhere;
-  animation: pop 0.3s cubic-bezier(0.2, 1.35, 0.4, 1);
 }
 
 .wordXl {
@@ -526,13 +553,6 @@
 
 .wordSm {
   font-size: 1.25rem;
-}
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
 }
 
 .overlay {
@@ -715,7 +735,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word,
+  .face,
   .count,
   .trophy {
     animation: none;
@@ -819,8 +839,9 @@
     --zone: 5.5rem;
   }
 
-  .puck {
-    --size: min(80%, 24rem, calc(var(--room, 24rem) - 2 * var(--zone) - 2rem));
+  .card,
+  .deck {
+    --card-h: min(28rem, calc(var(--room, 24rem) - 2 * var(--zone) - 2.5rem));
   }
 
   .wordXl {
