@@ -21,8 +21,6 @@ export type CategoryChoice = Category | 'own'
 
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 12
-export const MIN_TARGET = 1
-export const MAX_TARGET = 50
 
 export interface Settings {
   mode: Mode
@@ -102,10 +100,6 @@ export function toggleCategory(
   return bankOnly.includes(choice)
     ? bankOnly.filter((category) => category !== choice)
     : [...bankOnly, choice]
-}
-
-export function clampTarget(value: number): number {
-  return Math.min(MAX_TARGET, Math.max(MIN_TARGET, Math.round(value)))
 }
 
 export function checkSetup(settings: Settings, names: readonly string[]): SetupError | null {

@@ -40,7 +40,7 @@ describe('CrocodilePage', () => {
     await startGame()
 
     expect(closedCard()).toBeInTheDocument()
-    expect(screen.getByText('Показує: Оля')).toBeInTheDocument()
+    expect(screen.getByText('Показує: Оля · Гра до 10')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Вгадали!' })).not.toBeInTheDocument()
     expect(scores()).toEqual(['Оля0', 'Петро0', 'Іра0'])
   })
@@ -64,8 +64,28 @@ describe('CrocodilePage', () => {
     await user.click(within(sheet).getByRole('button', { name: /Іра/ }))
 
     expect(scores()).toEqual(['Оля0', 'Петро0', 'Іра1'])
-    expect(screen.getByText('Показує: Іра')).toBeInTheDocument()
+    expect(screen.getByText(/^Показує: Іра/)).toBeInTheDocument()
     expect(closedCard()).toBeInTheDocument()
+  })
+
+  it('ends on the winner once someone reaches the points to win', async () => {
+    localStorage.setItem('razom.players', JSON.stringify(['Оля', 'Петро', 'Іра']))
+    const { user } = renderRoute('/games/crocodile')
+    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    await user.click(screen.getByRole('button', { name: 'Менше: Бали для перемоги' }))
+    await user.click(screen.getByRole('button', { name: '5' }))
+    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
+    expect(screen.getByText('Показує: Оля · Гра до 5')).toBeInTheDocument()
+
+    // Petro and Olia take turns guessing each other's words: Petro gets there first.
+    for (let turn = 0; turn < 9; turn++) {
+      await user.click(closedCard())
+      await user.click(screen.getByRole('button', { name: 'Вгадали!' }))
+      const sheet = screen.getByRole('dialog', { name: 'Хто вгадав?' })
+      await user.click(within(sheet).getByRole('button', { name: turn % 2 ? /Оля/ : /Петро/ }))
+    }
+    expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
   })
 
   it('keeps the word open when picking the guesser is cancelled', async () => {

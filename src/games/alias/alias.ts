@@ -20,7 +20,8 @@ export {
 } from '../shared/difficulty'
 
 export const DURATIONS = [30, 45, 60, 90, 120] as const
-export const TARGETS = [20, 30, 50, 75, 100] as const
+/** Alias scores a point a word, so its quick picks for points to win run higher. */
+export const TARGET_PRESETS = [20, 30, 50, 75, 100] as const
 export const MIN_TEAMS = 2
 export const MAX_TEAMS = 6
 export const MAX_NAME_LENGTH = 24

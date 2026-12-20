@@ -1,11 +1,13 @@
 /**
  * Crocodile: one player looks at a secret word and acts it out without a
- * sound while the others guess. Whoever guesses gets a point and acts next.
+ * sound while the others guess. Whoever guesses gets a point and acts next,
+ * and the first to the target wins.
  * This module holds the rules as pure functions over plain state, with no
  * React, so they can be reused in the mobile app.
  */
 import { wordPool, type Difficulty, type WordList } from '../shared/difficulty'
 import { shuffle, type RandomSource } from '../shared/shuffle'
+import { clampTarget } from '../shared/target'
 
 export {
   DIFFICULTIES,
@@ -37,6 +39,8 @@ export interface CrocodileState {
   mode: Mode
   phase: Phase
   difficulty: Difficulty
+  /** Points to win. */
+  target: number
   players: Player[]
   /** Index of the player acting out the word. */
   actor: number
@@ -50,6 +54,7 @@ export const initialState: CrocodileState = {
   mode: 'players',
   phase: 'setup',
   difficulty: 'easy',
+  target: 10,
   players: [],
   actor: 0,
   current: null,
@@ -107,18 +112,16 @@ export function startGame(state: CrocodileState, names: readonly string[]): Croc
 
 /**
  * `guesser` named the word: they get a point, act out the next one, and the
- * card turns face down. The actor can't guess their own word.
+ * card turns face down. Reaching the target ends the game. The actor can't
+ * guess their own word.
  */
 export function markGuessed(state: CrocodileState, guesser: number): CrocodileState {
   if (state.current === null || guesser === state.actor || !state.players[guesser]) return state
-  return {
-    ...state,
-    players: state.players.map((player, index) =>
-      index === guesser ? { ...player, score: player.score + 1 } : player,
-    ),
-    actor: guesser,
-    current: null,
-  }
+  const players = state.players.map((player, index) =>
+    index === guesser ? { ...player, score: player.score + 1 } : player,
+  )
+  const won = (players[guesser]?.score ?? 0) >= state.target
+  return { ...state, players, actor: guesser, current: null, phase: won ? 'over' : 'play' }
 }
 
 /** Ends the game and shows the results. An open word is put back. */
@@ -142,6 +145,11 @@ export function changePlayers(state: CrocodileState): CrocodileState {
 /** Picks the word difficulty, during setup. */
 export function setDifficulty(state: CrocodileState, difficulty: Difficulty): CrocodileState {
   return { ...state, difficulty }
+}
+
+/** Sets the points to win, during setup. */
+export function setTarget(state: CrocodileState, target: number): CrocodileState {
+  return { ...state, target: clampTarget(target) }
 }
 
 /** Switches between playing as players and as teams. */

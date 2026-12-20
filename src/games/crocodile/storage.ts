@@ -7,6 +7,7 @@ import {
   type CrocodileState,
 } from './crocodile'
 import { parseScoreboard } from '../../players/scoring'
+import { readTarget } from '../shared/target'
 
 const STORAGE_KEY = 'razom.crocodile'
 
@@ -45,6 +46,7 @@ function parseSaved(raw: unknown): Partial<SavedState> {
   // Older saves kept the difficulty as `level`.
   const difficulty = record.difficulty ?? record.level
   if (isDifficulty(difficulty)) saved.difficulty = difficulty
+  saved.target = readTarget(record.target, initialState.target)
   const players = parseScoreboard(record.players, MIN_PLAYERS)
   if (players && (record.phase === 'play' || record.phase === 'over')) {
     const actor = typeof record.actor === 'number' ? record.actor : 0

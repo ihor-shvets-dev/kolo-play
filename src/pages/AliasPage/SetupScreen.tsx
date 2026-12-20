@@ -10,6 +10,7 @@ import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
+import { TargetSetting } from '../../components/TargetSetting/TargetSetting'
 import { Toggle } from '../../components/Toggle/Toggle'
 import { useSplitSettings, type SplitSettings } from '../../hooks/useSplitSettings'
 import {
@@ -18,7 +19,7 @@ import {
   MAX_NAME_LENGTH,
   MAX_TEAMS,
   MIN_TEAMS,
-  TARGETS,
+  TARGET_PRESETS,
   type Settings,
 } from '../../games/alias/alias'
 import type { SetupStep } from '../../games/alias/storage'
@@ -206,14 +207,11 @@ function SettingsStep({ alias, show }: { alias: Alias; show: SplitSettings }) {
       )}
       {show.showSecond && (
         <>
-          <SettingsSection title={t('alias.settings.target')}>
-            <OptionGroup
-              label={t('alias.settings.target')}
-              value={settings.target}
-              options={TARGETS.map((target) => ({ value: target, label: String(target) }))}
-              onChange={(target) => alias.updateSettings({ target })}
-            />
-          </SettingsSection>
+          <TargetSetting
+            value={settings.target}
+            presets={TARGET_PRESETS}
+            onChange={(target) => alias.updateSettings({ target })}
+          />
 
           <SettingsSection title={t('alias.settings.rulesTitle')}>
             {toggles.map((key) => (

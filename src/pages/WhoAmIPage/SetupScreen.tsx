@@ -8,6 +8,7 @@ import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
+import { TargetSetting } from '../../components/TargetSetting/TargetSetting'
 import { TextField } from '../../components/TextField/TextField'
 import { Toggle } from '../../components/Toggle/Toggle'
 import { useSplitSettings } from '../../hooks/useSplitSettings'
@@ -16,7 +17,7 @@ import {
   CATEGORIES,
   DURATIONS,
   MAX_CUSTOM_LENGTH,
-  TARGETS,
+  TARGET_PRESETS,
   TOPICS,
   type Category,
   type Mode,
@@ -159,20 +160,16 @@ function TopicsColumn({ game, onEdit }: { game: WhoAmI; onEdit: () => void }) {
 function OptionsColumn({ game, mode }: { game: WhoAmI; mode: Mode }) {
   const { t } = useTranslation()
   const { settings, update } = game
-  const targetLabel = t(`whoAmI.setup.target.${mode}`)
 
   return (
     <div className={styles.settingsColumn}>
-      <SettingsSection title={targetLabel}>
-        <OptionGroup
-          label={targetLabel}
-          value={settings.targets[mode]}
-          options={TARGETS[mode].map((target) => ({ value: target, label: String(target) }))}
-          onChange={(target) =>
-            update({ ...settings, targets: { ...settings.targets, [mode]: target } })
-          }
-        />
-      </SettingsSection>
+      <TargetSetting
+        value={settings.targets[mode]}
+        presets={TARGET_PRESETS[mode]}
+        onChange={(target) =>
+          update({ ...settings, targets: { ...settings.targets, [mode]: target } })
+        }
+      />
       {mode === 'fast' && (
         <SettingsSection title={t('whoAmI.setup.duration')}>
           <OptionGroup

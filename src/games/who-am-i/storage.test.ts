@@ -41,7 +41,7 @@ describe('who am I storage', () => {
   it('drops anything that does not fit', () => {
     const storage = memoryStorage(
       JSON.stringify({
-        settings: { topics: ['food', 'space'], duration: 45, custom: 3, targets: { fast: 11 } },
+        settings: { topics: ['food', 'space'], duration: 45, custom: 3, targets: { fast: 'lots' } },
         match: { mode: 'fast', target: 10, players: ['Ira', 'Petro'], turns: [{ guessed: -1 }] },
         used: ['Cat', 4],
       }),

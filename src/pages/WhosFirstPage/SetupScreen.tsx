@@ -8,7 +8,7 @@ import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
-import { Stepper } from '../../components/Stepper/Stepper'
+import { TargetSetting } from '../../components/TargetSetting/TargetSetting'
 import { Toggle } from '../../components/Toggle/Toggle'
 import { useSplitSettings, type SplitSettings } from '../../hooks/useSplitSettings'
 import { GROUP_EMOJI, GROUPS } from '../../games/whos-first/categories/bank'
@@ -17,10 +17,7 @@ import {
   categoriesIn,
   lettersFor,
   MAX_PLAYERS,
-  MAX_TARGET,
   MIN_PLAYERS,
-  MIN_TARGET,
-  TARGET_PRESETS,
   type SetupError,
 } from '../../games/whos-first/whosFirst'
 import type { WhosFirst } from './useWhosFirst'
@@ -149,16 +146,10 @@ function SettingsStep({ whosFirst, show, onEdit }: SettingsStepProps) {
     <div className={styles.settings}>
       {show.showFirst && (
         <div className={styles.settingsColumn}>
-          <SettingsSection title={t('whosFirst.settings.target')}>
-            <Stepper
-              label={t('whosFirst.settings.target')}
-              value={settings.target}
-              min={MIN_TARGET}
-              max={MAX_TARGET}
-              presets={TARGET_PRESETS}
-              onChange={(target) => whosFirst.updateSettings({ target })}
-            />
-          </SettingsSection>
+          <TargetSetting
+            value={settings.target}
+            onChange={(target) => whosFirst.updateSettings({ target })}
+          />
 
           <SettingsSection
             title={t('whosFirst.settings.letters')}
