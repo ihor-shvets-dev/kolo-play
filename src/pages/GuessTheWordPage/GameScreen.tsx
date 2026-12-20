@@ -1,14 +1,20 @@
-import type { CSSProperties } from 'react'
+import { useState } from 'react'
 import { Button } from '../../components/Button/Button'
 import { GameTopBar } from '../../components/GameTopBar/GameTopBar'
+import { Icon } from '../../components/Icon/Icon'
 import { ScoreBoard } from '../../components/ScoreBoard/ScoreBoard'
 import { Trans, useTranslation } from 'react-i18next'
 import { UKRAINIAN_KEYS } from '../../games/guess-the-word/alphabets'
 import { isLetter, letterCount, type Round } from '../../games/guess-the-word/guessTheWord'
 import { useKeyboard } from '../../hooks/useKeyboard'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import styles from './GuessTheWordPage.module.css'
 import type { GuessTheWord } from './useGuessTheWord'
+import { LetterKeys, Result, WordBoard } from './WordBoard'
+
+/** A phone turned sideways: the word fills the screen, to show it round the table. */
+const LANDSCAPE_PHONE = '(orientation: landscape) and (max-height: 30rem)'
 
 interface GameScreenProps {
   game: GuessTheWord
@@ -21,11 +27,10 @@ interface GameScreenProps {
 }
 
 /** The word on the "fridge door", the letters that missed, and a keyboard to guess with. */
-export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenProps) {
-  const { t } = useTranslation()
+export function GameScreen(props: GameScreenProps) {
+  const { game, round, paused, onAward } = props
   const { alphabet } = game
-  const misses = round.wrong.length
-  const widestRow = Math.max(...alphabet.rows.map((row) => [...row].length))
+  const landscape = useMediaQuery(LANDSCAPE_PHONE)
 
   // Laptops: type letters directly. Ukrainian works even with an English system layout.
   useKeyboard((event) => {
@@ -36,6 +41,13 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
     if (!isLetter(alphabet, letter)) return false
     game.guess(letter)
   }, !paused)
+
+  return landscape ? <LandscapeScreen {...props} /> : <PortraitScreen {...props} />
+}
+
+function PortraitScreen({ game, round, onHost, onAward }: GameScreenProps) {
+  const { t } = useTranslation()
+  const { alphabet } = game
 
   return (
     <section className={styles.screen}>
@@ -57,7 +69,7 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
       <ScoreBoard label={t('ui.scores')} players={game.players} side className={styles.scores} />
       <div className={styles.meta}>
         <p className={styles.score} aria-live="polite">
-          {t('guessTheWord.misses')} <strong>{misses}</strong>
+          {t('guessTheWord.misses')} <strong>{round.wrong.length}</strong>
         </p>
         {!round.over && (
           <button type="button" className={styles.ghost} onClick={onHost}>
@@ -66,52 +78,12 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
         )}
       </div>
 
-      <section className={styles.board} aria-label={t('guessTheWord.board')}>
-        <Word round={round} game={game} />
-        <div className={styles.misses}>
-          <span className={styles.muted}>{t('guessTheWord.wrongLetters')}</span>
-          {misses === 0 ? (
-            <span className={styles.empty}>{t('guessTheWord.noMisses')}</span>
-          ) : (
-            <span className={styles.missList}>
-              {round.wrong.map((letter) => (
-                <span key={letter} className={styles.missLetter}>
-                  {letter}
-                </span>
-              ))}
-            </span>
-          )}
-        </div>
-      </section>
+      <WordBoard round={round} alphabet={alphabet} />
 
       {round.over ? (
         <Result round={round} onAward={onAward} />
       ) : (
-        <fieldset className={styles.keys} aria-label={t('guessTheWord.keyboard')}>
-          {alphabet.rows.map((row) => (
-            <div
-              key={row}
-              className={styles.keyRow}
-              style={{ '--keys': widestRow } as CSSProperties}
-            >
-              {[...row].map((letter) => {
-                const hit = round.guessed.includes(letter)
-                const miss = round.wrong.includes(letter)
-                return (
-                  <button
-                    key={letter}
-                    type="button"
-                    className={`${styles.key} ${hit ? styles.keyHit : ''} ${miss ? styles.keyMiss : ''}`}
-                    disabled={hit || miss}
-                    onClick={() => game.guess(letter)}
-                  >
-                    {letter}
-                  </button>
-                )
-              })}
-            </div>
-          ))}
-        </fieldset>
+        <LetterKeys round={round} alphabet={alphabet} onGuess={game.guess} />
       )}
 
       <div className={styles.actions}>
@@ -144,61 +116,92 @@ export function GameScreen({ game, round, paused, onHost, onAward }: GameScreenP
   )
 }
 
-/** The word as slots. Each word of a phrase stays on one line; guessed letters are green. */
-function Word({ round, game }: { round: Round; game: GuessTheWord }) {
-  const groups = round.word.split(' ')
-  const longest = Math.max(...groups.map((group) => group.length))
-  // Where each word starts in the phrase (+1 for the space), for stable keys.
-  const starts = groups.map((_, index) =>
-    groups.slice(0, index).reduce((sum, group) => sum + group.length + 1, 0),
-  )
-  return (
-    <p className={styles.word} style={{ '--longest': longest } as CSSProperties}>
-      {groups.map((group, groupIndex) => (
-        <span key={groupIndex} className={styles.group}>
-          {[...group].map((char, charIndex) => {
-            const at = (starts[groupIndex] ?? 0) + charIndex
-            if (!isLetter(game.alphabet, char)) {
-              return (
-                <span key={at} className={`${styles.slot} ${styles.symbol}`}>
-                  {char}
-                </span>
-              )
-            }
-            const guessed = round.guessed.includes(char)
-            const open = guessed || round.whole
-            // After "they got it", letters nobody tried open in gray.
-            const tone = guessed ? styles.hit : styles.rest
-            return (
-              <span
-                key={at}
-                className={open ? `${styles.slot} ${styles.open} ${tone}` : styles.slot}
-              >
-                {open ? char : ''}
-              </span>
-            )
-          })}
-        </span>
-      ))}
-    </p>
-  )
-}
-
-function Result({ round, onAward }: { round: Round; onAward: () => void }) {
+/**
+ * Sideways on a phone: the word as big as the screen allows, for everyone round the
+ * table to read. The letters slide up only when someone names one.
+ */
+function LandscapeScreen({ game, round, onHost, onAward }: GameScreenProps) {
   const { t } = useTranslation()
-  const misses = round.wrong.length
-  const values = { word: round.word, misses }
-  const [title, text] = round.whole
-    ? [t('guessTheWord.result.whole'), t('guessTheWord.result.wholeText', values)]
-    : misses === 0
-      ? [t('guessTheWord.result.perfect'), t('guessTheWord.result.perfectText', values)]
-      : [t('guessTheWord.result.solved'), t('guessTheWord.result.solvedText', values)]
+  const [keysOpen, setKeysOpen] = useState(false)
+  const { alphabet } = game
 
   return (
-    <div className={styles.result} aria-live="polite">
-      <h2>{title}</h2>
-      <p>{text}</p>
-      <Button onClick={onAward}>{t('guessTheWord.players.whoGuessed')}</Button>
-    </div>
+    <section className={styles.stage}>
+      <h1 className={styles.srOnly}>{t('games.guess-the-word.name')}</h1>
+      <div className={styles.stageBar}>
+        <p className={styles.stageInfo}>
+          <Trans
+            i18nKey="guessTheWord.theme"
+            values={{
+              theme: t(`guessTheWord.themes.${round.theme}`),
+              count: letterCount(round, alphabet),
+            }}
+            components={{ b: <strong /> }}
+          />
+        </p>
+        <button
+          type="button"
+          className={styles.stageEnd}
+          aria-label={t('guessTheWord.players.end')}
+          onClick={game.endGame}
+        >
+          <Icon name="flag" />
+        </button>
+      </div>
+
+      <WordBoard round={round} alphabet={alphabet} />
+
+      <div className={styles.stageActions}>
+        {round.over ? (
+          <>
+            <Button variant="secondary" onClick={game.nextWord}>
+              {t('ui.next')}
+            </Button>
+            <Button onClick={onAward}>{t('guessTheWord.players.whoGuessed')}</Button>
+          </>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={onHost}>
+              {t('guessTheWord.host')}
+            </Button>
+            <Button variant="secondary" onClick={game.nextWord}>
+              {t('ui.next')}
+            </Button>
+            <Button variant="secondary" aria-expanded={keysOpen} onClick={() => setKeysOpen(true)}>
+              {t('guessTheWord.pickLetter')}
+            </Button>
+            <Button
+              onClick={() => {
+                game.guessWhole()
+                onAward()
+              }}
+            >
+              {t('guessTheWord.guessed')}
+            </Button>
+          </>
+        )}
+      </div>
+
+      {keysOpen && !round.over && (
+        <div className={styles.stageKeys}>
+          <LetterKeys
+            round={round}
+            alphabet={alphabet}
+            onGuess={(letter) => {
+              setKeysOpen(false)
+              game.guess(letter)
+            }}
+          />
+          <button
+            type="button"
+            className={styles.stageClose}
+            aria-label={t('guessTheWord.hideLetters')}
+            onClick={() => setKeysOpen(false)}
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+      )}
+    </section>
   )
 }

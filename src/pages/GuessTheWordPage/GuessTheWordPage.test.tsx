@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { renderRoute } from '../../test/renderRoute'
 
 /** Opens the game with two saved players, past the player setup. */
@@ -116,5 +116,30 @@ describe('GuessTheWordPage', () => {
     await user.type(screen.getByLabelText('Слово'), 'к2')
     await user.click(screen.getByRole('button', { name: 'Грати з цим словом' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Можна лише літери')
+  })
+
+  it('turns into a big word stage on a phone held sideways', async () => {
+    const original = window.matchMedia
+    const matchMedia = (query: string): MediaQueryList => ({
+      ...original(query),
+      matches: query.includes('orientation: landscape'),
+    })
+    vi.stubGlobal('matchMedia', matchMedia)
+    try {
+      const { user } = await playOwnWord('мама')
+      const board = screen.getByRole('region', { name: 'Загадане слово' })
+
+      // The letters stay hidden until someone names one.
+      expect(screen.queryByRole('group', { name: 'Літери' })).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Літера' }))
+      await user.click(screen.getByRole('button', { name: 'М' }))
+      expect(screen.queryByRole('group', { name: 'Літери' })).not.toBeInTheDocument()
+      expect(board).toHaveTextContent('ММ')
+
+      await user.click(screen.getByRole('button', { name: 'Вгадали' }))
+      expect(screen.getByRole('dialog', { name: 'Хто вгадав?' })).toBeInTheDocument()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

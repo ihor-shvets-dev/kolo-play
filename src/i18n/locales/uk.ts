@@ -479,7 +479,13 @@ export const uk: Translation = {
       playAgain: 'Ще раз із тими ж гравцями',
       change: 'Змінити гравців',
     },
-    ownWord: { name: 'Загадати своє слово' },
+    ownWord: {
+      title: 'Своє слово',
+      hint: 'Ведучий потай вводить слово, а решта його вгадують.',
+      name: 'Загадати своє слово',
+    },
+    pickLetter: 'Літера',
+    hideLetters: 'Сховати літери',
     themes: {
       animals: 'Тварини',
       food: 'Їжа',
