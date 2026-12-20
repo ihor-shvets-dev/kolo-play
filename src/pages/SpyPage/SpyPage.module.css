@@ -374,10 +374,18 @@
   }
 
   /*
-   * Cards dealt: who asks first and the actions on the left, every possible location
-   * on the right where the whole table can read them, as one centred block.
+   * Cards dealt: one centred column. Once someone opens the cheat sheet, every
+   * possible location sits on the right where the whole table can read them.
    */
   .screen:has(> .doneLocations) {
+    justify-content: center;
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding-block: var(--space-6) var(--space-8);
+  }
+
+  .screen:has(.locations) {
     display: grid;
     grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
     grid-template-areas:
@@ -396,7 +404,7 @@
     align-self: end;
   }
 
-  .doneLocations {
+  .screen:has(.locations) .doneLocations {
     grid-area: locations;
     align-self: center;
     padding: var(--space-6);

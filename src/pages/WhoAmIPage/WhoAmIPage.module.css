@@ -89,6 +89,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.bigMissed {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 0.06em;
+}
+
 .bigSub {
   font-size: var(--text-lg);
   font-weight: 800;
@@ -323,9 +329,11 @@
 
 .zone {
   min-height: 4.25rem;
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-lg);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
+  white-space: nowrap;
   font-weight: 900;
   cursor: pointer;
 }

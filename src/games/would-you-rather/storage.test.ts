@@ -15,14 +15,16 @@ function memoryStorage(initial: string | null = null) {
 describe('would you rather storage', () => {
   it('round-trips the chosen categories and question count', () => {
     const storage = memoryStorage()
-    saveSettings({ categories: ['weird', 'time'], rounds: 30 }, storage)
-    expect(loadSettings(storage)).toEqual({ categories: ['weird', 'time'], rounds: 30 })
+    const settings = { categories: ['weird', 'time'], rounds: 30, shuffleOrder: true } as const
+    saveSettings({ ...settings, categories: [...settings.categories] }, storage)
+    expect(loadSettings(storage)).toEqual(settings)
   })
 
-  it('reads settings saved before the question count existed', () => {
+  it('reads settings saved before the question count and shuffle existed', () => {
     expect(loadSettings(memoryStorage('{"categories":["food"]}'))).toEqual({
       categories: ['food'],
       rounds: 10,
+      shuffleOrder: false,
     })
     expect(loadSettings(memoryStorage('{"categories":["food"],"rounds":7}')).rounds).toBe(10)
   })

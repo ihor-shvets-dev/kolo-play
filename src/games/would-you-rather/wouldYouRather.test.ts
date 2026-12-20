@@ -51,8 +51,8 @@ describe('would you rather rules', () => {
   })
 
   it('deals only the chosen categories, needs a question and two players', () => {
-    expect(startGame(bank, ['food', 'travel'], THREE, 10, steady)?.deck).toHaveLength(3)
-    expect(startGame(bank, ['travel'], THREE, 10, steady)?.deck).toEqual([
+    expect(startGame(bank, ['food', 'travel'], THREE, 10, false, steady)?.deck).toHaveLength(3)
+    expect(startGame(bank, ['travel'], THREE, 10, false, steady)?.deck).toEqual([
       { category: 'travel', a: 'Sea', b: 'Mountains' },
     ])
     expect(startGame(bank, ['work'], THREE, 10)).toBeNull()
@@ -61,20 +61,20 @@ describe('would you rather rules', () => {
   })
 
   it('asks only as many questions as the game is set to', () => {
-    expect(startGame(bank, ['food', 'travel'], THREE, 2, steady)?.deck).toHaveLength(2)
+    expect(startGame(bank, ['food', 'travel'], THREE, 2, false, steady)?.deck).toHaveLength(2)
     expect(isRounds(20)).toBe(true)
     expect(isRounds(15)).toBe(false)
   })
 
   it('can put either option first', () => {
-    expect(startGame(bank, ['travel'], THREE, 10, () => 0)?.deck[0]).toMatchObject({
+    expect(startGame(bank, ['travel'], THREE, 10, false, () => 0)?.deck[0]).toMatchObject({
       a: 'Mountains',
       b: 'Sea',
     })
   })
 
   it('lets every player pick, moving the first picker one seat on per question', () => {
-    const start = startGame(bank, ['food'], THREE, 10, steady)
+    const start = startGame(bank, ['food'], THREE, 10, false, steady)
     if (!start) throw new Error('no game')
     expect(turnPlayer(start)).toBe(0)
     let game = pick(start, 'a')
@@ -91,7 +91,7 @@ describe('would you rather rules', () => {
   })
 
   it('takes picks back one at a time, across questions', () => {
-    const start = startGame(bank, ['food'], THREE, 10, steady)
+    const start = startGame(bank, ['food'], THREE, 10, false, steady)
     if (!start) throw new Error('no game')
     expect(back(start)).toBe(start)
     const done = pick(pick(pick(start, 'a'), 'b'), 'b')
@@ -103,8 +103,24 @@ describe('would you rather rules', () => {
     expect(back(skipped)).toMatchObject({ index: 0, answers: [], picks: [] })
   })
 
+  it('can shuffle who picks first on every question', () => {
+    const shuffled = startGame(bank, ['food', 'travel'], THREE, 10, true, () => 0)
+    if (!shuffled) throw new Error('no game')
+    // A random source of 0 turns [0, 1, 2] into [1, 2, 0].
+    expect(shuffled.orders).toEqual([
+      [1, 2, 0],
+      [1, 2, 0],
+      [1, 2, 0],
+    ])
+    expect(turnPlayer(shuffled)).toBe(1)
+    const done = pick(pick(pick(shuffled, 'a'), 'b'), 'b')
+    // Sides are stored by player, whatever order they picked in.
+    expect(done.answers).toEqual([['b', 'a', 'b']])
+    expect(back(done)).toMatchObject({ index: 0, picks: ['a', 'b'] })
+  })
+
   it('finishes early and drops a half-answered question', () => {
-    const start = startGame(bank, ['food', 'travel'], THREE, 10, steady)
+    const start = startGame(bank, ['food', 'travel'], THREE, 10, false, steady)
     if (!start) throw new Error('no game')
     const game = finish(pick(skip(start), 'a'))
     expect(isOver(game)).toBe(true)
@@ -120,6 +136,7 @@ describe('would you rather rules', () => {
       deck: [],
       index: 0,
       picks: [],
+      orders: [],
       answers: [
         ['a', 'a', 'b', 'b'],
         null,

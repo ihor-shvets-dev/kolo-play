@@ -206,8 +206,6 @@ export const uk: Translation = {
     },
     quit: 'Завершити гру',
     answer: {
-      answering: 'Відповідає',
-      enteringNumber: 'Вводять число',
       swap: 'Інше питання',
       moreLessHint: 'Потім {{team}} вирішать: правильна відповідь більша чи менша.',
       prompt: 'Ваша відповідь',
@@ -315,6 +313,8 @@ export const uk: Translation = {
       starter: 'Першим питає',
       locationsTitle: 'Можливі локації',
       locationsNote: 'Шпигун може підглядати сюди, щоб вгадати місце.',
+      showLocations: 'Показати можливі локації',
+      hideLocations: 'Сховати локації',
       reveal: 'Показати локацію і шпигунів',
       revealConfirm: 'Гру завершено? Натисни ще раз',
       location: 'Локація',
@@ -617,6 +617,10 @@ export const uk: Translation = {
     categoriesTitle: 'Категорії',
     start: 'Почати',
     rounds: 'Скільки питань',
+    order: 'Хто обирає першим',
+    shuffle: 'Перемішувати чергу',
+    shuffleOn: 'Щоразу нова черга гравців',
+    shuffleOff: 'Першим обирає наступний за колом',
     noCategories: 'Обери хоча б одну категорію.',
     categories: {
       food: 'Їжа',
@@ -637,7 +641,6 @@ export const uk: Translation = {
     play: {
       exit: 'До налаштувань',
       or: 'чи',
-      turn: 'Обирає {{name}}',
       choose: 'Обрати: {{option}}',
       back: 'Назад',
       skip: 'Пропустити',

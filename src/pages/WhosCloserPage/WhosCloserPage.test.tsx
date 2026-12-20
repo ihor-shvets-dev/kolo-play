@@ -80,9 +80,9 @@ describe('WhosCloserPage', () => {
     )
     const question = screen.getByRole('heading', { level: 1 })
     expect(spaceTexts).toContain(question.textContent)
-    expect(screen.getByText(/Відповідає/).parentElement).toHaveTextContent(
-      /Відповідає Гравець [12]/,
-    )
+    // Only the player's name, and no scores until everyone has answered.
+    expect(screen.getByText(/^Гравець [12]$/)).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Рахунок' })).not.toBeInTheDocument()
   })
 
   it('plays a closest-wins round with own questions', async () => {

@@ -465,11 +465,11 @@
    */
   .game {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
-    grid-template-rows: auto minmax(20rem, 1fr) auto auto;
-    column-gap: var(--space-8);
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem);
+    grid-template-rows: auto minmax(24rem, 1fr) auto auto;
+    column-gap: var(--space-6);
     row-gap: var(--space-4);
-    padding-block: var(--space-4) var(--space-6);
+    padding-block: var(--space-2) var(--space-3);
   }
 
   .game > :first-child {
@@ -494,20 +494,21 @@
     flex: 1.25;
   }
 
+  /* The cards fill the table: big enough to read from the far end of it. */
   .bigLetter {
-    font-size: min(15rem, 30vh);
+    font-size: min(22rem, 40vh);
   }
 
   .questionMark {
-    font-size: min(8rem, 16vh);
+    font-size: min(10rem, 20vh);
   }
 
   .categoryEmoji {
-    font-size: min(5rem, 10vh);
+    font-size: min(7rem, 13vh);
   }
 
   .categoryText {
-    font-size: clamp(2rem, 3vw, 3.25rem);
+    font-size: clamp(2.25rem, min(3.8vw, 7vh), 4.5rem);
   }
 
   .actions {

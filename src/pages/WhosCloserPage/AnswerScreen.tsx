@@ -36,12 +36,7 @@ export function AnswerScreen({ game, actions }: { game: Game; actions: WhosClose
       <div className={styles.answerTop}>
         <div className={styles.who} key={player}>
           <PlayerAvatar name={name} index={player} />
-          <p className={styles.whoName}>
-            <span className={styles.muted}>
-              {isTeams ? t('whosCloser.answer.enteringNumber') : t('whosCloser.answer.answering')}
-            </span>{' '}
-            {name}
-          </p>
+          <p className={styles.whoName}>{name}</p>
         </div>
         <div className={styles.questionHead}>
           <span className={styles.pill}>{question.category}</span>

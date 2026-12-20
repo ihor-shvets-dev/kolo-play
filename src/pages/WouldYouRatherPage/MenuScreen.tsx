@@ -9,6 +9,7 @@ import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
+import { Toggle } from '../../components/Toggle/Toggle'
 import type { Settings } from '../../games/would-you-rather/storage'
 import { useSplitSettings } from '../../hooks/useSplitSettings'
 import {
@@ -128,14 +129,28 @@ export function MenuScreen({
     >
       <div className={styles.settings}>
         {showFirst && (
-          <SettingsSection title={t('wouldYouRather.rounds')}>
-            <OptionGroup
-              label={t('wouldYouRather.rounds')}
-              value={settings.rounds}
-              options={ROUNDS.map((rounds) => ({ value: rounds, label: String(rounds) }))}
-              onChange={(rounds) => onChange({ ...settings, rounds })}
-            />
-          </SettingsSection>
+          <div className={styles.options}>
+            <SettingsSection title={t('wouldYouRather.rounds')}>
+              <OptionGroup
+                label={t('wouldYouRather.rounds')}
+                value={settings.rounds}
+                options={ROUNDS.map((rounds) => ({ value: rounds, label: String(rounds) }))}
+                onChange={(rounds) => onChange({ ...settings, rounds })}
+              />
+            </SettingsSection>
+            <SettingsSection title={t('wouldYouRather.order')}>
+              <Toggle
+                label={t('wouldYouRather.shuffle')}
+                note={
+                  settings.shuffleOrder
+                    ? t('wouldYouRather.shuffleOn')
+                    : t('wouldYouRather.shuffleOff')
+                }
+                checked={settings.shuffleOrder}
+                onChange={(shuffleOrder) => onChange({ ...settings, shuffleOrder })}
+              />
+            </SettingsSection>
+          </div>
         )}
         {showSecond && (
           <CategoryPicker

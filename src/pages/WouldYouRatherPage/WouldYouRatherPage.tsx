@@ -27,7 +27,8 @@ export function WouldYouRatherPage() {
 
   const names = resolveNames(roster.names, (number) => t('players.placeholder', { number }))
 
-  const start = () => setGame(startGame(bank, settings.categories, names, settings.rounds))
+  const start = () =>
+    setGame(startGame(bank, settings.categories, names, settings.rounds, settings.shuffleOrder))
   const toMenu = () => {
     setStep('settings')
     setGame(null)
