@@ -12,9 +12,6 @@ import { CATEGORIES, GROUPS, type CategoryId, type GroupId } from './categories/
 
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 12
-export const MIN_TARGET = 1
-export const MAX_TARGET = 99
-export const TARGET_PRESETS = [5, 10, 15, 20] as const
 
 /** Letters for each language: common ones, plus rare ones that can be switched on. */
 export interface Alphabet {
@@ -69,10 +66,6 @@ export interface Game {
 }
 
 export type SetupError = PlayersError | 'noGroups'
-
-export function clampTarget(value: number): number {
-  return Math.min(MAX_TARGET, Math.max(MIN_TARGET, Math.round(value)))
-}
 
 export function lettersFor(alphabet: Alphabet, hardLetters: boolean): string[] {
   return hardLetters ? [...alphabet.common, ...alphabet.hard] : [...alphabet.common]

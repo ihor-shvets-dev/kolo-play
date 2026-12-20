@@ -12,6 +12,8 @@ import { PlayerCircles } from '../PlayerCircles/PlayerCircles'
 import { useRoster } from '../PlayerList/usePlayers'
 import { SettingsSection } from '../SettingsSection/SettingsSection'
 import { Toggle } from '../Toggle/Toggle'
+import { checkForUpdate, useUpdateStatus } from '../../updates/appUpdate'
+import { APP_BUILT_AT, APP_COMMIT, APP_VERSION } from '../../updates/version'
 import styles from './SettingsDialog.module.css'
 
 /**
@@ -83,6 +85,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       </SettingsSection>
 
       <RosterSection onOpen={() => dialog.current?.close()} />
+
+      <AboutSection />
     </dialog>
   )
 }
@@ -112,6 +116,32 @@ function RosterSection({ onOpen }: { onOpen: () => void }) {
       <Link to="/players" className={styles.link} onClick={onOpen}>
         {t('settings.players.edit')}
       </Link>
+    </SettingsSection>
+  )
+}
+
+/** Which version is running, and a way to get the newest one right now. */
+function AboutSection() {
+  const { t, i18n } = useTranslation()
+  const update = useUpdateStatus()
+  const date = APP_BUILT_AT.toLocaleDateString(i18n.resolvedLanguage, { dateStyle: 'medium' })
+
+  return (
+    <SettingsSection
+      title={t('settings.about.title')}
+      hint={t('settings.about.version', { version: APP_VERSION, commit: APP_COMMIT, date })}
+    >
+      <button
+        type="button"
+        className={styles.link}
+        disabled={update === 'checking'}
+        onClick={() => void checkForUpdate()}
+      >
+        {update === 'ready' ? t('settings.about.update') : t('settings.about.check')}
+      </button>
+      <output className={styles.status}>
+        {update !== 'idle' && t(`settings.about.status.${update}`)}
+      </output>
     </SettingsSection>
   )
 }

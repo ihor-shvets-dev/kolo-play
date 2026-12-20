@@ -15,6 +15,7 @@ import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { ScoreBoard } from '../../components/ScoreBoard/ScoreBoard'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
+import { TargetSetting } from '../../components/TargetSetting/TargetSetting'
 import { DIFFICULTIES, MIN_PLAYERS, type Mode } from '../../games/crocodile/crocodile'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import { MAX_PLAYERS, type PlayersError } from '../../players/players'
@@ -132,6 +133,7 @@ function SetupScreen({ game, step, onStep }: SetupScreenProps) {
           </>
         }
       >
+        <TargetSetting value={game.state.target} onChange={game.setTarget} />
         <SettingsSection title={t('crocodile.difficulty')}>
           <OptionGroup
             label={t('crocodile.difficulty')}
@@ -222,12 +224,12 @@ function PlayScreen({ game }: { game: Crocodile }) {
     <section className={styles.page}>
       <GameTopBar
         title={t('games.crocodile.name')}
-        subtitle={t('crocodile.actor', { name: actorName })}
+        subtitle={`${t('crocodile.actor', { name: actorName })} · ${t('ui.playTo', { target: game.state.target })}`}
         endLabel={t('crocodile.end.button')}
         onEnd={game.endGame}
       />
       <div className={styles.side}>
-        <ScoreBoard label={t('ui.scores')} players={players} side />
+        <ScoreBoard label={t('ui.scores')} players={players} target={game.state.target} side />
       </div>
 
       <button

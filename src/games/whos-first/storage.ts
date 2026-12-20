@@ -1,5 +1,6 @@
 import { CATEGORIES, GROUPS, type CategoryId, type GroupId } from './categories/bank'
-import { clampTarget, defaultSettings, MIN_PLAYERS, type Game, type Settings } from './whosFirst'
+import { clampTarget } from '../shared/target'
+import { defaultSettings, MIN_PLAYERS, type Game, type Settings } from './whosFirst'
 
 const STORAGE_KEY = 'razom.whos-first'
 

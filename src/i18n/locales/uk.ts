@@ -11,7 +11,7 @@ export const uk: Translation = {
   },
   home: {
     heroTitle: 'Якісний час разом',
-    heroSubtitle: 'Ігри для рідних і друзів. Один телефон іде по колу, а всі поруч.',
+    heroSubtitle: 'Ігри для рідних і друзів.',
     devices: {
       phone: 'Краще на телефоні',
       any: 'Телефон або комп’ютер',
@@ -78,6 +78,7 @@ export const uk: Translation = {
     selectedCount: 'Обрано {{selected}} з {{total}}',
     decrease: 'Менше: {{label}}',
     increase: 'Більше: {{label}}',
+    target: 'Бали для перемоги',
     rules: 'Правила',
     shuffle: {
       label: 'Перемішувати щораунду',
@@ -152,8 +153,8 @@ export const uk: Translation = {
     difficulty: 'Складність слів',
     difficulties: {
       easy: { name: 'Легкі', example: 'кіт, жаба, риба' },
-      medium: { name: 'Середні', example: 'пожежник, кухар, фотограф' },
-      hard: { name: 'Складні', example: 'привид, русалка, землетрус' },
+      medium: { name: 'Середні', example: 'кухар, пожежник' },
+      hard: { name: 'Складні', example: 'привид, русалка' },
       mix: { name: 'Мікс', example: 'усі рівні впереміш' },
     },
     levelName: {
@@ -228,7 +229,6 @@ export const uk: Translation = {
       },
     },
     options: {
-      target: 'Кількість балів для перемоги',
       teamsNote: 'Команди ходять завжди по черзі, штрафів немає.',
       rulesTitle: 'Правила',
       penalty: 'Знімати бал за найменш точну відповідь',
@@ -385,7 +385,6 @@ export const uk: Translation = {
       },
       duration: 'Тривалість раунду',
       seconds: '{{seconds}} с',
-      target: 'Бали для перемоги',
       rulesTitle: 'Правила',
       penalty: { name: 'Штраф за пропуск', note: 'Пропущене слово забирає 1 бал' },
       lastWordForAll: {
@@ -446,7 +445,6 @@ export const uk: Translation = {
     tagline: 'Відкрийте літеру й категорію. Хто першим назве слово, що підходить, отримує бал.',
     players: {},
     settings: {
-      target: 'Бали для перемоги',
       letters: 'Літери',
       letterCount: 'У грі: {{count}}',
       hardLetters: 'Складні літери',
@@ -519,7 +517,6 @@ export const uk: Translation = {
     },
     ownWord: {
       title: 'Своє слово',
-      hint: 'Ведучий потай вводить слово, а решта його вгадують.',
       name: 'Загадати своє слово',
     },
     pickLetter: 'Літера',
@@ -597,10 +594,6 @@ export const uk: Translation = {
       customLabel: 'Свої слова',
       customPlaceholder: 'Бабуся, Наш кіт Мурчик, Дача…',
       customHint: 'Пишіть через кому або з нового рядка.',
-      target: {
-        fast: 'Скільки слів для перемоги',
-        yesNo: 'Скільки балів для перемоги',
-      },
       duration: 'Тривалість ходу',
       seconds: '{{seconds}} с',
       start: 'Почати гру',
@@ -766,6 +759,18 @@ export const uk: Translation = {
       summary: 'Гравців: {{players}} · команд: {{teams}}',
       none: 'Імен ще немає',
       edit: 'Змінити гравців і команди',
+    },
+    about: {
+      title: 'Про застосунок',
+      version: 'Версія {{version}} · {{commit}} · {{date}}',
+      check: 'Перевірити оновлення',
+      update: 'Оновити зараз',
+      status: {
+        checking: 'Перевіряємо…',
+        latest: 'У вас найновіша версія',
+        ready: 'Нова версія вже готова',
+        failed: 'Не вдалося перевірити. Чи є інтернет?',
+      },
     },
   },
   language: {

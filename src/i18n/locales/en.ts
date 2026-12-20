@@ -12,7 +12,7 @@ export const en = {
   },
   home: {
     heroTitle: 'Quality time together',
-    heroSubtitle: 'Games for family and friends. One phone goes around, everyone joins in.',
+    heroSubtitle: 'Games for family and friends.',
     devices: {
       phone: 'Best on a phone',
       any: 'Phone or computer',
@@ -79,6 +79,7 @@ export const en = {
     selectedCount: '{{selected}} of {{total}} selected',
     decrease: 'Less: {{label}}',
     increase: 'More: {{label}}',
+    target: 'Points to win',
     rules: 'Rules',
     shuffle: {
       label: 'Shuffle every round',
@@ -153,9 +154,9 @@ export const en = {
     difficulty: 'Word difficulty',
     difficulties: {
       easy: { name: 'Easy', example: 'cat, frog, fish' },
-      medium: { name: 'Medium', example: 'firefighter, chef, photographer' },
-      hard: { name: 'Hard', example: 'ghost, mermaid, earthquake' },
-      mix: { name: 'Mix', example: 'all levels shuffled together' },
+      medium: { name: 'Medium', example: 'chef, firefighter' },
+      hard: { name: 'Hard', example: 'ghost, mermaid' },
+      mix: { name: 'Mix', example: 'all levels mixed' },
     },
     levelName: {
       easy: 'Easy level',
@@ -227,7 +228,6 @@ export const en = {
       },
     },
     options: {
-      target: 'Points to win',
       teamsNote: 'Teams always take turns, and there are no penalties.',
       rulesTitle: 'Rules',
       penalty: 'Take a point for the least accurate answer',
@@ -384,7 +384,6 @@ export const en = {
       },
       duration: 'Round length',
       seconds: '{{seconds}} s',
-      target: 'Points to win',
       rulesTitle: 'Rules',
       penalty: { name: 'Skip penalty', note: 'A skipped word takes away 1 point' },
       lastWordForAll: {
@@ -445,7 +444,6 @@ export const en = {
     tagline: 'Open a letter and a category. First to name a word that fits scores a point.',
     players: {},
     settings: {
-      target: 'Points to win',
       letters: 'Letters',
       letterCount: '{{count}} in play',
       hardLetters: 'Hard letters',
@@ -518,7 +516,6 @@ export const en = {
     },
     ownWord: {
       title: 'Your own word',
-      hint: 'The host types a word in secret, everyone else guesses it.',
       name: 'Make up a word',
     },
     pickLetter: 'Letter',
@@ -595,10 +592,6 @@ export const en = {
       customLabel: 'Your words',
       customPlaceholder: 'Grandma, Our cat Whiskers, The cottage…',
       customHint: 'Separate words with commas or new lines.',
-      target: {
-        fast: 'Words to win',
-        yesNo: 'Points to win',
-      },
       duration: 'Turn length',
       seconds: '{{seconds}} s',
       start: 'Start the game',
@@ -764,6 +757,18 @@ export const en = {
       summary: 'Players: {{players}} · teams: {{teams}}',
       none: 'No names saved yet',
       edit: 'Edit players and teams',
+    },
+    about: {
+      title: 'About the app',
+      version: 'Version {{version}} · {{commit}} · {{date}}',
+      check: 'Check for updates',
+      update: 'Update now',
+      status: {
+        checking: 'Checking…',
+        latest: 'You have the latest version',
+        ready: 'A new version is ready',
+        failed: 'Couldn’t check. Are you online?',
+      },
     },
   },
   language: {

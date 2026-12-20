@@ -16,6 +16,7 @@ import { WORDS } from '../../games/guess-the-word/words'
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../../i18n/language'
 import { checkPlayers, MAX_PLAYERS, resolveNames, type PlayersError } from '../../players/players'
 import { addPoint, newScoreboard } from '../../players/scoring'
+import { clampTarget } from '../../games/shared/target'
 
 /**
  * Connects the pure Guess the Word rules to React state, the UI language and
@@ -52,7 +53,10 @@ export function useGuessTheWord() {
     menuOpen,
     players: saved.players ?? [],
     themes: saved.themes,
+    target: saved.target,
     phase,
+    setTarget: (target: number) =>
+      setSaved((current) => ({ ...current, target: clampTarget(target) })),
     setThemes: (themes: ThemeId[]) => setSaved((current) => ({ ...current, themes })),
     checkNames: (): PlayersError | null => checkPlayers(names(), MAX_PLAYERS),
     /** Starts scoring with the current players and deals the first word. */
@@ -71,12 +75,15 @@ export function useGuessTheWord() {
     },
     guess: (letter: string) => setRound((current) => current && guess(current, letter, alphabet)),
     guessWhole: () => setRound((current) => current && guessWhole(current)),
-    /** `player` guessed the word: a point, then the next word. */
+    /** `player` guessed the word: a point, then the next word, or the results at the target. */
     award: (player: number) => {
-      setSaved((current) =>
-        current.players ? { ...current, players: addPoint(current.players, player) } : current,
-      )
-      play()
+      const players = saved.players && addPoint(saved.players, player)
+      const won = (players?.[player]?.score ?? 0) >= saved.target
+      setSaved((current) => ({ ...current, players, over: won }))
+      if (won) {
+        setRound(null)
+        setMenuOpen(true)
+      } else play()
     },
     endGame: () => {
       setSaved((current) => ({ ...current, over: true }))

@@ -10,7 +10,7 @@ import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
-import { Stepper } from '../../components/Stepper/Stepper'
+import { TargetSetting } from '../../components/TargetSetting/TargetSetting'
 import { TextField } from '../../components/TextField/TextField'
 import { Toggle } from '../../components/Toggle/Toggle'
 import { useSplitSettings, type SplitSettings } from '../../hooks/useSplitSettings'
@@ -18,9 +18,7 @@ import { CATEGORIES, CATEGORY_EMOJI } from '../../games/whos-closer/questions/ba
 import type { SetupStep } from '../../games/whos-closer/storage'
 import {
   MAX_PLAYERS,
-  MAX_TARGET,
   MIN_PLAYERS,
-  MIN_TARGET,
   toggleCategory,
   type SetupError,
 } from '../../games/whos-closer/whosCloser'
@@ -32,7 +30,6 @@ const MODES = [
   { value: 'closest', emoji: '🎯' },
   { value: 'moreLess', emoji: '↕️' },
 ] as const
-const TARGET_PRESETS = [5, 10, 15, 20] as const
 
 /** The setup steps: mode, players, then the game settings with the categories. */
 export function SetupScreen({ game }: { game: WhosCloser }) {
@@ -228,16 +225,10 @@ function OptionsColumn({ game }: { game: WhosCloser }) {
 
   return (
     <div className={styles.settingsColumn}>
-      <SettingsSection title={t('whosCloser.options.target')}>
-        <Stepper
-          label={t('whosCloser.options.target')}
-          value={settings.target}
-          min={MIN_TARGET}
-          max={MAX_TARGET}
-          presets={TARGET_PRESETS}
-          onChange={(target) => game.updateSettings({ target })}
-        />
-      </SettingsSection>
+      <TargetSetting
+        value={settings.target}
+        onChange={(target) => game.updateSettings({ target })}
+      />
 
       {settings.mode === 'moreLess' ? (
         <p className={styles.hint}>{t('whosCloser.options.teamsNote')}</p>

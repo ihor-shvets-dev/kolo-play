@@ -1,11 +1,11 @@
 import { MAX_NAME_LENGTH, MAX_PLAYERS } from '../../players/players'
+import { readTarget } from '../shared/target'
 import {
   defaultSettings,
   DURATIONS,
   MAX_CUSTOM_LENGTH,
   MAX_WORD_LENGTH,
   MODES,
-  TARGETS,
   TOPICS,
   type Match,
   type Mode,
@@ -35,9 +35,7 @@ const text = (value: unknown, max: number) => (typeof value === 'string' ? value
 const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0
 
-function readTarget(mode: Mode, value: unknown): number {
-  return TARGETS[mode].find((target) => target === value) ?? defaultSettings.targets[mode]
-}
+const targetOf = (mode: Mode, value: unknown) => readTarget(value, defaultSettings.targets[mode])
 
 function readSettings(value: unknown): Settings {
   if (!isRecord(value)) return defaultSettings
@@ -51,7 +49,7 @@ function readSettings(value: unknown): Settings {
       : defaultSettings.topics,
     duration: duration ?? defaultSettings.duration,
     custom: text(value.custom, MAX_CUSTOM_LENGTH),
-    targets: { fast: readTarget('fast', targets.fast), yesNo: readTarget('yesNo', targets.yesNo) },
+    targets: { fast: targetOf('fast', targets.fast), yesNo: targetOf('yesNo', targets.yesNo) },
     shuffleOrder:
       typeof value.shuffleOrder === 'boolean' ? value.shuffleOrder : defaultSettings.shuffleOrder,
   }
@@ -91,7 +89,7 @@ function readMatch(value: unknown): Match | null {
   if (turns.some((turn) => turn === null)) return null
   return {
     mode: value.mode,
-    target: readTarget(value.mode, value.target),
+    target: targetOf(value.mode, value.target),
     players: names.map((name) => name.slice(0, MAX_NAME_LENGTH)),
     shuffleOrder: value.shuffleOrder,
     order,

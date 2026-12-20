@@ -71,7 +71,9 @@
 .link {
   display: grid;
   place-items: center;
+  width: 100%;
   min-height: var(--tap-target);
+  border: 0;
   border-radius: var(--radius-full);
   background: var(--color-surface-raised);
   color: var(--color-text);
@@ -81,6 +83,28 @@
 
 .link:hover {
   background: var(--color-border);
+}
+
+button.link {
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+button.link:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.status:empty {
+  display: none;
+}
+
+.status {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
 }
 
 @media (min-width: 64rem) {

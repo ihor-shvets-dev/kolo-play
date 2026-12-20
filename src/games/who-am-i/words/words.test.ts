@@ -9,6 +9,10 @@ describe('who am I word lists', () => {
     for (const category of CATEGORIES) expect(lists[category].length).toBeGreaterThanOrEqual(60)
   })
 
+  it.each(Object.entries(WORDS))('%s has at least 1000 words in all', (_, lists) => {
+    expect(Object.values(lists).flat().length).toBeGreaterThanOrEqual(1000)
+  })
+
   it.each(Object.entries(WORDS))('%s never repeats a word', (_, lists) => {
     expect(findDuplicates(lists)).toEqual([])
   })
