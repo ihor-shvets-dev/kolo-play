@@ -39,9 +39,9 @@ interface PlayScreenProps {
 }
 
 /**
- * One question at a time, one player at a time: the screen splits into two
- * halves, each a big button. The picked half grows and glows, then the next
- * player (or question) fades in.
+ * One question at a time, one player at a time, each on a card from a stack: the
+ * card holds the two options as two big buttons. The picked one grows and glows,
+ * the card flies off towards it, and the next card rises from the stack.
  * Keys: ↑/← or 1 for the first option, ↓/→ or 2 for the second, Space to skip,
  * Backspace to go back, Esc to leave.
  */
@@ -75,6 +75,8 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
   const onFinish = () => picked === null && onChange(finish(game))
   const first = game.index === 0 && game.picks.length === 0
   const turn = `${game.index}-${game.picks.length}`
+  /** Turns after this one, for the cards in the stack: everyone answers every question. */
+  const left = (game.deck.length - game.index) * game.players.length - game.picks.length - 1
 
   useKeyboard((event) => {
     if (['ArrowUp', 'ArrowLeft', '1'].includes(event.key)) choose('a')
@@ -123,25 +125,31 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
         </button>
       </div>
 
-      <button
-        key={`a-${turn}`}
-        type="button"
-        className={`${styles.half} ${styles.halfA}`}
-        onClick={() => choose('a')}
-      >
-        <span className={`${styles.option} ${sizeClass(question.a)}`}>{question.a}</span>
-      </button>
-      <div className={styles.middle}>
-        <span className={styles.or}>{t('wouldYouRather.play.or')}</span>
+      <div className={styles.deck}>
+        {/* The cards still to come peek out from under the one in play. */}
+        {left > 1 && <span className={`${styles.stacked} ${styles.stacked2}`} aria-hidden="true" />}
+        {left > 0 && <span className={`${styles.stacked} ${styles.stacked1}`} aria-hidden="true" />}
+        {/* A new key deals a new card for every turn; a pick throws the old one off the table. */}
+        <div key={turn} className={styles.card}>
+          <button
+            type="button"
+            className={`${styles.half} ${styles.halfA}`}
+            onClick={() => choose('a')}
+          >
+            <span className={`${styles.option} ${sizeClass(question.a)}`}>{question.a}</span>
+          </button>
+          <div className={styles.middle}>
+            <span className={styles.or}>{t('wouldYouRather.play.or')}</span>
+          </div>
+          <button
+            type="button"
+            className={`${styles.half} ${styles.halfB}`}
+            onClick={() => choose('b')}
+          >
+            <span className={`${styles.option} ${sizeClass(question.b)}`}>{question.b}</span>
+          </button>
+        </div>
       </div>
-      <button
-        key={`b-${turn}`}
-        type="button"
-        className={`${styles.half} ${styles.halfB}`}
-        onClick={() => choose('b')}
-      >
-        <span className={`${styles.option} ${sizeClass(question.b)}`}>{question.b}</span>
-      </button>
 
       <div className={`${styles.bar} ${styles.barBottom}`}>
         <button type="button" className={styles.pill} disabled={first} onClick={onBack}>
