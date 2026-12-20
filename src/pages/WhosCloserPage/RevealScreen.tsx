@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ActionBar } from '../../components/ActionBar/ActionBar'
 import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../games/whos-closer/numberInput'
@@ -63,7 +64,7 @@ export function RevealScreen({
         </div>
       </div>
 
-      <div className={styles.footerRow}>
+      <ActionBar className={styles.revealActions}>
         {over ? (
           <Button onClick={actions.endGame}>{t('whosCloser.reveal.toWinner')}</Button>
         ) : (
@@ -74,7 +75,7 @@ export function RevealScreen({
             <Button onClick={actions.nextRound}>{t('whosCloser.reveal.continue')}</Button>
           </>
         )}
-      </div>
+      </ActionBar>
     </section>
   )
 }
