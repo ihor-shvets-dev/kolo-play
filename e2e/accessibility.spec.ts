@@ -30,6 +30,21 @@ test('home screen', async ({ page }) => {
   await expectNoViolations(page)
 })
 
+test('players and teams', async ({ page }) => {
+  await page.goto('/players')
+  await page.getByRole('button', { name: 'Колір гравця 1' }).click()
+  await expectNoViolations(page)
+  await page.getByRole('tab', { name: /Команди/ }).click()
+  await page.getByRole('button', { name: 'Розбити на команди навмання' }).click()
+  await page
+    .getByRole('region')
+    .filter({ hasText: 'Гравець 1' })
+    .getByRole('button')
+    .first()
+    .click()
+  await expectNoViolations(page)
+})
+
 test('crocodile setup, an open card and the results', async ({ page }) => {
   await page.goto('/games/crocodile')
   await expectNoViolations(page)

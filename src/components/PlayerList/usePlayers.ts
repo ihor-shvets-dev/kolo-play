@@ -1,13 +1,13 @@
-import { useSyncExternalStore } from 'react'
-import { padPlayers } from '../../players/players'
-import { clearPlayers, loadPlayers, PLAYERS_KEY, savePlayers } from '../../players/storage'
+import { useEffect, useSyncExternalStore } from 'react'
+import { colorToken, padRoster, type Roster } from '../../players/roster'
+import { loadRoster, PLAYERS_KEY, saveRoster } from '../../players/storage'
 
 /*
- * One player list for the whole app, kept in localStorage. Every screen that
- * shows it subscribes here, so a rename in one game shows up everywhere.
+ * One list of players and teams for the whole app, kept in localStorage. Every
+ * screen that shows it subscribes here, so a rename in one game shows up everywhere.
  */
 const listeners = new Set<() => void>()
-let cache: { raw: string | null; names: string[] } | null = null
+let cache: { raw: string | null; roster: Roster } | null = null
 
 function readRaw(): string | null {
   try {
@@ -17,10 +17,10 @@ function readRaw(): string | null {
   }
 }
 
-function getSnapshot(): string[] {
+function getSnapshot(): Roster {
   const raw = readRaw()
-  if (cache?.raw !== raw) cache = { raw, names: loadPlayers() }
-  return cache.names
+  if (cache?.raw !== raw) cache = { raw, roster: loadRoster() }
+  return cache.roster
 }
 
 function subscribe(listener: () => void): () => void {
@@ -33,20 +33,34 @@ function subscribe(listener: () => void): () => void {
   }
 }
 
-function setPlayers(names: readonly string[]): void {
-  savePlayers(names)
+export function setRoster(roster: Roster): void {
+  saveRoster(roster)
   listeners.forEach((listener) => listener())
 }
 
-/** Forgets every saved name, e.g. before handing the phone to another group. */
-export function forgetPlayers(): void {
-  clearPlayers()
-  listeners.forEach((listener) => listener())
-}
-
-/** The shared player list, padded to the game's minimum number of rows. */
-export function usePlayers(minPlayers: number) {
+/** The saved players and teams, with at least `minPlayers` rows. */
+export function useRoster(minPlayers = 0): Roster {
   const saved = useSyncExternalStore(subscribe, getSnapshot)
-  const names = saved.length >= minPlayers ? saved : padPlayers(saved, minPlayers)
-  return { names, setPlayers }
+  return saved.players.length >= minPlayers ? saved : padRoster(saved, minPlayers)
+}
+
+/** The shared player names, padded to the game's minimum number of rows. */
+export function usePlayers(minPlayers: number) {
+  const roster = useRoster(minPlayers)
+  return { names: roster.players.map((player) => player.name) }
+}
+
+/**
+ * Publishes each seat's picked colour as `--seat-N` on the page, so every game
+ * that colours players with `playerColor(index)` shows the colours from the list.
+ */
+export function useSeatColors(): void {
+  const { players } = useRoster()
+  const colors = players.map((player) => player.color).join(',')
+  useEffect(() => {
+    const style = document.documentElement.style
+    const seats = colors ? colors.split(',').map(Number) : []
+    seats.forEach((color, index) => style.setProperty(`--seat-${index + 1}`, colorToken(color)))
+    return () => seats.forEach((_, index) => style.removeProperty(`--seat-${index + 1}`))
+  }, [colors])
 }

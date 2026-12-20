@@ -8,22 +8,7 @@
 export const MAX_PLAYERS = 20
 export const MAX_NAME_LENGTH = 20
 
-/** A new phone starts with two empty rows: no game takes fewer. */
-export const DEFAULT_PLAYERS: readonly string[] = ['', '']
-
 export type PlayersError = 'duplicateNames' | 'tooMany'
-
-export function renamePlayer(names: readonly string[], index: number, name: string): string[] {
-  return names.map((current, i) => (i === index ? name.slice(0, MAX_NAME_LENGTH) : current))
-}
-
-export function addPlayer(names: readonly string[]): string[] {
-  return names.length < MAX_PLAYERS ? [...names, ''] : [...names]
-}
-
-export function removePlayer(names: readonly string[], index: number): string[] {
-  return names.filter((_, i) => i !== index)
-}
 
 /** Fills empty names with a default such as "Player 3". */
 export function resolveNames(
@@ -41,15 +26,9 @@ export function checkPlayers(names: readonly string[], maxPlayers: number): Play
 }
 
 /**
- * Makes sure a game gets at least its minimum number of rows. Extra rows are
- * kept: the player list belongs to the whole evening, not to one game.
+ * The colour of the player in seat `index`: the one picked in the player list
+ * (`--seat-N`, set from the saved list), else a default `--player-N` token.
  */
-export function padPlayers(names: readonly string[], minPlayers: number): string[] {
-  const padding = Math.max(0, minPlayers - names.length)
-  return [...names, ...Array.from({ length: padding }, () => '')]
-}
-
-/** Each player keeps one colour in every game, from the `--player-N` tokens. */
 export function playerColor(index: number): string {
-  return `var(--player-${(index % 12) + 1})`
+  return `var(--seat-${index + 1}, var(--player-${(index % 12) + 1}))`
 }
