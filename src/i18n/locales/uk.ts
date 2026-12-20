@@ -148,8 +148,8 @@ export const uk: Translation = {
     difficulty: 'Складність слів',
     difficulties: {
       easy: { name: 'Легкі', example: 'кіт, жаба, риба' },
-      medium: { name: 'Середні', example: 'пожежник, кухар, фотограф' },
-      hard: { name: 'Складні', example: 'привид, русалка, землетрус' },
+      medium: { name: 'Середні', example: 'кухар, пожежник' },
+      hard: { name: 'Складні', example: 'привид, русалка' },
       mix: { name: 'Мікс', example: 'усі рівні впереміш' },
     },
     levelName: {
@@ -224,7 +224,6 @@ export const uk: Translation = {
       },
     },
     options: {
-      target: 'Кількість балів для перемоги',
       teamsNote: 'Команди ходять завжди по черзі, штрафів немає.',
       rulesTitle: 'Правила',
       penalty: 'Знімати бал за найменш точну відповідь',
@@ -381,7 +380,6 @@ export const uk: Translation = {
       },
       duration: 'Тривалість раунду',
       seconds: '{{seconds}} с',
-      target: 'Бали для перемоги',
       rulesTitle: 'Правила',
       penalty: { name: 'Штраф за пропуск', note: 'Пропущене слово забирає 1 бал' },
       lastWordForAll: {
@@ -442,7 +440,6 @@ export const uk: Translation = {
     tagline: 'Відкрийте літеру й категорію. Хто першим назве слово, що підходить, отримує бал.',
     players: {},
     settings: {
-      target: 'Бали для перемоги',
       letters: 'Літери',
       letterCount: 'У грі: {{count}}',
       hardLetters: 'Складні літери',
@@ -593,10 +590,6 @@ export const uk: Translation = {
       customLabel: 'Свої слова',
       customPlaceholder: 'Бабуся, Наш кіт Мурчик, Дача…',
       customHint: 'Пишіть через кому або з нового рядка.',
-      target: {
-        fast: 'Скільки слів для перемоги',
-        yesNo: 'Скільки балів для перемоги',
-      },
       duration: 'Тривалість ходу',
       seconds: '{{seconds}} с',
       start: 'Почати гру',
