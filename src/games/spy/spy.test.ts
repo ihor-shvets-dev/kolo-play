@@ -104,6 +104,10 @@ describe('locations', () => {
     }
   })
 
+  it('offers at least 300 locations in all', () => {
+    expect(locationPool(LOCATION_CATEGORIES).length).toBeGreaterThanOrEqual(300)
+  })
+
   it('never gives two locations the same name', () => {
     for (const names of [ukLocations, enLocations]) {
       expect(findDuplicates({ all: Object.values(names) })).toEqual([])
