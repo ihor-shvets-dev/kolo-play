@@ -12,10 +12,11 @@ function memoryStorage(initial: string | null = null) {
 }
 
 describe('guess the word storage', () => {
-  it('round-trips the themes, decks and scores', () => {
+  it('round-trips the themes, target, decks and scores', () => {
     const storage = memoryStorage()
     const saved = {
       themes: ['food' as const],
+      target: 7,
       decks: { food: [{ word: 'pie', theme: 'food' as const }] },
       players: [
         { name: 'Ann', score: 2 },

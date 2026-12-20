@@ -1,3 +1,4 @@
+import { MAX_TARGET } from '../shared/target'
 import { describe, expect, it } from 'vitest'
 import { freshSave, loadWhosFirst, saveWhosFirst, type Saved } from './storage'
 import { award, defaultSettings, reveal, startGame } from './whosFirst'
@@ -38,7 +39,7 @@ describe("who's first storage", () => {
     })
     expect(loadWhosFirst(memoryStorage(raw))).toEqual({
       ...freshSave,
-      settings: { ...defaultSettings, target: 99, hardLetters: true },
+      settings: { ...defaultSettings, target: MAX_TARGET, hardLetters: true },
     })
   })
 })

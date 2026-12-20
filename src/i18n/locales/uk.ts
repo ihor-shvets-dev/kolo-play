@@ -73,6 +73,7 @@ export const uk: Translation = {
     selectedCount: 'Обрано {{selected}} з {{total}}',
     decrease: 'Менше: {{label}}',
     increase: 'Більше: {{label}}',
+    target: 'Бали для перемоги',
   },
   players: {
     lead: 'У цій грі від {{min}} до {{max}} гравців.',
@@ -512,7 +513,6 @@ export const uk: Translation = {
     },
     ownWord: {
       title: 'Своє слово',
-      hint: 'Ведучий потай вводить слово, а решта його вгадують.',
       name: 'Загадати своє слово',
     },
     pickLetter: 'Літера',

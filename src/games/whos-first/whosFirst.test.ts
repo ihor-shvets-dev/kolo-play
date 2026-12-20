@@ -4,7 +4,6 @@ import {
   award,
   categoriesIn,
   checkSetup,
-  clampTarget,
   defaultSettings,
   endEarly,
   leaders,
@@ -47,12 +46,10 @@ describe("who's first setup", () => {
     expect(lettersFor(alphabet, true)).toEqual(['A', 'B', 'C', 'Z'])
   })
 
-  it('toggles category groups and keeps the target in range', () => {
+  it('toggles category groups', () => {
     expect(toggleGroup(['geo', 'food'], 'geo')).toEqual(['food'])
     expect(toggleGroup(['food'], 'geo')).toEqual(['food', 'geo'])
     expect(categoriesIn([...GROUPS]).length).toBeGreaterThan(100)
-    expect(clampTarget(0)).toBe(1)
-    expect(clampTarget(150)).toBe(99)
   })
 })
 

@@ -66,7 +66,13 @@ function PortraitScreen({ game, round, onHost, onAward }: GameScreenProps) {
         endLabel={t('guessTheWord.players.end')}
         onEnd={game.endGame}
       />
-      <ScoreBoard label={t('ui.scores')} players={game.players} side className={styles.scores} />
+      <ScoreBoard
+        label={t('ui.scores')}
+        players={game.players}
+        target={game.target}
+        side
+        className={styles.scores}
+      />
       <div className={styles.meta}>
         <p className={styles.score} aria-live="polite">
           {t('guessTheWord.misses')} <strong>{round.wrong.length}</strong>

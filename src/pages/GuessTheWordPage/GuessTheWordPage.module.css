@@ -525,8 +525,21 @@
   }
 }
 
+/* Settings: points to win and the own word, side by side on a laptop. */
+.settingsRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 /* Desktop. */
 @media (min-width: 64rem) {
+  .settingsRow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
   /* Sheets become a centred dialog: there is no thumb at the bottom edge of a laptop. */
   .backdrop {
     align-items: center;

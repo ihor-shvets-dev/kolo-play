@@ -1,4 +1,5 @@
 import { parseScoreboard, type ScoredPlayer } from '../../players/scoring'
+import { readTarget } from '../shared/target'
 import { MIN_PLAYERS, THEMES, type Decks, type ThemeId } from './guessTheWord'
 
 const STORAGE_KEY = 'razom.guess-the-word'
@@ -9,6 +10,8 @@ const STORAGE_KEY = 'razom.guess-the-word'
  */
 export interface Saved {
   themes: ThemeId[]
+  /** Points to win. */
+  target: number
   decks: Decks
   /** Null until players are picked. */
   players: ScoredPlayer[] | null
@@ -16,7 +19,13 @@ export interface Saved {
   over: boolean
 }
 
-export const freshSave: Saved = { themes: [...THEMES], decks: {}, players: null, over: false }
+export const freshSave: Saved = {
+  themes: [...THEMES],
+  target: 10,
+  decks: {},
+  players: null,
+  over: false,
+}
 
 function isTheme(value: unknown): value is ThemeId {
   return THEMES.includes(value as ThemeId)
@@ -48,6 +57,7 @@ export function loadGuessTheWord(
       themes: Array.isArray(record.themes)
         ? THEMES.filter((theme) => (record.themes as unknown[]).includes(theme))
         : [...THEMES],
+      target: readTarget(record.target, freshSave.target),
       decks,
       players,
       over: players !== null && record.over === true,

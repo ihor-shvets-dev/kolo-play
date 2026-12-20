@@ -1,10 +1,10 @@
+import { readTarget } from '../shared/target'
 import {
   defaultSettings,
   DURATIONS,
   isDifficulty,
   MAX_TEAMS,
   MIN_TEAMS,
-  TARGETS,
   type Game,
   type Settings,
   type Team,
@@ -104,9 +104,7 @@ function parseSettings(value: unknown): Settings {
   if (DURATIONS.includes(value.duration as (typeof DURATIONS)[number])) {
     settings.duration = value.duration as number
   }
-  if (TARGETS.includes(value.target as (typeof TARGETS)[number])) {
-    settings.target = value.target as number
-  }
+  settings.target = readTarget(value.target, settings.target)
   if (typeof value.penalty === 'boolean') settings.penalty = value.penalty
   if (typeof value.lastWordForAll === 'boolean') settings.lastWordForAll = value.lastWordForAll
   return settings

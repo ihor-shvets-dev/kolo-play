@@ -1,6 +1,6 @@
+import { clampTarget } from '../shared/target'
 import { CATEGORIES, QUESTION_BANK, type QuestionId } from './questions/bank'
 import {
-  clampTarget,
   defaultSettings,
   MIN_PLAYERS,
   type CategoryChoice,

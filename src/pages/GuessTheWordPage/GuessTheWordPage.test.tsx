@@ -39,6 +39,9 @@ describe('GuessTheWordPage', () => {
   it('deals a word from a category', async () => {
     const { user } = await openMenu()
 
+    // A phone shows the categories as a step of their own.
+    expect(screen.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
     await user.click(screen.getByRole('button', { name: /Тварини/ }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
@@ -104,6 +107,23 @@ describe('GuessTheWordPage', () => {
     // No word on the table yet, so back goes to the players.
     await user.click(screen.getByRole('button', { name: 'Назад' }))
     expect(screen.getByRole('heading', { name: 'Хто грає?' })).toBeInTheDocument()
+  })
+
+  it('ends on the winner once someone reaches the points to win', async () => {
+    const { user } = await openMenu()
+    await user.click(screen.getByRole('button', { name: 'Менше: Бали для перемоги' }))
+    expect(screen.getByText('9')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '5' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
+
+    for (let word = 0; word < 5; word++) {
+      await user.click(screen.getByRole('button', { name: 'Ведучому' }))
+      await user.click(screen.getByRole('button', { name: 'Закрити' }))
+      await user.click(screen.getByRole('button', { name: 'Вгадали' }))
+      await user.click(screen.getByRole('button', { name: /Петро/ }))
+    }
+    expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
   })
 
   it('rejects own words that are too short or have other characters', async () => {

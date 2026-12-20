@@ -24,6 +24,7 @@ describe('crocodile storage', () => {
       mode: 'players' as const,
       phase: 'play' as const,
       difficulty: 'mix' as const,
+      target: 15,
       players,
       actor: 2,
     }

@@ -3,12 +3,12 @@ import { expect, test } from '@playwright/test'
 test('guess the word: the host hides a word, a player guesses it and wins', async ({ page }) => {
   await page.goto('/games/guess-the-word')
 
-  // Players come from the shared list, then the categories step.
+  // Players come from the shared list, then the game settings.
   await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('textbox', { name: 'Ім’я гравця 1' }).fill('Оля')
   await page.getByRole('textbox', { name: 'Ім’я гравця 2' }).fill('Петро')
   await page.getByRole('button', { name: 'Далі' }).click()
-  await expect(page.getByRole('region', { name: 'Категорії' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeVisible()
 
   // The host types a secret word.
   await page.getByRole('button', { name: /Загадати своє слово/ }).click()

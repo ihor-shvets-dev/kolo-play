@@ -74,6 +74,7 @@ export const en = {
     selectedCount: '{{selected}} of {{total}} selected',
     decrease: 'Less: {{label}}',
     increase: 'More: {{label}}',
+    target: 'Points to win',
   },
   players: {
     lead: 'This game takes {{min}} to {{max}} players.',
@@ -511,7 +512,6 @@ export const en = {
     },
     ownWord: {
       title: 'Your own word',
-      hint: 'The host types a word in secret, everyone else guesses it.',
       name: 'Make up a word',
     },
     pickLetter: 'Letter',
