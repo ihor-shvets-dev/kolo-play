@@ -12,7 +12,7 @@ export const en = {
   },
   home: {
     heroTitle: 'Quality time together',
-    heroSubtitle: 'Games for family and friends. One phone goes around, everyone joins in.',
+    heroSubtitle: 'Games for family and friends.',
     devices: {
       phone: 'Best on a phone',
       any: 'Phone or computer',
