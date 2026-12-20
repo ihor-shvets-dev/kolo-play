@@ -38,6 +38,9 @@ npm run build        # production build with service worker
   URL slugs (`/games/whos-closer`) and translation keys (`games.whos-closer.name`).
 - Files under `src/games/`, `src/layout/` and `src/i18n/locales/` stay free of React, the DOM
   and npm imports, so game rules are plain TypeScript that is easy to test and reuse.
+- `src/updates/` registers the service worker and reloads into a new release on the home
+  screen or from Settings › About, never mid-game. Settings shows the `package.json`
+  version plus the build's commit; bump the version for notable releases.
 - `src/i18n/` holds i18next setup. `locales/en.ts` is the source of truth for keys; other
   locales are typed as `Translation`, so a missing key is a compile error.
 

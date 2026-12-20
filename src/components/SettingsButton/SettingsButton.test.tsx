@@ -47,6 +47,13 @@ describe('Settings', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('shows the version and a way to check for updates', async () => {
+    const { dialog } = await openSettings()
+
+    expect(within(dialog).getByText(/^Версія \d+\.\d+\.\d+ · \w+ · /)).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Перевірити оновлення' })).toBeEnabled()
+  })
+
   it('closes with its close button', async () => {
     const { user, dialog } = await openSettings()
 

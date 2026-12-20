@@ -754,6 +754,18 @@ export const en = {
       none: 'No names saved yet',
       edit: 'Edit players and teams',
     },
+    about: {
+      title: 'About the app',
+      version: 'Version {{version}} · {{commit}} · {{date}}',
+      check: 'Check for updates',
+      update: 'Update now',
+      status: {
+        checking: 'Checking…',
+        latest: 'You have the latest version',
+        ready: 'A new version is ready',
+        failed: 'Couldn’t check. Are you online?',
+      },
+    },
   },
   language: {
     uk: 'Українська',
