@@ -5,8 +5,10 @@
   max-width: var(--page-max-width);
   min-height: 100dvh;
   margin: 0 auto;
-  padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right))
-    max(var(--space-6), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  --gutter-left: max(var(--space-4), env(safe-area-inset-left));
+  --gutter-right: max(var(--space-4), env(safe-area-inset-right));
+  padding: env(safe-area-inset-top) var(--gutter-right)
+    max(var(--space-6), env(safe-area-inset-bottom)) var(--gutter-left);
 }
 
 .main {
@@ -26,10 +28,18 @@
     padding-bottom: 0;
   }
 
+  /*
+   * The scroll area reaches the screen edges, with the side margins as padding inside it.
+   * Anything that bleeds into the margins (the buttons' fade, a glow) then stays inside the
+   * scroll area: it isn't cut off in a visible box, and the screen never scrolls sideways.
+   */
   .main {
     min-height: 0;
+    margin-inline: calc(-1 * var(--gutter-left)) calc(-1 * var(--gutter-right));
+    padding-inline: var(--gutter-left) var(--gutter-right);
     /* Room under the last block, inside the scroll area, so the sticky buttons can settle. */
     padding-bottom: var(--screen-bottom);
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: none;
   }

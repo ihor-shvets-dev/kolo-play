@@ -6,27 +6,9 @@
 }
 
 .hero {
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-/* The app icon's three overlapping circles, as soft light behind the headline. */
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: -3rem -1rem -2rem -2rem;
-  z-index: -1;
-  max-width: 34rem;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 22% 38%, var(--color-accent), transparent 32%),
-    radial-gradient(circle at 42% 62%, var(--color-ember), transparent 32%),
-    radial-gradient(circle at 62% 40%, var(--color-pink), transparent 32%);
-  opacity: 0.3;
-  filter: blur(40px);
 }
 
 .title {
