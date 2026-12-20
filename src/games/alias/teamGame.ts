@@ -14,6 +14,8 @@ export interface TeamGame {
   storageKey: string
   words: Readonly<Record<Language, WordList>>
   text: {
+    /** Under the team's name before a round, with {{name}}: who explains this time. */
+    explainer: 'alias.ready.explainer' | 'crocodile.actor'
     /** Above the team's name before a round: "Explaining now". */
     turn: 'alias.ready.explaining' | 'crocodile.teams.turn'
     /** Next to that team in the table. */
@@ -31,6 +33,7 @@ export const ALIAS: TeamGame = {
   storageKey: ALIAS_STORAGE_KEY,
   words: ALIAS_WORDS,
   text: {
+    explainer: 'alias.ready.explainer',
     turn: 'alias.ready.explaining',
     turnTag: 'alias.ready.explainingTag',
     turnTeam: 'alias.play.explainingTeam',
@@ -44,6 +47,7 @@ export const CROCODILE_TEAMS: TeamGame = {
   storageKey: 'razom.crocodile-teams',
   words: CROCODILE_WORDS,
   text: {
+    explainer: 'crocodile.actor',
     turn: 'crocodile.teams.turn',
     turnTag: 'crocodile.teams.turnTag',
     turnTeam: 'crocodile.teams.turnTeam',

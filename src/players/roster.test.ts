@@ -12,6 +12,7 @@ import {
   removePlayer,
   renamePlayer,
   splitIntoTeams,
+  teamLineups,
   type Roster,
 } from './roster'
 
@@ -87,5 +88,28 @@ describe('roster', () => {
   it('sees new players without a team on the bench', () => {
     const roster = addPlayer(splitIntoTeams(table(4), 2, NAMES, () => 0))
     expect(benchedPlayers(roster).map((player) => player.id)).toEqual([5])
+  })
+
+  it('lists each team with its players’ names for a team game', () => {
+    const roster: Roster = {
+      players: [
+        { id: 1, name: 'Ann', color: 0 },
+        { id: 2, name: '', color: 1 },
+      ],
+      teams: [
+        { name: '', color: 3, members: [2] },
+        { name: 'Owls', color: 4, members: [1] },
+      ],
+    }
+    expect(
+      teamLineups(
+        roster,
+        (n) => `Team ${n}`,
+        (n) => `Player ${n}`,
+      ),
+    ).toEqual([
+      { name: 'Team 1', color: 3, members: ['Player 2'] },
+      { name: 'Owls', color: 4, members: ['Ann'] },
+    ])
   })
 })

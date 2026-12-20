@@ -1,6 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { Button } from '../../components/Button/Button'
+import { useRoster } from '../../components/PlayerList/usePlayers'
+import { hasTeams } from '../../players/roster'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { Icon } from '../../components/Icon/Icon'
 import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
@@ -94,9 +97,19 @@ export function AliasIntro() {
 function TeamsStep({ alias }: { alias: Alias }) {
   const { t } = useTranslation()
   const { teams } = alias
+  const roster = useRoster()
 
   return (
     <>
+      {hasTeams(roster) ? (
+        <Button variant="secondary" onClick={() => alias.takeSavedTeams(roster)}>
+          {t('alias.teams.fromPlayers', { count: roster.teams.length })}
+        </Button>
+      ) : (
+        <Link className={styles.playersLink} to="/players?tab=teams">
+          {t('alias.teams.splitPlayers')}
+        </Link>
+      )}
       <ul className={styles.teamList}>
         {teams.map((team, index) => {
           const number = index + 1
@@ -116,6 +129,9 @@ function TeamsStep({ alias }: { alias: Alias }) {
                 aria-label={t('alias.teams.label', { number })}
                 onChange={(event) => alias.renameTeam(index, event.target.value)}
               />
+              {team.members && team.members.length > 0 && (
+                <p className={styles.members}>{team.members.join(', ')}</p>
+              )}
               <button
                 type="button"
                 className={styles.miniButton}

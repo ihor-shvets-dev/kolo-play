@@ -164,3 +164,20 @@ export function clearTeams(roster: Roster): Roster {
 export function hasTeams(roster: Roster): boolean {
   return roster.teams.length >= MIN_TEAMS && roster.teams.every((team) => team.members.length > 0)
 }
+
+/** The teams with their players' names, for a team game. Blank names get defaults. */
+export function teamLineups(
+  roster: Roster,
+  teamName: (number: number) => string,
+  playerName: (number: number) => string,
+): { name: string; color: number; members: string[] }[] {
+  const seats = new Map(roster.players.map((player, index) => [player.id, { player, index }]))
+  return roster.teams.map((team, index) => ({
+    name: team.name.trim() || teamName(index + 1),
+    color: team.color,
+    members: team.members.flatMap((id) => {
+      const seat = seats.get(id)
+      return seat ? [seat.player.name.trim() || playerName(seat.index + 1)] : []
+    }),
+  }))
+}

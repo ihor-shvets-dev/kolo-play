@@ -4,6 +4,7 @@ import {
   applyRound,
   defaultSettings,
   endRound,
+  explainer,
   freeColor,
   leaders,
   pickTeamName,
@@ -60,6 +61,19 @@ describe('alias setup', () => {
     expect(game.teams.map((team) => team.name)).toEqual(['Owls', 'Team 2'])
     expect(game.teams.every((team) => team.score === 0)).toBe(true)
     expect(game).toMatchObject({ turn: 0, round: 1, over: false, tiedAt: null })
+  })
+
+  it('rotates who explains inside a team, one player per circle', () => {
+    const teams = [
+      { name: 'Owls', color: 0, members: ['Ann', 'Bo'] },
+      { name: 'Foxes', color: 1, members: ['Cy'] },
+    ]
+    const game = startGame(teams, defaultSettings, (n) => `Team ${n}`)
+    expect(explainer(game)).toBe('Ann')
+    expect(explainer({ ...game, round: 2 })).toBe('Bo')
+    expect(explainer({ ...game, round: 3 })).toBe('Ann')
+    expect(explainer({ ...game, turn: 1, round: 2 })).toBe('Cy')
+    expect(explainer(newGame())).toBeNull()
   })
 
   it('suggests a team name nobody has yet, or a numbered one', () => {

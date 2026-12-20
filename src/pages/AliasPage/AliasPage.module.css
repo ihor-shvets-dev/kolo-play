@@ -161,6 +161,35 @@
   background: var(--color-surface);
 }
 
+/* The team's players, from the players screen: a line under the name. */
+.teamRow:has(.members) {
+  flex-wrap: wrap;
+}
+
+.members {
+  order: 1;
+  flex-basis: 100%;
+  margin: 0 0 var(--space-2) calc(0.875rem + var(--space-2));
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.playersLink {
+  display: grid;
+  place-items: center;
+  min-height: var(--tap-target);
+  border-radius: var(--radius-lg);
+  color: var(--color-accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.explainer {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
 .teamRow:focus-within {
   border-color: var(--color-accent);
 }
