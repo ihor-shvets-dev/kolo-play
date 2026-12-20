@@ -6,6 +6,7 @@ import {
   checkSetup,
   dealDeck,
   fastTurn,
+  finishedLap,
   isOver,
   markUsed,
   rematch,
@@ -36,6 +37,7 @@ export type Screen =
   | { name: 'stage'; deck: string[] }
   | { name: 'fastResult'; answers: Answer[] }
   | { name: 'yesNoResult'; word: string; guessed: boolean; ms: number }
+  | { name: 'round' }
   | { name: 'results' }
 
 /** How a yes-or-no turn ended: its word, and any words the others swapped away first. */
@@ -68,7 +70,9 @@ export function useWhoAmI() {
     step === 'players' ? checkPlayers(names, MAX_PLAYERS) : checkSetup(settings, lists)
 
   const start = () => {
-    setMatch(startMatch(names, settings.mode, settings.targets[settings.mode]))
+    setMatch(
+      startMatch(names, settings.mode, settings.targets[settings.mode], settings.shuffleOrder),
+    )
     setScreen({ name: 'turn' })
   }
 
@@ -92,7 +96,9 @@ export function useWhoAmI() {
 
   const finishYesNo = useCallback(({ word, guessed, ms, skipped }: YesNoResult) => {
     setUsed((words) => markUsed(words, [...skipped, word]))
-    setMatch((current) => current && addTurn(current, { guessed: guessed ? 1 : 0, ms }))
+    setMatch(
+      (current) => current && addTurn(current, { guessed: guessed ? 1 : 0, ms, words: [word] }),
+    )
     setScreen({ name: 'yesNoResult', word, guessed, ms })
   }, [])
 
@@ -120,8 +126,10 @@ export function useWhoAmI() {
     finishFast,
     finishYesNo,
     fixAnswer,
-    /** After a turn's result: the next guesser, or the winner once the game is over. */
-    next: () => setScreen(match && isOver(match) ? { name: 'results' } : { name: 'turn' }),
+    /** After a turn's result: the round's results once everyone has guessed, else the next guesser. */
+    next: () => setScreen(match && finishedLap(match) ? { name: 'round' } : { name: 'turn' }),
+    /** After the round's results: the next round, or the winner once the game is over. */
+    nextRound: () => setScreen(match && isOver(match) ? { name: 'results' } : { name: 'turn' }),
     resume: () => setScreen({ name: 'turn' }),
     quitTurn: () => setScreen({ name: 'turn' }),
     endGame: () => setScreen({ name: 'results' }),

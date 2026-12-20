@@ -48,13 +48,33 @@
   line-height: 1.1;
 }
 
-.lapPoint {
-  display: block;
+/* Round results: who got which word, the points, and the game's score above. */
+.roundMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.roundTitle {
+  font-size: var(--text-xl);
+  font-weight: 900;
+}
+
+.banner {
   padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--color-accent);
   border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-weight: 800;
   text-align: center;
+}
+
+.roundActions {
+  flex-direction: row;
+}
+
+.roundActions > * {
+  flex: 1;
 }
 
 .ghost {
@@ -436,7 +456,8 @@
   }
 
   /* Between turns: whose turn it is in the middle, the scores on the right. */
-  .screen:has(> .turnMain) {
+  .screen:has(> .turnMain),
+  .screen:has(> .roundMain) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem);
     grid-template-rows: auto 1fr;
@@ -445,7 +466,8 @@
     padding-top: var(--space-4);
   }
 
-  .screen:has(> .turnMain) > :first-child {
+  .screen:has(> .turnMain) > :first-child,
+  .screen:has(> .roundMain) > :first-child {
     grid-column: 1 / -1;
   }
 
@@ -477,6 +499,29 @@
   .turnActions {
     width: 100%;
     max-width: 24rem;
+  }
+
+  .screen:has(> .roundMain) {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .roundMain {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+
+  .screen > .roundActions {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+    position: sticky;
+    padding-bottom: var(--space-4);
   }
 
   /* Round result: the big number on the left, the words and the next step beside it. */

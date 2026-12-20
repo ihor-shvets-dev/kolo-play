@@ -1,5 +1,6 @@
 import { HomeScreen } from './HomeScreen'
 import { FastResultScreen, WinnerScreen, YesNoResultScreen } from './ResultScreens'
+import { RoundScreen } from './RoundScreen'
 import { SetupScreen } from './SetupScreen'
 import { StageScreen } from './StageScreen'
 import { TurnScreen } from './TurnScreen'
@@ -43,6 +44,8 @@ export function WhoAmIPage() {
           ms={screen.ms}
         />
       )
+    case 'round':
+      return <RoundScreen game={game} match={match} />
     case 'results':
       return <WinnerScreen game={game} match={match} />
     default:

@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { toSecondSettingsStep } from './steps.ts'
 
-test('who am I: take timed turns, fix an answer and see the winner', async ({ page }) => {
+test('who am I: take timed turns, fix an answer, see the round and the winner', async ({
+  page,
+}) => {
   await page.goto('/games/who-am-i')
   await expect(page.getByRole('heading', { level: 1, name: 'Хто я?' })).toBeVisible()
 
@@ -47,7 +49,17 @@ test('who am I: take timed turns, fix an answer and see the winner', async ({ pa
     `${first}2`,
   )
 
-  // Ending early still names the leader.
-  await page.getByRole('button', { name: 'Завершити гру' }).click()
+  // The second player's turn ends the round: everyone's words and points, then the game's score.
+  await page.getByRole('button', { name: 'Почати хід' }).click()
+  await expect(guessed).toBeEnabled({ timeout: 5000 })
+  await page.getByRole('button', { name: 'Завершити хід' }).click()
+  await page.getByRole('button', { name: 'Результати раунду' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Результати раунду' })).toBeVisible()
+  await expect(
+    page.getByRole('list', { name: 'Результати раунду' }).getByRole('listitem'),
+  ).toHaveCount(2)
+
+  // Ending the game names the leader.
+  await page.getByRole('button', { name: 'Завершити', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: first })).toBeVisible()
 })

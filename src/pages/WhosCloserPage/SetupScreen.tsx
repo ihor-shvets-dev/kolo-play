@@ -233,12 +233,8 @@ function OptionsColumn({ game }: { game: WhosCloser }) {
       ) : (
         <SettingsSection title={t('whosCloser.options.rulesTitle')}>
           <Toggle
-            label={t('whosCloser.options.shuffle')}
-            note={
-              settings.shuffleOrder
-                ? t('whosCloser.options.shuffleOn')
-                : t('whosCloser.options.shuffleOff')
-            }
+            label={t('ui.shuffle.label')}
+            note={settings.shuffleOrder ? t('ui.shuffle.on') : t('ui.shuffle.off')}
             checked={settings.shuffleOrder}
             onChange={(shuffleOrder) => game.updateSettings({ shuffleOrder })}
           />
