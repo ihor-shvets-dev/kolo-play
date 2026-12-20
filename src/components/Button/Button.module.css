@@ -40,8 +40,6 @@
   --button-bg: var(--gradient-accent);
   --button-fg: var(--color-on-accent);
   --button-shadow: var(--glow-accent);
-  /* A softer light under it when it floats at the bottom of the screen (see ActionBar). */
-  --button-glow: var(--color-accent);
 }
 
 :where(.secondary) {
