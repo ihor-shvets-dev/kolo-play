@@ -357,6 +357,8 @@ export const uk: Translation = {
       title: 'Команди',
       label: 'Назва команди {{number}}',
       placeholder: 'Команда {{number}}',
+      fromPlayers: 'Взяти наші команди ({{count}})',
+      splitPlayers: 'Розбити гравців на команди',
       random: 'Випадкова назва для команди {{number}}',
       remove: 'Видалити команду {{number}}',
       add: 'Додати команду',
@@ -385,6 +387,7 @@ export const uk: Translation = {
     ready: {
       round: 'Раунд {{round}}',
       explaining: 'Пояснює команда',
+      explainer: 'Пояснює: {{name}}',
       summary: 'Раунд {{seconds}} секунд · Слова: {{difficulty}} · Гра до {{target}}',
       tie: 'Нічия з рахунком {{points}}, тож граємо ще одне коло.',
       explainingTag: 'пояснює',

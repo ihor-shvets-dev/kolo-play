@@ -23,6 +23,7 @@ import { loadAlias, saveAlias, type Saved, type SetupStep } from '../../games/al
 import { TEAM_NAMES } from '../../games/alias/teamNames'
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../../i18n/language'
 import { ALIAS, type TeamGame } from '../../games/alias/teamGame'
+import { teamLineups, type Roster } from '../../players/roster'
 
 /**
  * Connects the pure Alias rules to React state, the UI language and local
@@ -86,6 +87,14 @@ export function useAlias(config: TeamGame = ALIAS) {
       const name = pickTeamName(saved.teams, teamNames, defaultName)
       setTeams([...saved.teams, { name, color: freeColor(saved.teams) }])
     },
+    /** Plays with the teams from the players screen, names and players included. */
+    takeSavedTeams: (roster: Roster) =>
+      setTeams(
+        teamLineups(roster, defaultName, (number) => t('players.placeholder', { number })).slice(
+          0,
+          MAX_TEAMS,
+        ),
+      ),
     removeTeam: (index: number) => {
       if (saved.teams.length <= MIN_TEAMS) return
       setTeams(saved.teams.filter((_, i) => i !== index))
@@ -119,7 +128,9 @@ export function useAlias(config: TeamGame = ALIAS) {
     /** Leaves the finished game for setup, keeping its teams and the words already played. */
     backToSetup: () =>
       update({
-        teams: game ? game.teams.map(({ name, color }) => ({ name, color })) : saved.teams,
+        teams: game
+          ? game.teams.map(({ name, color, members }) => ({ name, color, members }))
+          : saved.teams,
         used: game?.used ?? saved.used,
         step: 'home',
         game: null,

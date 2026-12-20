@@ -9,13 +9,14 @@ import {
   type Settings,
   type Team,
 } from './alias'
+import { COLOR_COUNT } from '../../players/roster'
 
 /** Alias's key. Crocodile's team mode plays the same rounds and saves under its own key. */
 export const ALIAS_STORAGE_KEY = 'razom.alias'
 
 export type SetupStep = 'home' | 'teams' | 'settings'
 
-export type TeamDraft = Pick<Team, 'name' | 'color'>
+export type TeamDraft = Pick<Team, 'name' | 'color' | 'members'>
 
 /**
  * What survives a reload: the setup, the game between rounds and the words
@@ -75,15 +76,22 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string')
 }
 
+/** Any of the player colours: teams taken from the player list can use all of them. */
 function isColor(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < MAX_TEAMS
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < COLOR_COUNT
 }
 
 function parseTeams(value: unknown): TeamDraft[] | null {
   if (!Array.isArray(value) || value.length < MIN_TEAMS || value.length > MAX_TEAMS) return null
   const teams = value.flatMap((team: unknown) =>
     isRecord(team) && typeof team.name === 'string' && isColor(team.color)
-      ? [{ name: team.name, color: team.color }]
+      ? [
+          {
+            name: team.name,
+            color: team.color,
+            ...(isStringArray(team.members) && { members: team.members }),
+          },
+        ]
       : [],
   )
   return teams.length === value.length ? teams : null

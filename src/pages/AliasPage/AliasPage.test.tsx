@@ -44,6 +44,43 @@ describe('AliasPage', () => {
     expect(screen.getByText('Максимум — 6 команд.')).toBeInTheDocument()
   })
 
+  it('plays with the teams from the players screen, rotating who explains', async () => {
+    localStorage.setItem(
+      'razom.players',
+      JSON.stringify({
+        players: [
+          { id: 1, name: 'Оля', color: 0 },
+          { id: 2, name: 'Тарас', color: 1 },
+          { id: 3, name: 'Іра', color: 2 },
+        ],
+        teams: [
+          { name: 'Сови', color: 5, members: [1, 3] },
+          { name: 'Лиси', color: 6, members: [2] },
+        ],
+      }),
+    )
+    const { user } = await setUpGame()
+    await user.click(screen.getByRole('button', { name: 'Назад' }))
+    await user.click(screen.getByRole('button', { name: 'Взяти наші команди (2)' }))
+
+    expect(screen.getByRole('textbox', { name: 'Назва команди 1' })).toHaveValue('Сови')
+    expect(screen.getByText('Оля, Іра')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
+    expect(screen.getByText('Пояснює: Оля')).toBeInTheDocument()
+  })
+
+  it('offers to split the players into teams when there are none', async () => {
+    const { user } = await setUpGame()
+    await user.click(screen.getByRole('button', { name: 'Назад' }))
+    expect(screen.getByRole('link', { name: 'Розбити гравців на команди' })).toHaveAttribute(
+      'href',
+      '/players?tab=teams',
+    )
+  })
+
   it('plays a round: swipe words, fix one in review, and score it', async () => {
     const { user } = await setUpGame()
     await user.click(screen.getByRole('button', { name: 'Далі' }))

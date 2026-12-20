@@ -356,6 +356,8 @@ export const en = {
       title: 'Teams',
       label: 'Team {{number}} name',
       placeholder: 'Team {{number}}',
+      fromPlayers: 'Use our teams ({{count}})',
+      splitPlayers: 'Split the players into teams',
       random: 'Random name for team {{number}}',
       remove: 'Remove team {{number}}',
       add: 'Add a team',
@@ -384,6 +386,7 @@ export const en = {
     ready: {
       round: 'Round {{round}}',
       explaining: 'Explaining now',
+      explainer: 'Explains: {{name}}',
       summary: '{{seconds}} seconds a round · {{difficulty}} words · Play to {{target}}',
       tie: 'A tie at {{points}}, so one more circle.',
       explainingTag: 'explaining',
