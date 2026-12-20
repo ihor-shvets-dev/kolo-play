@@ -90,12 +90,15 @@ export function useGuessTheWord() {
       setRound(null)
       setMenuOpen(true)
     },
-    playAgain: () =>
+    /** Same players and settings, scores back to zero, and straight to the first word. */
+    playAgain: () => {
       setSaved((current) => ({
         ...current,
         players: current.players && newScoreboard(current.players.map((player) => player.name)),
         over: false,
-      })),
+      }))
+      play()
+    },
     changePlayers: () => {
       setSaved((current) => ({ ...current, players: null, over: false }))
       setRound(null)

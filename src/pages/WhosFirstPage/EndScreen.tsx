@@ -18,9 +18,9 @@ export function EndScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFirs
         note={note}
         actions={
           <>
-            <Button onClick={whosFirst.rematch}>{t('whosFirst.end.rematch')}</Button>
+            <Button onClick={whosFirst.rematch}>{t('ui.playAgain')}</Button>
             <Button variant="secondary" onClick={whosFirst.newGame}>
-              {t('whosFirst.end.newGame')}
+              {t('ui.changeSettings')}
             </Button>
             <button
               type="button"

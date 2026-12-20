@@ -101,11 +101,13 @@ describe('GuessTheWordPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Ще раз із тими ж гравцями' }))
-    expect(screen.getByRole('button', { name: /Тварини/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Грати ще раз' }))
+    expect(screen.getByText(/Категорія:/)).toBeInTheDocument()
+    expect(scores()).toEqual(['Оля0', 'Петро0'])
 
-    // No word on the table yet, so back goes to the players.
-    await user.click(screen.getByRole('button', { name: 'Назад' }))
+    // Changing the settings starts a new game from its first step, the players.
+    await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
+    await user.click(screen.getByRole('button', { name: 'Змінити налаштування' }))
     expect(screen.getByRole('heading', { name: 'Хто грає?' })).toBeInTheDocument()
   })
 

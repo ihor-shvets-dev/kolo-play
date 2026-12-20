@@ -74,6 +74,8 @@ export const uk: Translation = {
     decrease: 'Менше: {{label}}',
     increase: 'Більше: {{label}}',
     target: 'Бали для перемоги',
+    playAgain: 'Грати ще раз',
+    changeSettings: 'Змінити налаштування',
     rules: 'Правила',
     shuffle: {
       label: 'Перемішувати щораунду',
@@ -165,7 +167,7 @@ export const uk: Translation = {
       wordLabel: 'Слово: {{word}}',
     },
     teams: {
-      turn: 'Зараз показує',
+      turn: 'Показує команда',
       turnTag: 'показує',
       turnTeam: 'Показує команда «{{team}}»',
       lastWordForAll:
@@ -180,8 +182,6 @@ export const uk: Translation = {
     whoGuessed: 'Хто вгадав?',
     end: {
       button: 'Завершити гру',
-      playAgain: 'Ще раз із тими ж гравцями',
-      changePlayers: 'Змінити гравців',
     },
   },
   whosCloser: {
@@ -291,10 +291,7 @@ export const uk: Translation = {
       continue: 'Продовжити',
       toWinner: '🏆 До переможця',
     },
-    end: {
-      playAgain: 'Ще раз із тими ж гравцями',
-      changeSettings: 'Змінити налаштування',
-    },
+    end: {},
     confirmEnd: {
       title: 'Завершити гру?',
       afterRound: 'Переможе той, у кого зараз найбільше балів.',
@@ -351,8 +348,6 @@ export const uk: Translation = {
       location: 'Локація',
       spyIs: 'Шпигун: {{players}}',
       spiesAre: 'Шпигуни: {{players}}',
-      again: 'Нова роздача',
-      settings: 'Змінити налаштування',
     },
   },
   alias: {
@@ -432,8 +427,6 @@ export const uk: Translation = {
       drawSummary: 'У кожної команди по {{points}}.',
       noPoints: 'Жодна команда не набрала балів.',
       winnerTag: 'переможець',
-      playAgain: 'Грати ще раз',
-      changeSettings: 'Змінити налаштування',
     },
   },
   whosFirst: {
@@ -494,8 +487,6 @@ export const uk: Translation = {
       confirm: 'Завершити',
     },
     end: {
-      rematch: 'Реванш — ті самі гравці',
-      newGame: 'Нова гра',
       backToGame: 'Повернутися до гри',
       undoLast: 'Скасувати останній бал',
     },
@@ -508,8 +499,6 @@ export const uk: Translation = {
       start: 'Почати гру',
       whoGuessed: 'Хто вгадав?',
       end: 'Завершити гру',
-      playAgain: 'Ще раз із тими ж гравцями',
-      change: 'Змінити гравців',
     },
     ownWord: {
       title: 'Своє слово',
@@ -646,10 +635,6 @@ export const uk: Translation = {
       continue: 'Продовжити',
       toWinner: '🏆 До переможця',
     },
-    results: {
-      playAgain: 'Грати ще',
-      back: 'Назад у меню',
-    },
   },
   wouldYouRather: {
     titleTop: 'Те',
@@ -698,8 +683,6 @@ export const uk: Translation = {
       closest: 'Найближче: {{names}} · {{percent}}%',
       furthest: 'Найдалі: {{names}} · {{percent}}%',
       empty: 'Цього разу ніхто не відповів на жодне питання.',
-      again: 'Грати ще',
-      menu: 'Налаштування гри',
     },
   },
   keyboard: {

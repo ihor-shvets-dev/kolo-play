@@ -46,9 +46,9 @@ export function DoneScreen({ game, onAgain, onMenu }: DoneScreenProps) {
       width="wide"
       footer={
         <div className={styles.actions}>
-          <Button onClick={onAgain}>{t('wouldYouRather.done.again')}</Button>
+          <Button onClick={onAgain}>{t('ui.playAgain')}</Button>
           <Button variant="secondary" onClick={onMenu}>
-            {t('wouldYouRather.done.menu')}
+            {t('ui.changeSettings')}
           </Button>
         </div>
       }

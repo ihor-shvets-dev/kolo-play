@@ -64,10 +64,10 @@ export function SetupScreen({ game, step, onStep }: SetupScreenProps) {
 /** The winner and the final table. */
 export function ResultsScreen({
   game,
-  onChangePlayers,
+  onChangeSettings,
 }: {
   game: GuessTheWord
-  onChangePlayers: () => void
+  onChangeSettings: () => void
 }) {
   const { t } = useTranslation()
   return (
@@ -76,9 +76,9 @@ export function ResultsScreen({
         players={game.players}
         actions={
           <>
-            <Button onClick={game.playAgain}>{t('guessTheWord.players.playAgain')}</Button>
-            <Button variant="secondary" onClick={onChangePlayers}>
-              {t('guessTheWord.players.change')}
+            <Button onClick={game.playAgain}>{t('ui.playAgain')}</Button>
+            <Button variant="secondary" onClick={onChangeSettings}>
+              {t('ui.changeSettings')}
             </Button>
           </>
         }

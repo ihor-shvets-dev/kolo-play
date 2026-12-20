@@ -40,5 +40,5 @@ test("who's closer: play a round with two players and finish the game", async ({
   const dialog = page.getByRole('alertdialog', { name: 'Завершити гру?' })
   await dialog.getByRole('button', { name: 'Завершити' }).click()
   await expect(page.getByRole('heading', { name: 'Підсумкова таблиця' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Ще раз із тими ж гравцями' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Грати ще раз' })).toBeVisible()
 })

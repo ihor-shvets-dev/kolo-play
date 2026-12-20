@@ -29,8 +29,9 @@ export function WouldYouRatherPage() {
 
   const start = () =>
     setGame(startGame(bank, settings.categories, names, settings.rounds, settings.shuffleOrder))
-  const toMenu = () => {
-    setStep('settings')
+  /** Leaving a game goes back to the settings; after one, a new game starts from its first step. */
+  const toMenu = (to: MenuStep = 'settings') => {
+    setStep(to)
     setGame(null)
   }
 
@@ -47,6 +48,7 @@ export function WouldYouRatherPage() {
       />
     )
   }
-  if (isOver(game)) return <DoneScreen game={game} onAgain={start} onMenu={toMenu} />
-  return <PlayScreen game={game} onChange={setGame} onExit={toMenu} />
+  if (isOver(game))
+    return <DoneScreen game={game} onAgain={start} onMenu={() => toMenu('players')} />
+  return <PlayScreen game={game} onChange={setGame} onExit={() => toMenu()} />
 }

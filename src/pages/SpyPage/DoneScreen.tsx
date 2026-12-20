@@ -79,10 +79,10 @@ export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps
           </button>
         )}
 
-        <Button onClick={onAgain}>{t('spy.done.again')}</Button>
-        <button type="button" className={styles.ghost} onClick={onSettings}>
-          {t('spy.done.settings')}
-        </button>
+        <Button onClick={onAgain}>{t('ui.playAgain')}</Button>
+        <Button variant="secondary" onClick={onSettings}>
+          {t('ui.changeSettings')}
+        </Button>
       </div>
     </section>
   )
