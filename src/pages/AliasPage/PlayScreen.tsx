@@ -30,7 +30,7 @@ interface Drag {
   velocity: number
 }
 
-/** Long words get a smaller font so they always fit in the circle. */
+/** Long words get a smaller font so they always fit on the card. */
 function wordSize(word: string): string {
   if (word.length <= 7) return styles.wordXl
   if (word.length <= 11) return styles.wordLg
@@ -44,9 +44,10 @@ function formatTime(ms: number): string {
 }
 
 /**
- * The round itself: a 3-2-1 countdown, then words in a circle that the
- * explaining player swipes up (got it) or down (skip) until the clock runs out.
- * Buttons and the arrow keys do the same as swiping.
+ * The round itself: a 3-2-1 countdown, then a deck of word cards. The explaining
+ * player swipes the top card up (got it) or down (skip) until the clock runs out;
+ * it flies off that way and the next card is dealt off the deck. Buttons and the
+ * arrow keys do the same as swiping.
  */
 export function PlayScreen({ game, round, alias }: { game: Game; round: Round; alias: Alias }) {
   const { t } = useTranslation()
@@ -178,7 +179,7 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
 
   const up = leaving === 'up' ? 1 : Math.max(0, Math.min(1, -offset / reach))
   const down = leaving === 'down' ? 1 : Math.max(0, Math.min(1, offset / reach))
-  const travel = height / 2
+  const travel = height
   const shift = leaving === 'up' ? -travel : leaving === 'down' ? travel : offset
   const guessed = round.words.filter((entry) => entry.guessed).length
 
@@ -236,10 +237,10 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
           {t('alias.play.guessed')}
           <kbd className={styles.kbd}>↑</kbd>
         </button>
-        <div className={styles.rail} aria-hidden="true" />
+        <div className={styles.deck} aria-hidden="true" />
         <div
-          className={`${styles.puck} ${leaving ? styles.leaving : ''} ${dragging ? styles.grabbing : ''}`}
-          style={{ transform: `translateY(${shift}px)` }}
+          className={`${styles.card} ${leaving ? styles.leaving : ''} ${dragging ? styles.grabbing : ''}`}
+          style={{ transform: `translateY(${shift}px) rotate(${shift * 0.015}deg)` }}
           title={t('alias.play.swipeHint')}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -248,14 +249,11 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
           onLostPointerCapture={onPointerUp}
         >
           <div
+            key={round.current ?? ''}
             className={`${styles.face} ${up >= 1 ? styles.faceYes : ''} ${down >= 1 ? styles.faceNo : ''}`}
           >
             <Icon name="chevronUp" />
-            <p
-              key={round.current ?? ''}
-              className={`${styles.word} ${wordSize(round.current ?? '')}`}
-              aria-live="polite"
-            >
+            <p className={`${styles.word} ${wordSize(round.current ?? '')}`} aria-live="polite">
               {counting ? '' : round.current}
             </p>
             <Icon name="chevronDown" />
