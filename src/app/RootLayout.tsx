@@ -19,6 +19,7 @@ export function RootLayout() {
 
   return (
     <div className={styles.layout}>
+      <div className={styles.statusBar} aria-hidden="true" />
       <AppHeader />
       <main ref={main} className={styles.main}>
         <Outlet />
