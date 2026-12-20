@@ -33,7 +33,9 @@ test('guess the word: the host hides a word, a player guesses it and wins', asyn
     .getByRole('button', { name: /Петро/ })
     .click()
   await expect(page.getByRole('heading', { name: 'Вгадали!' })).toBeHidden()
-  await expect(page.getByRole('list', { name: 'Рахунок' })).toContainText('Петро1')
+  await expect(page.getByRole('list', { name: 'Рахунок', includeHidden: true })).toContainText(
+    'Петро1',
+  )
 
   await page.getByRole('button', { name: 'Завершити гру' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Петро' })).toBeVisible()

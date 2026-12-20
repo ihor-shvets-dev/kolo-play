@@ -5,7 +5,6 @@ import { FormError } from '../../components/FormError/FormError'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { GameTopBar } from '../../components/GameTopBar/GameTopBar'
 import { GameResults } from '../../components/GameResults/GameResults'
-import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { ModePicker } from '../../components/ModePicker/ModePicker'
 import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
@@ -53,25 +52,14 @@ export function CrocodilePage() {
   return <PlayScreen game={game} />
 }
 
-const RULES = ['act', 'guess', 'skip'] as const
-const TEAM_RULES = ['teams', 'act', 'clock', 'win'] as const
 const MODES = [
   { value: 'players', emoji: '🎭' },
   { value: 'teams', emoji: '⏱️' },
 ] as const satisfies readonly { value: Mode; emoji: string }[]
 
 function TeamsGame({ game }: { game: Crocodile }) {
-  const { t } = useTranslation()
   const alias = useAlias(CROCODILE_TEAMS)
-  return (
-    <TeamRounds
-      alias={alias}
-      intro={<Intro game={game} />}
-      rules={
-        <HowToPlay steps={TEAM_RULES.map((rule) => ({ text: t(`crocodile.teamRules.${rule}`) }))} />
-      }
-    />
-  )
+  return <TeamRounds alias={alias} intro={<Intro game={game} />} />
 }
 
 /** The title and the choice between playing alone or in teams. */
@@ -101,17 +89,14 @@ interface SetupScreenProps {
   onStep: (step: SetupStep) => void
 }
 
-/** The opening screen with the rules, then the players, then the word difficulty. */
+/** The opening screen, then the players, then the word difficulty. */
 function SetupScreen({ game, step, onStep }: SetupScreenProps) {
   const { t } = useTranslation()
   const [error, setError] = useState<PlayersError | null>(null)
 
   if (step === 'intro') {
     return (
-      <ScreenLayout
-        footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}
-        aside={<HowToPlay steps={RULES.map((rule) => ({ text: t(`crocodile.rules.${rule}`) }))} />}
-      >
+      <ScreenLayout footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}>
         <Intro game={game} />
       </ScreenLayout>
     )

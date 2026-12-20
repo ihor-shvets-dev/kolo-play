@@ -4,7 +4,6 @@ import { Button } from '../../components/Button/Button'
 import { FormError } from '../../components/FormError/FormError'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
 import { GameResults } from '../../components/GameResults/GameResults'
-import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
@@ -14,7 +13,6 @@ import { Logo } from './Logo'
 import styles from './GuessTheWordPage.module.css'
 import type { GuessTheWord } from './useGuessTheWord'
 
-const RULES = ['theme', 'letters', 'score'] as const
 export type SetupStep = 'intro' | 'players' | 'themes'
 
 interface SetupScreenProps {
@@ -23,19 +21,14 @@ interface SetupScreenProps {
   onStep: (step: SetupStep) => void
 }
 
-/** The opening screen with the rules, then who's playing, from the shared player list. */
+/** The opening screen, then who's playing, from the shared player list. */
 export function SetupScreen({ game, step, onStep }: SetupScreenProps) {
   const { t } = useTranslation()
   const [error, setError] = useState<PlayersError | null>(null)
 
   if (step === 'intro') {
     return (
-      <ScreenLayout
-        footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}
-        aside={
-          <HowToPlay steps={RULES.map((rule) => ({ text: t(`guessTheWord.rules.${rule}`) }))} />
-        }
-      >
+      <ScreenLayout footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}>
         <GameIntro title={<Logo />} tagline={t('guessTheWord.tagline')} />
       </ScreenLayout>
     )

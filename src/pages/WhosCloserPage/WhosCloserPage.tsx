@@ -38,6 +38,7 @@ export function WhosCloserPage() {
         players={game.players}
         target={game.target}
         side
+        showOnPhone={game.phase === 'reveal'}
         className={styles.scores}
       />
       {game.phase === 'author' && <AuthorScreen key={turnKey} game={game} actions={actions} />}

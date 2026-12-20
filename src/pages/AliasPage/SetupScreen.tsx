@@ -1,14 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
-import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { Icon } from '../../components/Icon/Icon'
 import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
 import { Toggle } from '../../components/Toggle/Toggle'
+import { useSplitSettings, type SplitSettings } from '../../hooks/useSplitSettings'
 import {
   DIFFICULTIES,
   DURATIONS,
@@ -24,39 +24,44 @@ import { teamColor } from './teamColor'
 import type { Alias } from './useAlias'
 
 const STEPS: readonly SetupStep[] = ['home', 'teams', 'settings']
-const RULES = ['teams', 'allowed', 'swipe', 'lastWord', 'buttons', 'end'] as const
 
 interface SetupScreenProps {
   alias: Alias
   /** The home step: the game's title, and for Crocodile its mode picker. */
   intro: ReactNode
-  rules: ReactNode
 }
 
-/** Home with the rules, then teams, then settings. */
-export function SetupScreen({ alias, intro, rules }: SetupScreenProps) {
+/** Home, then teams, then settings. */
+export function SetupScreen({ alias, intro }: SetupScreenProps) {
   const { t } = useTranslation()
   const { step } = alias
   const index = STEPS.indexOf(step)
+  const split = useSplitSettings()
+  const onSecond = step === 'settings' && split.separate && split.showSecond
+  const goTo = (next: SetupStep) => {
+    split.close()
+    alias.goTo(next)
+  }
 
   return (
     <ScreenLayout
       width={step === 'settings' ? 'columns' : 'column'}
-      aside={step === 'home' && rules}
       header={
         step !== 'home' && (
           <StepHeader
-            title={step === 'teams' ? t('alias.teams.title') : t('alias.settings.title')}
-            step={{ current: index, total: 2 }}
-            onBack={() => alias.goTo(STEPS[index - 1] ?? 'home')}
+            title={step === 'teams' ? t('alias.teams.title') : t('ui.settings')}
+            step={{ current: onSecond ? 3 : index, total: split.separate ? 3 : 2 }}
+            onBack={onSecond ? split.close : () => goTo(STEPS[index - 1] ?? 'home')}
           />
         )
       }
       footer={
-        step === 'settings' ? (
+        step === 'settings' && split.showSecond ? (
           <Button onClick={alias.start}>{t('alias.settings.start')}</Button>
+        ) : step === 'settings' ? (
+          <Button onClick={split.open}>{t('ui.next')}</Button>
         ) : (
-          <Button onClick={() => alias.goTo(STEPS[index + 1] ?? 'home')}>
+          <Button onClick={() => goTo(STEPS[index + 1] ?? 'home')}>
             {step === 'home' ? t('ui.newGame') : t('ui.next')}
           </Button>
         )
@@ -64,7 +69,7 @@ export function SetupScreen({ alias, intro, rules }: SetupScreenProps) {
     >
       {step === 'home' && intro}
       {step === 'teams' && <TeamsStep alias={alias} />}
-      {step === 'settings' && <SettingsStep alias={alias} />}
+      {step === 'settings' && <SettingsStep alias={alias} show={split} />}
     </ScreenLayout>
   )
 }
@@ -83,16 +88,6 @@ export function AliasIntro() {
         tagline={t('alias.tagline')}
       />
     </>
-  )
-}
-
-export function AliasRules() {
-  return (
-    <HowToPlay
-      steps={RULES.map((rule) => ({
-        text: <Trans i18nKey={`alias.rules.${rule}`} components={{ b: <strong /> }} />,
-      }))}
-    />
   )
 }
 
@@ -157,62 +152,70 @@ function TeamsStep({ alias }: { alias: Alias }) {
   )
 }
 
-function SettingsStep({ alias }: { alias: Alias }) {
+/** Words and time first, then points and rules: one screen on desktop, two steps on a phone. */
+function SettingsStep({ alias, show }: { alias: Alias; show: SplitSettings }) {
   const { t } = useTranslation()
   const { settings } = alias
   const toggles = ['penalty', 'lastWordForAll'] as const satisfies readonly (keyof Settings)[]
 
   return (
     <>
-      <SettingsSection title={t('alias.settings.difficulty')}>
-        <OptionGroup
-          label={t('alias.settings.difficulty')}
-          value={settings.difficulty}
-          options={DIFFICULTIES.map((difficulty) => ({
-            value: difficulty,
-            label: t(`${alias.config.text.difficulties}.${difficulty}.name`),
-            note: t(`${alias.config.text.difficulties}.${difficulty}.example`),
-          }))}
-          onChange={(difficulty) => alias.updateSettings({ difficulty })}
-        />
-      </SettingsSection>
+      {show.showFirst && (
+        <>
+          <SettingsSection title={t('alias.settings.difficulty')}>
+            <OptionGroup
+              label={t('alias.settings.difficulty')}
+              value={settings.difficulty}
+              options={DIFFICULTIES.map((difficulty) => ({
+                value: difficulty,
+                label: t(`${alias.config.text.difficulties}.${difficulty}.name`),
+                note: t(`${alias.config.text.difficulties}.${difficulty}.example`),
+              }))}
+              onChange={(difficulty) => alias.updateSettings({ difficulty })}
+            />
+          </SettingsSection>
 
-      <SettingsSection title={t('alias.settings.duration')}>
-        <OptionGroup
-          label={t('alias.settings.duration')}
-          value={settings.duration}
-          options={DURATIONS.map((seconds) => ({
-            value: seconds,
-            label: t('alias.settings.seconds', { seconds }),
-          }))}
-          onChange={(duration) => alias.updateSettings({ duration })}
-        />
-      </SettingsSection>
+          <SettingsSection title={t('alias.settings.duration')}>
+            <OptionGroup
+              label={t('alias.settings.duration')}
+              value={settings.duration}
+              options={DURATIONS.map((seconds) => ({
+                value: seconds,
+                label: t('alias.settings.seconds', { seconds }),
+              }))}
+              onChange={(duration) => alias.updateSettings({ duration })}
+            />
+          </SettingsSection>
+        </>
+      )}
+      {show.showSecond && (
+        <>
+          <SettingsSection title={t('alias.settings.target')}>
+            <OptionGroup
+              label={t('alias.settings.target')}
+              value={settings.target}
+              options={TARGETS.map((target) => ({ value: target, label: String(target) }))}
+              onChange={(target) => alias.updateSettings({ target })}
+            />
+          </SettingsSection>
 
-      <SettingsSection title={t('alias.settings.target')}>
-        <OptionGroup
-          label={t('alias.settings.target')}
-          value={settings.target}
-          options={TARGETS.map((target) => ({ value: target, label: String(target) }))}
-          onChange={(target) => alias.updateSettings({ target })}
-        />
-      </SettingsSection>
-
-      <SettingsSection title={t('alias.settings.rulesTitle')}>
-        {toggles.map((key) => (
-          <Toggle
-            key={key}
-            label={t(`alias.settings.${key}.name`)}
-            note={
-              key === 'lastWordForAll'
-                ? t(alias.config.text.lastWordForAll)
-                : t(`alias.settings.${key}.note`)
-            }
-            checked={settings[key]}
-            onChange={(checked) => alias.updateSettings({ [key]: checked })}
-          />
-        ))}
-      </SettingsSection>
+          <SettingsSection title={t('alias.settings.rulesTitle')}>
+            {toggles.map((key) => (
+              <Toggle
+                key={key}
+                label={t(`alias.settings.${key}.name`)}
+                note={
+                  key === 'lastWordForAll'
+                    ? t(alias.config.text.lastWordForAll)
+                    : t(`alias.settings.${key}.note`)
+                }
+                checked={settings[key]}
+                onChange={(checked) => alias.updateSettings({ [key]: checked })}
+              />
+            ))}
+          </SettingsSection>
+        </>
+      )}
     </>
   )
 }

@@ -44,6 +44,12 @@ async function toSettings(user: User) {
   await user.click(screen.getByRole('button', { name: 'Далі' }))
 }
 
+/** Through the settings to the categories, the last step on a phone. */
+async function toStart(user: User) {
+  await toSettings(user)
+  await user.click(screen.getByRole('button', { name: 'Далі' }))
+}
+
 describe('WouldYouRatherPage', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -52,11 +58,12 @@ describe('WouldYouRatherPage', () => {
     vi.useRealTimers()
   })
 
-  it('opens on the rules, then players, then settings', async () => {
+  it('opens on the intro, then players, settings and categories', async () => {
     const { user } = setUp()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Течи те')
     await toSettings(user)
     expect(screen.getByRole('button', { name: '10' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     expect(screen.getByRole('button', { name: /Їжа/ })).toHaveAttribute('aria-pressed', 'true')
 
     await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
@@ -66,12 +73,13 @@ describe('WouldYouRatherPage', () => {
     expect(screen.getByRole('button', { name: 'Почати' })).toBeEnabled()
 
     await user.click(screen.getByRole('button', { name: 'Назад' }))
+    await user.click(screen.getByRole('button', { name: 'Назад' }))
     expect(screen.getByRole('textbox', { name: 'Ім’я гравця 3' })).toHaveValue('Іра')
   })
 
   it('lets every player pick, then shows who answered alike', async () => {
     const { user } = setUp()
-    await toSettings(user)
+    await toStart(user)
     await user.click(screen.getByRole('button', { name: 'Почати' }))
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Оля')
@@ -100,13 +108,13 @@ describe('WouldYouRatherPage', () => {
       .find((item) => item.textContent?.startsWith('Іра'))
     expect(ira).toHaveTextContent('Найближче: Оля, Петро · 0%')
 
-    await user.click(screen.getByRole('button', { name: 'Налаштування' }))
-    expect(screen.getByRole('button', { name: 'Почати' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Налаштування гри' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeInTheDocument()
   })
 
   it('answers with the keyboard, finishes early and leaves with Escape', async () => {
     const { user } = setUp()
-    await toSettings(user)
+    await toStart(user)
     await user.click(screen.getByRole('button', { name: 'Почати' }))
     await user.keyboard('{ArrowLeft}')
     settle()
@@ -121,8 +129,9 @@ describe('WouldYouRatherPage', () => {
     await user.keyboard(' ')
     expect(halves().first.textContent).not.toBe(question)
     await user.keyboard('{Escape}')
-    expect(screen.getByRole('button', { name: 'Почати' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeInTheDocument()
 
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Почати' }))
     await user.click(screen.getByRole('button', { name: 'Завершити' }))
     expect(screen.getByText('Цього разу ніхто не відповів на жодне питання.')).toBeInTheDocument()

@@ -12,6 +12,7 @@ async function startGame(names: string[], target?: number) {
   }
   await user.click(screen.getByRole('button', { name: 'Далі' }))
   if (target) await user.click(screen.getByRole('button', { name: String(target) }))
+  await user.click(screen.getByRole('button', { name: 'Далі' }))
   await user.click(screen.getByRole('button', { name: 'Почати гру' }))
   return view
 }
@@ -26,6 +27,7 @@ describe('WhosFirstPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Імена гравців мають бути різними.')
 
     await user.type(screen.getByRole('textbox', { name: 'Ім’я гравця 2' }), 'на')
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))

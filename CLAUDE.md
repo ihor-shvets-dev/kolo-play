@@ -29,8 +29,10 @@ npm run build        # production build with service worker
 - `src/pages/<Name>Page/` holds one screen each: `Name.tsx`, `Name.module.css`, `Name.test.tsx`.
 - `src/components/<Name>/` holds reusable UI, same file layout as pages.
 - Setup and menu screens are built from shared blocks, never per-game copies: `ScreenLayout`,
-  `StepHeader`, `GameIntro`, `HowToPlay`, `SettingsSection`, `Stepper`, `OptionGroup`, `Toggle`,
-  `CategoryPicker`, `TextField`, `FormError`, `Button` and `PlayerList`. Shared strings live
+  `StepHeader`, `GameIntro`, `SettingsSection`, `Stepper`, `OptionGroup`, `Toggle`,
+  `CategoryPicker`, `TextField`, `FormError`, `Button`, `ActionBar` and `PlayerList`.
+  There is no rules block: a game explains itself in one or two plain sentences in its
+  tagline, and per mode in the mode's description. Shared strings live
   under `ui.*` in the locales. A game recolours a `Button` by setting `--button-bg`/`--button-fg`.
 - `src/games/registry.ts` is the game catalogue. Game ids are kebab-case and double as
   URL slugs (`/games/whos-closer`) and translation keys (`games.whos-closer.name`).
@@ -51,15 +53,16 @@ npm run build        # production build with service worker
   `data-game`, which `GamePage` sets on `<html>`. Game screens use the tokens, never fixed
   game colours, and the gray-black base never changes.
 - **Mobile-first.** Design for a ~390px wide phone held in portrait; tap targets at least
-  44px (`--tap-target`).
+  44px (`--tap-target`). On a phone the page never scrolls or bounces: `<main>` is the scroll
+  area, and a screen's main buttons sit in an `ActionBar` pinned to the bottom.
 - **Desktop is balanced and centred.** From `64rem` wide, screens stay centred at a
   comfortable width (`--content-max-width`, `--wide-max-width`, `--page-max-width`), never
   stretched edge to edge. One column when the content fits; two only when they are real
-  halves (intro and rules via `ScreenLayout`'s `aside`, a game and its `ScoreBoard side`,
-  a winner and the table). Every screen should fit 1440×790 (a MacBook Air browser window)
-  without scrolling. Each game's play screens get one `@media (min-width: 64rem)` block at
-  the end of the game's CSS module. Playwright runs every spec on a phone and on a
-  1440×900 desktop.
+  halves (a game and its `ScoreBoard side`, a winner and the table). Every screen should
+  fit 1440×790 (a MacBook Air browser window) without scrolling. On a phone, settings that
+  don't fit (settings plus categories) split into two steps with `useSplitSettings`. Each
+  game's play screens get one `@media (min-width: 64rem)` block at the end of the game's
+  CSS module. Playwright runs every spec on a phone and on a 1440×900 desktop.
 - **Offline and private by default.** No network calls, analytics or accounts in game
   flows. Anything a game needs (word lists, locations) ships with the app.
 - **Accessible.** Use semantic HTML and real buttons and links. Tests query by role and

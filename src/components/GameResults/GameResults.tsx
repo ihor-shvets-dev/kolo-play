@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ActionBar } from '../ActionBar/ActionBar'
 import { outcome, standings, winners, type Scored } from '../../players/scoring'
 import styles from './GameResults.module.css'
 
@@ -63,7 +64,7 @@ export function GameResults({ players, note, detail, actions }: GameResultsProps
           )
         })}
       </ol>
-      {actions && <div className={styles.actions}>{actions}</div>}
+      {actions && <ActionBar className={styles.actions}>{actions}</ActionBar>}
     </div>
   )
 }

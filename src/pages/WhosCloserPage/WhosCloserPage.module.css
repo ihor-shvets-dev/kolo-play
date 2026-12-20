@@ -82,61 +82,6 @@
   transform: rotate(6deg);
 }
 
-.scoreTiles {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: var(--space-2);
-}
-
-.scoreTile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-2);
-  border-radius: var(--radius-md);
-  text-align: center;
-}
-
-.scoreTile strong {
-  font-size: var(--text-xl);
-  font-weight: 900;
-  line-height: 1.1;
-}
-
-.scoreTile span {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.accent {
-  background: color-mix(in srgb, var(--color-accent-2) 18%, var(--color-surface));
-  color: var(--color-accent-2);
-}
-
-.success {
-  background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface));
-  color: var(--color-success);
-}
-
-.danger {
-  background: color-mix(in srgb, var(--color-danger) 16%, var(--color-surface));
-  color: var(--color-danger);
-}
-
-.scoreTile span {
-  color: var(--color-text);
-}
-
-.rulesNote {
-  margin-top: var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
 .avatar {
   flex: none;
   display: grid;
@@ -294,9 +239,11 @@
   resize: none;
 }
 
+/* Focus recolours the border and thickens it inwards, so the box never changes size. */
 .textarea:focus {
   border-color: var(--color-accent);
   outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
 /* Keypad */

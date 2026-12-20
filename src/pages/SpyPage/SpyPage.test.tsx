@@ -11,6 +11,13 @@ async function openSpy(names = ['Оля', 'Петро', 'Іра']) {
   return view
 }
 
+/** Opens Spy at the last setup step: on a phone, the location categories come after the spies. */
+async function openLocations(names?: string[]) {
+  const view = await openSpy(names)
+  await view.user.click(screen.getByRole('button', { name: 'Далі' }))
+  return view
+}
+
 describe('SpyPage', () => {
   it('takes players from the shared list and limits spies to a minority', async () => {
     localStorage.setItem('razom.players', JSON.stringify(['Оля', 'Петро', 'Іра']))
@@ -32,7 +39,7 @@ describe('SpyPage', () => {
   })
 
   it('needs at least one location category', async () => {
-    const { user } = await openSpy()
+    const { user } = await openLocations()
 
     await user.click(screen.getByRole('button', { name: /Класика/ }))
 
@@ -41,7 +48,7 @@ describe('SpyPage', () => {
   })
 
   it('deals one card per player, by name, with exactly one spy', async () => {
-    const { user } = await openSpy()
+    const { user } = await openLocations()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
 
     const seen: string[] = []
@@ -66,7 +73,7 @@ describe('SpyPage', () => {
   })
 
   it('reveals the answer only after a second tap', async () => {
-    const { user } = await openSpy()
+    const { user } = await openLocations()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
     for (let number = 1; number <= 3; number++) {
       await user.click(screen.getByRole('button', { name: /Натисни, щоб відкрити/ }))
@@ -82,14 +89,14 @@ describe('SpyPage', () => {
   })
 
   it('can stop dealing and go back to settings', async () => {
-    const { user } = await openSpy()
+    const { user } = await openLocations()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
     await user.click(screen.getByRole('button', { name: 'Вийти' }))
 
     const dialog = screen.getByRole('alertdialog', { name: 'Перервати роздачу?' })
     await user.click(within(dialog).getByRole('button', { name: 'Вийти до налаштувань' }))
 
-    expect(screen.getByRole('button', { name: 'Роздати карти' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeInTheDocument()
   })
 
   it('remembers the settings', async () => {
@@ -103,7 +110,7 @@ describe('SpyPage', () => {
   })
 
   it('deals with the Space bar and asks before Esc leaves', async () => {
-    const { user } = await openSpy()
+    const { user } = await openLocations()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
 
     await user.keyboard(' ')

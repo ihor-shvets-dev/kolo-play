@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test'
+import { toSecondSettingsStep } from './steps.ts'
 
 test('alias: play a round, fix a word in review and score it', async ({ page }) => {
   await page.goto('/games/alias')
   await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('button', { name: 'Далі' }).click()
+  await toSecondSettingsStep(page)
   await page.getByRole('button', { name: 'Почати гру' }).click()
 
   await expect(page.getByRole('heading', { name: 'Кмітливі їжаки' })).toBeVisible()

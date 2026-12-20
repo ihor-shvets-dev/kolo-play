@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { toSecondSettingsStep } from './steps.ts'
 
 const PLAYERS = ['Оля', 'Петро', 'Іра']
 
@@ -13,6 +14,7 @@ test('would you rather: everyone picks, then see who answered alike', async ({ p
   }
   await page.getByRole('button', { name: 'Далі' }).click()
   await page.getByRole('button', { name: '10', exact: true }).click()
+  await toSecondSettingsStep(page)
   await page.getByRole('button', { name: 'Почати' }).click()
 
   // Оля and Петро always take the first option, Іра the second. The third question is skipped.
@@ -40,6 +42,7 @@ test('would you rather: everyone picks, then see who answered alike', async ({ p
     'Найближче: Оля, Петро · 0%',
   )
 
-  await page.getByRole('button', { name: 'Налаштування', exact: true }).click()
+  await page.getByRole('button', { name: 'Налаштування гри', exact: true }).click()
+  await toSecondSettingsStep(page)
   await expect(page.getByRole('button', { name: /Час і світ/ })).toBeVisible()
 })

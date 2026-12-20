@@ -3,7 +3,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4) 0;
+  padding: var(--space-2) 0;
+}
+
+@media (min-width: 64rem) {
+  .header {
+    padding-block: var(--space-4);
+  }
 }
 
 .brand {

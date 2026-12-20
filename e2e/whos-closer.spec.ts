@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { toSecondSettingsStep } from './steps.ts'
 
 async function enterNumber(page: Page, digits: string) {
   for (const digit of digits) {
@@ -16,6 +17,7 @@ test("who's closer: play a round with two players and finish the game", async ({
   await page.getByRole('textbox', { name: 'Ім’я гравця 1' }).fill('Аня')
   await page.getByRole('textbox', { name: 'Ім’я гравця 2' }).fill('Богдан')
   await page.getByRole('button', { name: 'Далі' }).click()
+  await toSecondSettingsStep(page)
   await page.getByRole('button', { name: 'Почати гру' }).click()
 
   // Each player answers the same question in turn.

@@ -14,3 +14,23 @@
   display: flex;
   flex-direction: column;
 }
+
+/*
+ * Phone: an app shell. The page itself never scrolls, so it can't bounce, and the header
+ * stays put; only the screen under it scrolls, without the rubber-band effect. Buttons that
+ * stick to the bottom of a screen stay exactly where they are while the content moves.
+ */
+@media (max-width: 63.99rem) {
+  .layout {
+    height: 100dvh;
+    padding-bottom: 0;
+  }
+
+  .main {
+    min-height: 0;
+    /* Room under the last block, inside the scroll area, so the sticky buttons can settle. */
+    padding-bottom: var(--screen-bottom);
+    overflow-y: auto;
+    overscroll-behavior: none;
+  }
+}

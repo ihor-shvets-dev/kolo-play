@@ -21,12 +21,13 @@ async function startOwnQuestionGame(user: UserEvent, mode?: string) {
   await user.type(inputs[0] as HTMLElement, 'Аня')
   await user.type(inputs[1] as HTMLElement, 'Богдан')
   await user.click(next())
+  await user.click(next())
   await user.click(screen.getByRole('button', { name: /Власні питання/ }))
   await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 }
 
 describe('WhosCloserPage', () => {
-  it('explains the rules and lets players pick a mode', async () => {
+  it('explains each mode in a line and lets players pick one', async () => {
     const { user } = renderRoute('/games/whos-closer')
 
     expect(screen.getByRole('heading', { level: 1, name: /Хто ближче/ })).toBeInTheDocument()
@@ -36,7 +37,11 @@ describe('WhosCloserPage', () => {
     )
 
     await user.click(screen.getByRole('button', { name: /Більше \/ менше/ }))
-    expect(screen.getByText('У наступному раунді команди міняються ролями')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Більше \/ менше/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByText(/інша вирішує: правда більша чи менша/)).toBeInTheDocument()
   })
 
   it('blocks duplicate player names', async () => {
@@ -54,6 +59,7 @@ describe('WhosCloserPage', () => {
     const { user } = renderRoute('/games/whos-closer')
     await user.click(next())
     await user.click(next())
+    await user.click(next())
     await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 
@@ -62,6 +68,7 @@ describe('WhosCloserPage', () => {
 
   it('asks a bank question from the chosen category', async () => {
     const { user } = renderRoute('/games/whos-closer')
+    await user.click(next())
     await user.click(next())
     await user.click(next())
     await user.click(screen.getByRole('button', { name: 'Зняти всі' }))
