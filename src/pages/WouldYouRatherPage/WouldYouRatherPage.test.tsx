@@ -109,8 +109,8 @@ describe('WouldYouRatherPage', () => {
       .find((item) => item.textContent?.startsWith('Іра'))
     expect(ira).toHaveTextContent('Найближче: Оля, Петро · 0%')
 
-    await user.click(screen.getByRole('button', { name: 'Налаштування гри' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Змінити налаштування' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Хто грає?' })).toBeInTheDocument()
   })
 
   it('answers with the keyboard, finishes early and leaves with Escape', async () => {

@@ -47,8 +47,9 @@ export function SpyPage() {
     setError(playersError)
     if (!playersError) setStep(next)
   }
-  const toSetup = () => {
-    setStep('settings')
+  /** Leaving a deal goes back to the settings; after a round, a new game starts from its first step. */
+  const toSetup = (to: SetupStep = 'settings') => {
+    setStep(to)
     setScreen({ name: 'setup' })
   }
   const update = (next: SpySettings) => setSettings(normalizeSettings(next))
@@ -60,12 +61,17 @@ export function SpyPage() {
           deal={screen.deal}
           names={names}
           onDone={() => setScreen({ name: 'done', deal: screen.deal })}
-          onExit={toSetup}
+          onExit={() => toSetup()}
         />
       )
     case 'done':
       return (
-        <DoneScreen deal={screen.deal} names={names} onAgain={startDeal} onSettings={toSetup} />
+        <DoneScreen
+          deal={screen.deal}
+          names={names}
+          onAgain={startDeal}
+          onSettings={() => toSetup('players')}
+        />
       )
     default:
       return (

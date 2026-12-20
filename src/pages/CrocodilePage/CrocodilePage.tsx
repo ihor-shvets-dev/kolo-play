@@ -45,11 +45,12 @@ export function CrocodilePage() {
   if (game.state.mode === 'teams') return <TeamsGame game={game} />
   if (game.state.phase === 'setup') return <SetupScreen game={game} step={step} onStep={setStep} />
   if (game.state.phase === 'over') {
-    const changePlayers = () => {
-      setStep('players')
+    // Crocodile has two modes, so changing the settings starts from its first screen.
+    const changeSettings = () => {
+      setStep('intro')
       game.changePlayers()
     }
-    return <ResultsScreen game={game} onChangePlayers={changePlayers} />
+    return <ResultsScreen game={game} onChangeSettings={changeSettings} />
   }
   return <PlayScreen game={game} />
 }
@@ -181,10 +182,10 @@ function SetupScreen({ game, step, onStep }: SetupScreenProps) {
 
 function ResultsScreen({
   game,
-  onChangePlayers,
+  onChangeSettings,
 }: {
   game: Crocodile
-  onChangePlayers: () => void
+  onChangeSettings: () => void
 }) {
   const { t } = useTranslation()
   return (
@@ -193,9 +194,9 @@ function ResultsScreen({
         players={game.state.players}
         actions={
           <>
-            <Button onClick={game.playAgain}>{t('crocodile.end.playAgain')}</Button>
-            <Button variant="secondary" onClick={onChangePlayers}>
-              {t('crocodile.end.changePlayers')}
+            <Button onClick={game.playAgain}>{t('ui.playAgain')}</Button>
+            <Button variant="secondary" onClick={onChangeSettings}>
+              {t('ui.changeSettings')}
             </Button>
           </>
         }

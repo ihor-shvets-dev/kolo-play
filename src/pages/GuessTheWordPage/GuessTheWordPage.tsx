@@ -26,11 +26,11 @@ export function GuessTheWordPage() {
   )
 
   if (game.phase === 'over') {
-    const changePlayers = () => {
+    const changeSettings = () => {
       setStep('players')
       game.changePlayers()
     }
-    return <ResultsScreen game={game} onChangePlayers={changePlayers} />
+    return <ResultsScreen game={game} onChangeSettings={changeSettings} />
   }
   if (game.phase === 'setup' && step !== 'themes') {
     return <SetupScreen game={game} step={step} onStep={setStep} />

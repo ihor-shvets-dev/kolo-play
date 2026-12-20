@@ -26,7 +26,7 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
           >
             {team?.name}
           </h1>
-          {player && (
+          {player && alias.config.text.explainer && (
             <p className={styles.explainer}>{t(alias.config.text.explainer, { name: player })}</p>
           )}
           <p className={styles.muted}>

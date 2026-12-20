@@ -59,9 +59,9 @@ export function EndScreen({ game, alias }: { game: Game; alias: Alias }) {
         />
       </div>
       <div className={styles.footer}>
-        <Button onClick={alias.playAgain}>{t('alias.end.playAgain')}</Button>
+        <Button onClick={alias.playAgain}>{t('ui.playAgain')}</Button>
         <Button variant="secondary" onClick={alias.backToSetup}>
-          {t('alias.end.changeSettings')}
+          {t('ui.changeSettings')}
         </Button>
       </div>
     </section>

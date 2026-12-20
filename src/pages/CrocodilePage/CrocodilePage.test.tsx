@@ -137,7 +137,7 @@ describe('CrocodilePage', () => {
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 
-    expect(screen.getByText('Зараз показує')).toBeInTheDocument()
+    expect(screen.getByText('Показує команда')).toBeInTheDocument()
   })
 
   it('ends with the winner, then plays again from zero', async () => {
@@ -149,8 +149,13 @@ describe('CrocodilePage', () => {
     await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Ще раз із тими ж гравцями' }))
+    await user.click(screen.getByRole('button', { name: 'Грати ще раз' }))
     expect(scores()).toEqual(['Оля0', 'Петро0', 'Іра0'])
+
+    // Changing the settings goes back to the first screen, where the mode is picked.
+    await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
+    await user.click(screen.getByRole('button', { name: 'Змінити налаштування' }))
+    expect(screen.getByRole('button', { name: /Команди/ })).toBeInTheDocument()
   })
 
   it('remembers the scores and difficulty after a reload', async () => {

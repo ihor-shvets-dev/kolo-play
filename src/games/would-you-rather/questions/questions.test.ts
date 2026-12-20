@@ -12,6 +12,10 @@ describe('would you rather questions', () => {
     },
   )
 
+  it.each(Object.entries(QUESTIONS))('%s has at least 1000 questions in all', (_, bank) => {
+    expect(Object.values(bank).flat().length).toBeGreaterThanOrEqual(1000)
+  })
+
   it.each(Object.entries(QUESTIONS))('%s never repeats a question', (_, bank) => {
     expect(findDuplicates(bank)).toEqual([])
   })

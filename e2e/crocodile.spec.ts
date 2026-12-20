@@ -47,7 +47,7 @@ test('crocodile in teams: act out words against the clock and score them', async
   await toSecondSettingsStep(page)
   await page.getByRole('button', { name: 'Почати гру' }).click()
 
-  await expect(page.getByText('Зараз показує')).toBeVisible()
+  await expect(page.getByText('Показує команда', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Почати раунд' }).click()
 
   // After the 3-2-1 countdown one player acts out the words for their team.
@@ -61,6 +61,6 @@ test('crocodile in teams: act out words against the clock and score them', async
   await page.getByRole('button', { name: 'Зарахувати' }).click()
 
   // The other team acts next, with one point on the board for the first.
-  await expect(page.getByText('Зараз показує')).toBeVisible()
+  await expect(page.getByText('Показує команда', { exact: true })).toBeVisible()
   await expect(page.getByRole('listitem').first()).toContainText('1')
 })

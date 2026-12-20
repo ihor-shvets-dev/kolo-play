@@ -129,10 +129,10 @@ export function WinnerScreen({ game, match }: { game: WhoAmI; match: Match }) {
         note={note}
         actions={
           <>
-            <Button onClick={game.playAgain}>{t('whoAmI.results.playAgain')}</Button>
-            <button type="button" className={styles.ghost} onClick={game.closeGame}>
-              {t('whoAmI.results.back')}
-            </button>
+            <Button onClick={game.playAgain}>{t('ui.playAgain')}</Button>
+            <Button variant="secondary" onClick={game.closeGame}>
+              {t('ui.changeSettings')}
+            </Button>
           </>
         }
       />
