@@ -132,7 +132,7 @@ export function useAlias(config: TeamGame = ALIAS) {
           ? game.teams.map(({ name, color, members }) => ({ name, color, members }))
           : saved.teams,
         used: game?.used ?? saved.used,
-        step: 'home',
+        step: config.changeSettingsStep,
         game: null,
       }),
   }

@@ -42,7 +42,9 @@ test('would you rather: everyone picks, then see who answered alike', async ({ p
     'Найближче: Оля, Петро · 0%',
   )
 
-  await page.getByRole('button', { name: 'Налаштування гри', exact: true }).click()
+  // Changing the settings starts a new game from its first step: players, then settings.
+  await page.getByRole('button', { name: 'Змінити налаштування' }).click()
+  await page.getByRole('button', { name: 'Далі' }).click()
   await toSecondSettingsStep(page)
   await expect(page.getByRole('button', { name: /Час і світ/ })).toBeVisible()
 })

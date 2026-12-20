@@ -14,9 +14,9 @@ export function EndScreen({ game, actions }: { game: Game; actions: WhosCloser }
         note={t('results.rounds', { count: game.round })}
         actions={
           <>
-            <Button onClick={actions.playAgain}>{t('whosCloser.end.playAgain')}</Button>
+            <Button onClick={actions.playAgain}>{t('ui.playAgain')}</Button>
             <Button variant="secondary" onClick={actions.backToSetup}>
-              {t('whosCloser.end.changeSettings')}
+              {t('ui.changeSettings')}
             </Button>
           </>
         }

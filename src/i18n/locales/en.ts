@@ -80,6 +80,8 @@ export const en = {
     decrease: 'Less: {{label}}',
     increase: 'More: {{label}}',
     target: 'Points to win',
+    playAgain: 'Play again',
+    changeSettings: 'Change settings',
     rules: 'Rules',
     shuffle: {
       label: 'Shuffle every round',
@@ -170,7 +172,7 @@ export const en = {
       wordLabel: 'Word: {{word}}',
     },
     teams: {
-      turn: 'Acting now',
+      turn: 'Acting team',
       turnTag: 'acting',
       turnTeam: 'Team “{{team}}” is acting',
       lastWordForAll: 'When time is up, any team can guess the last word, not just the one acting',
@@ -184,8 +186,6 @@ export const en = {
     whoGuessed: 'Who guessed it?',
     end: {
       button: 'End game',
-      playAgain: 'Play again with the same players',
-      changePlayers: 'Change players',
     },
   },
   whosCloser: {
@@ -295,10 +295,7 @@ export const en = {
       continue: 'Next round',
       toWinner: '🏆 See the winner',
     },
-    end: {
-      playAgain: 'Play again with the same players',
-      changeSettings: 'Change settings',
-    },
+    end: {},
     confirmEnd: {
       title: 'End the game?',
       afterRound: 'Whoever has the most points right now wins.',
@@ -355,8 +352,6 @@ export const en = {
       location: 'Location',
       spyIs: 'Spy: {{players}}',
       spiesAre: 'Spies: {{players}}',
-      again: 'Deal again',
-      settings: 'Change settings',
     },
   },
   alias: {
@@ -436,8 +431,6 @@ export const en = {
       drawSummary: 'Each team has {{points}}.',
       noPoints: 'No team scored any points.',
       winnerTag: 'winner',
-      playAgain: 'Play again',
-      changeSettings: 'Change settings',
     },
   },
   whosFirst: {
@@ -497,8 +490,6 @@ export const en = {
       confirm: 'End game',
     },
     end: {
-      rematch: 'Rematch with the same players',
-      newGame: 'New game',
       backToGame: 'Back to the game',
       undoLast: 'Undo the last point',
     },
@@ -511,8 +502,6 @@ export const en = {
       start: 'Start game',
       whoGuessed: 'Who guessed it?',
       end: 'End game',
-      playAgain: 'Play again with the same players',
-      change: 'Change players',
     },
     ownWord: {
       title: 'Your own word',
@@ -648,10 +637,6 @@ export const en = {
       continue: 'Next round',
       toWinner: '🏆 See the winner',
     },
-    results: {
-      playAgain: 'Play again',
-      back: 'Back to the menu',
-    },
   },
   wouldYouRather: {
     titleTop: 'Would you',
@@ -700,8 +685,6 @@ export const en = {
       closest: 'Closest: {{names}} · {{percent}}%',
       furthest: 'Furthest: {{names}} · {{percent}}%',
       empty: 'Nobody answered a question this time.',
-      again: 'Play again',
-      menu: 'Game settings',
     },
   },
   keyboard: {

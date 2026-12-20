@@ -38,7 +38,7 @@ test('spy: deal cards to three players by name and reveal the spy', async ({ pag
   const spy = PLAYERS[seen.indexOf(SPY)] ?? ''
   await expect(page.getByText(`Шпигун: ${spy}`)).toBeVisible()
 
-  await page.getByRole('button', { name: 'Нова роздача' }).click()
+  await page.getByRole('button', { name: 'Грати ще раз' }).click()
   await expect(
     page.getByRole('button', { name: 'Карта: Оля. Натисни, щоб відкрити' }),
   ).toBeVisible()

@@ -133,7 +133,7 @@ describe('WhoAmIPage', () => {
     await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Оля' })).toBeInTheDocument()
     expect(screen.getByText(/гру завершено достроково/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Грати ще' }))
+    await user.click(screen.getByRole('button', { name: 'Грати ще раз' }))
     expect(within(screen.getByRole('list', { name: 'Рахунок' })).getAllByText('0')).toHaveLength(2)
   })
 
@@ -246,7 +246,7 @@ describe('WhoAmIPage', () => {
     expect(screen.getByText('Гра до 5')).toBeInTheDocument()
     // The chosen mode is remembered too.
     await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
-    await user.click(screen.getByRole('button', { name: 'Назад у меню' }))
+    await user.click(screen.getByRole('button', { name: 'Змінити налаштування' }))
     expect(screen.getByRole('button', { name: /Так чи ні/ })).toHaveAttribute(
       'aria-pressed',
       'true',
