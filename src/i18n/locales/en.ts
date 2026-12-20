@@ -478,7 +478,13 @@ export const en = {
       playAgain: 'Play again with the same players',
       change: 'Change players',
     },
-    ownWord: { name: 'Make up a word' },
+    ownWord: {
+      title: 'Your own word',
+      hint: 'The host types a word in secret, everyone else guesses it.',
+      name: 'Make up a word',
+    },
+    pickLetter: 'Letter',
+    hideLetters: 'Hide the letters',
     themes: {
       animals: 'Animals',
       food: 'Food',
