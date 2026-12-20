@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { canVibrate } from '../../feedback/feedback'
 import { SUPPORTED_LANGUAGES, type Language } from '../../i18n'
 import { updateSettings, useSettings } from '../../settings/useSettings'
 import type { Settings } from '../../settings/settings'
-import { Button } from '../Button/Button'
 import { Icon } from '../Icon/Icon'
 import { OptionGroup } from '../OptionGroup/OptionGroup'
-import { forgetPlayers, usePlayers } from '../PlayerList/usePlayers'
+import { colorToken } from '../../players/roster'
+import { PlayerCircles } from '../PlayerCircles/PlayerCircles'
+import { useRoster } from '../PlayerList/usePlayers'
 import { SettingsSection } from '../SettingsSection/SettingsSection'
 import { Toggle } from '../Toggle/Toggle'
 import styles from './SettingsDialog.module.css'
@@ -82,7 +84,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         ))}
       </SettingsSection>
 
-      <SavedPlayers />
+      <RosterSection onOpen={() => dialog.current?.close()} />
 
       <p className={styles.about}>
         {t('settings.about')}{' '}
@@ -94,50 +96,30 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** Lets a new group start from a clean list, with one confirm step first. */
-function SavedPlayers() {
+/** Who is at the table, with a way into the players and teams screen. */
+function RosterSection({ onOpen }: { onOpen: () => void }) {
   const { t } = useTranslation()
-  const { names } = usePlayers(0)
-  const [confirming, setConfirming] = useState(false)
-  const saved = names.filter((name) => name.trim() !== '').length
+  const { players, teams } = useRoster()
+  const named = players.filter((player) => player.name.trim() !== '')
 
   return (
     <SettingsSection
       title={t('settings.players.title')}
-      hint={saved > 0 ? t('settings.players.saved', { count: saved }) : t('settings.players.none')}
+      hint={
+        named.length > 0
+          ? t('settings.players.summary', { players: named.length, teams: teams.length })
+          : t('settings.players.none')
+      }
     >
-      {confirming ? (
-        <div className={styles.confirm}>
-          <p>{t('settings.players.confirm')}</p>
-          <div className={styles.actions}>
-            <Button
-              variant="secondary"
-              className={styles.small}
-              onClick={() => setConfirming(false)}
-            >
-              {t('settings.players.keep')}
-            </Button>
-            <Button
-              className={`${styles.small} ${styles.danger}`}
-              onClick={() => {
-                forgetPlayers()
-                setConfirming(false)
-              }}
-            >
-              {t('settings.players.forget')}
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <Button
-          variant="secondary"
-          className={styles.small}
-          disabled={saved === 0}
-          onClick={() => setConfirming(true)}
-        >
-          {t('settings.players.forget')}
-        </Button>
+      {named.length > 0 && (
+        <PlayerCircles
+          className={styles.circles}
+          colors={named.map((player) => colorToken(player.color))}
+        />
       )}
+      <Link to="/players" className={styles.link} onClick={onOpen}>
+        {t('settings.players.edit')}
+      </Link>
     </SettingsSection>
   )
 }

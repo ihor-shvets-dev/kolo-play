@@ -36,21 +36,15 @@ describe('Settings', () => {
     })
   })
 
-  it('forgets saved players after a confirm step', async () => {
+  it('shows who is at the table and links to the players screen', async () => {
     localStorage.setItem('razom.players', JSON.stringify(['Оля', 'Тарас', '']))
-    const { user, dialog } = await openSettings()
-    expect(within(dialog).getByText('Збережено імен на цьому пристрої: 2')).toBeInTheDocument()
+    const { user, dialog, router } = await openSettings()
+    expect(within(dialog).getByText('Гравців: 2 · команд: 0')).toBeInTheDocument()
 
-    await user.click(within(dialog).getByRole('button', { name: 'Забути гравців' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Залишити' }))
-    expect(localStorage.getItem('razom.players')).not.toBeNull()
+    await user.click(within(dialog).getByRole('link', { name: 'Змінити гравців і команди' }))
 
-    await user.click(within(dialog).getByRole('button', { name: 'Забути гравців' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Забути гравців' }))
-
-    expect(localStorage.getItem('razom.players')).toBeNull()
-    expect(within(dialog).getByText('Імен ще немає')).toBeInTheDocument()
-    expect(within(dialog).getByRole('button', { name: 'Забути гравців' })).toBeDisabled()
+    expect(router.state.location.pathname).toBe('/players')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('closes with its close button', async () => {

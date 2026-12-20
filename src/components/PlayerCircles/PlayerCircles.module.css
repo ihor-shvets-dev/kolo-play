@@ -1,0 +1,22 @@
+.circles {
+  display: block;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0 auto;
+}
+
+/* Like the app icon: colours add up where the circles overlap. */
+.group {
+  isolation: isolate;
+}
+
+.circle {
+  mix-blend-mode: screen;
+  transition: fill 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circle {
+    transition: none;
+  }
+}
