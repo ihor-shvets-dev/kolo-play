@@ -9,13 +9,12 @@ import styles from './HomePage.module.css'
 
 const DEVICE_ICONS: Record<Device, IconName[]> = {
   phone: ['phone'],
-  desktop: ['desktop'],
   any: ['phone', 'desktop'],
 }
 
 export function HomePage() {
   const { t } = useTranslation()
-  // A computer shows the games it plays best first; a phone keeps phone games on top.
+  // A computer shows the games it plays well first; a phone keeps phone games on top.
   const isDesktop = useMediaQuery('(min-width: 64rem)')
 
   return (

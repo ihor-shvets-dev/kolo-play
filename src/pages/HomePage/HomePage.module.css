@@ -46,7 +46,7 @@
   color: var(--color-text-muted);
 }
 
-/* Each group takes one of the icon's three colours. */
+/* Each group takes one of the icon's colours. */
 .icons {
   display: flex;
   gap: var(--space-1);
@@ -90,9 +90,9 @@
   }
 
   /*
-   * One grid of four equal columns for all cards. Desktop and either-device games share
-   * the first row as halves, phone games fill the second. Groups and lists are subgrids,
-   * and both card rows are 1fr, so every card has the same width and height.
+   * One grid of four equal columns for all cards: games for either device fill the first
+   * row, phone games the second. Groups and lists are subgrids, and both card rows are
+   * 1fr, so every card has the same width and height.
    */
   .groups {
     display: grid;
@@ -103,15 +103,11 @@
 
   .group {
     display: grid;
-    grid-column: span 2;
+    grid-column: 1 / -1;
     grid-row: span 2;
     grid-template-columns: subgrid;
     grid-template-rows: subgrid;
     row-gap: var(--space-4);
-  }
-
-  .group[data-device='phone'] {
-    grid-column: 1 / -1;
   }
 
   .groupTitle,
