@@ -138,9 +138,9 @@ test.describe('desktop', () => {
     expect(Math.abs(a.y - b.y)).toBeLessThan(4)
     expect(b.x).toBeGreaterThan(a.x + a.width - 1)
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Обирає Гравець 1')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Гравець 1')
     await page.keyboard.press('ArrowRight')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Обирає Гравець 2')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Гравець 2')
   })
 
   test('goes full screen and back', async ({ page }) => {

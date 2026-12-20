@@ -29,7 +29,7 @@ function settle() {
 /** Whose turn the heading names. */
 function turn(): string {
   const name = PLAYERS.find((player) =>
-    screen.getByRole('heading', { level: 1 }).textContent?.includes(`Обирає ${player}`),
+    screen.getByRole('heading', { level: 1 }).textContent?.includes(player),
   )
   if (!name) throw new Error('no player on turn')
   return name
@@ -63,6 +63,7 @@ describe('WouldYouRatherPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Течи те')
     await toSettings(user)
     expect(screen.getByRole('button', { name: '10' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('switch', { name: /Перемішувати чергу/ })).not.toBeChecked()
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     expect(screen.getByRole('button', { name: /Їжа/ })).toHaveAttribute('aria-pressed', 'true')
 
@@ -82,15 +83,15 @@ describe('WouldYouRatherPage', () => {
     await toStart(user)
     await user.click(screen.getByRole('button', { name: 'Почати' }))
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Оля')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Оля')
     expect(screen.getByRole('button', { name: 'Назад' })).toBeDisabled()
     const question = halves().first.textContent
     await user.click(halves().first)
     settle()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Петро')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Петро')
     expect(halves().first.textContent).toBe(question)
     await user.click(screen.getByRole('button', { name: 'Назад' }))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Оля')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Оля')
 
     // Оля and Петро always agree, Іра always disagrees with them.
     for (let pick = 0; pick < 30; pick++) {
@@ -118,13 +119,13 @@ describe('WouldYouRatherPage', () => {
     await user.click(screen.getByRole('button', { name: 'Почати' }))
     await user.keyboard('{ArrowLeft}')
     settle()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Петро')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Петро')
     await user.keyboard('{ArrowRight}')
     settle()
     await user.keyboard('{ArrowDown}')
     settle()
     // The next question starts one seat on.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Обирає Петро')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Петро')
     const question = halves().first.textContent
     await user.keyboard(' ')
     expect(halves().first.textContent).not.toBe(question)

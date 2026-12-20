@@ -103,18 +103,23 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
           aria-label={t('wouldYouRather.play.exit')}
           onClick={onExit}
         >
-          <Icon name="close" size={18} />
+          <Icon name="exit" size={20} />
         </button>
         <h1 className={styles.meta}>
           <span className={styles.category}>
             {t(`wouldYouRather.categories.${question.category}`)}
           </span>
           <span key={turn} className={styles.turn} style={{ color: playerColor(player) }}>
-            {t('wouldYouRather.play.turn', { name: game.players[player] })}
+            {game.players[player]}
           </span>
         </h1>
-        <button type="button" className={styles.pill} onClick={onFinish}>
-          {t('wouldYouRather.play.finish')}
+        <button
+          type="button"
+          className={styles.pill}
+          aria-label={t('wouldYouRather.play.finish')}
+          onClick={onFinish}
+        >
+          <Icon name="flag" size={20} />
         </button>
       </div>
 
@@ -140,10 +145,12 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
 
       <div className={`${styles.bar} ${styles.barBottom}`}>
         <button type="button" className={styles.pill} disabled={first} onClick={onBack}>
+          <Icon name="undo" size={18} />
           {t('wouldYouRather.play.back')}
         </button>
         <button type="button" className={styles.pill} onClick={onSkip}>
           {t('wouldYouRather.play.skip')}
+          <Icon name="skip" size={18} />
         </button>
       </div>
 

@@ -27,11 +27,11 @@ test('would you rather: everyone picks, then see who answered alike', async ({ p
     }
     for (let seat = 0; seat < PLAYERS.length; seat++) {
       const player = PLAYERS[(question - 1 + seat) % PLAYERS.length] ?? ''
-      await expect(heading).toContainText(`Обирає ${player}`)
+      await expect(heading).toContainText(player)
       const side = player === 'Іра' ? 'halfB' : 'halfA'
       await page.locator(`button[class*="${side}"]`).click()
       if (question === 10 && seat === PLAYERS.length - 1) await expect(done).toBeVisible()
-      else await expect(heading).not.toContainText(`Обирає ${player}`)
+      else await expect(heading).not.toContainText(player)
     }
   }
 

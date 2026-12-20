@@ -26,10 +26,19 @@
 }
 
 /* Settings: the question count above the categories. */
-.settings {
+.settings,
+.options {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+}
+
+/* Desktop: the question count and the order side by side, as two equal cards. */
+@media (min-width: 64rem) {
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* Play: full screen, two halves */
@@ -128,8 +137,10 @@
 }
 
 .pill {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   min-width: var(--tap-target);
   min-height: var(--tap-target);
   padding: 0 var(--space-4);
@@ -142,7 +153,7 @@
   cursor: pointer;
 }
 
-.barTop .pill:first-child {
+.barTop .pill {
   padding: 0;
 }
 

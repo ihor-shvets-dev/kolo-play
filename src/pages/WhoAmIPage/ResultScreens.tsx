@@ -88,7 +88,10 @@ export function YesNoResultScreen({ game, match, word, guessed, ms }: YesNoResul
   return (
     <section className={styles.screen}>
       <h1 className={styles.result}>
-        <span className={styles.big}>{guessed ? formatTime(ms) : '—'}</span>
+        {/* The time shows either way; a miss is greyed out, not a lone dash. */}
+        <span className={guessed ? styles.big : `${styles.big} ${styles.bigMissed}`}>
+          {formatTime(ms)}
+        </span>
         <span className={styles.bigSub}>
           {guessed
             ? t('whoAmI.result.yesNoSub', { name, time: formatTime(ms) })

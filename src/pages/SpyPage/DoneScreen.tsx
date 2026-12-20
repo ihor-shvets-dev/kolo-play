@@ -12,11 +12,15 @@ interface DoneScreenProps {
   onSettings: () => void
 }
 
-/** After the deal: who asks first, the location cheat sheet and the final reveal. */
+/**
+ * After the deal: who asks first and the final reveal. The location cheat
+ * sheet stays folded away until someone (usually the spy) asks for it.
+ */
 export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps) {
   const { t } = useTranslation()
   const { name, locale } = useLocationName()
   const [reveal, setReveal] = useState<'hidden' | 'armed' | 'shown'>('hidden')
+  const [showLocations, setShowLocations] = useState(false)
   const nameOf = (player: number) => names[player] ?? String(player + 1)
   const spies = deal.spies.map(nameOf).join(', ')
   const locations = deal.pool.map(name).sort((a, b) => a.localeCompare(b, locale))
@@ -34,13 +38,24 @@ export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps
       </div>
 
       <div className={styles.doneLocations}>
-        <h2 className={styles.rowTitle}>{t('spy.done.locationsTitle')}</h2>
-        <p className={styles.muted}>{t('spy.done.locationsNote')}</p>
-        <ul className={styles.locations}>
-          {locations.map((location) => (
-            <li key={location}>{location}</li>
-          ))}
-        </ul>
+        <button
+          type="button"
+          className={styles.ghost}
+          aria-expanded={showLocations}
+          onClick={() => setShowLocations(!showLocations)}
+        >
+          {showLocations ? t('spy.done.hideLocations') : t('spy.done.showLocations')}
+        </button>
+        {showLocations && (
+          <>
+            <p className={styles.muted}>{t('spy.done.locationsNote')}</p>
+            <ul className={styles.locations} aria-label={t('spy.done.locationsTitle')}>
+              {locations.map((location) => (
+                <li key={location}>{location}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
 
       <div className={styles.doneActions}>

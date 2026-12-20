@@ -585,19 +585,30 @@
     border-radius: var(--radius-lg);
   }
 
-  /* Settings: the options on the left, the categories on the right. */
+  /* Settings: the options on the left, the categories on the right, both the same height. */
   .settings {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-    align-items: start;
+    align-items: stretch;
     gap: var(--space-6);
   }
 
+  .settingsColumn > :last-child {
+    flex: 1;
+  }
+
   /*
-   * The round in the middle and the scores in a column on the right, like every other
-   * game. The top bar spans both.
+   * While players answer, the round is one centred block. On the reveal, the scores
+   * join in a column on the right, like every other game. The top bar spans both.
    */
   .page {
+    width: 100%;
+    max-width: var(--page-max-width);
+    margin-inline: auto;
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  .page:has(> .scores) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem);
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -626,15 +637,28 @@
    * more/less buttons on the right, next to the hand on the keyboard or mouse.
    */
   .answer {
-    flex: 1;
+    flex: none;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-template-columns: minmax(0, 1fr) 23rem;
     align-items: center;
-    gap: var(--space-6);
+    gap: var(--space-8);
+    width: 100%;
+    max-width: 62rem;
+    margin: auto;
+    padding: var(--space-8);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+    box-shadow: var(--glow-accent);
   }
 
   .answerTop {
+    flex: none;
     gap: var(--space-4);
+  }
+
+  .whoName {
+    font-size: var(--text-xl);
   }
 
   .question {

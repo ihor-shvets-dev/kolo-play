@@ -71,6 +71,8 @@ export interface Game {
   answers: (Side[] | null)[]
   /** Sides picked so far on the question on screen, in turn order. */
   picks: Side[]
+  /** Per question, the player indexes in the order they pick. */
+  orders: number[][]
 }
 
 /** How alike two players answered: `a` and `b` are player indexes. */
@@ -105,13 +107,16 @@ export function questionCount(bank: QuestionBank, selected: readonly Category[])
 
 /**
  * Deals `rounds` questions from the chosen categories. Which option goes first
- * is shuffled too, so no side is "the usual one".
+ * is shuffled too, so no side is "the usual one". Players pick in turn, the
+ * first picker moving one seat on with every question, or in a new random
+ * order every question with `shuffleOrder`.
  */
 export function startGame(
   bank: QuestionBank,
   selected: readonly Category[],
   players: readonly string[],
   rounds: number,
+  shuffleOrder = false,
   random: RandomSource = Math.random,
 ): Game | null {
   const questions = selected.flatMap((category) =>
@@ -122,7 +127,16 @@ export function startGame(
   )
   if (questions.length === 0 || players.length < 2) return null
   const deck = shuffle(questions, random).slice(0, rounds)
-  return { players: [...players], deck, index: 0, answers: [], picks: [] }
+  const seats = players.map((_, seat) => seat)
+  const orders = deck.map((_, index) =>
+    shuffleOrder ? shuffle(seats, random) : seats.map((seat) => (seat + index) % players.length),
+  )
+  return { players: [...players], deck, index: 0, answers: [], picks: [], orders }
+}
+
+/** Who picks in which turn on question `index`. */
+function orderOf(game: Game, index: number): number[] {
+  return game.orders[index] ?? game.players.map((_, seat) => seat)
 }
 
 export function currentQuestion(game: Game): Question | null {
@@ -133,20 +147,20 @@ export function isOver(game: Game): boolean {
   return game.index >= game.deck.length
 }
 
-/** The player picking now. The first picker moves one seat on with every question. */
+/** The player picking now. */
 export function turnPlayer(game: Game): number {
-  return (game.index + game.picks.length) % game.players.length
+  return orderOf(game, game.index)[game.picks.length] ?? 0
 }
 
 /** Turns picks in turn order into sides by player index, and back. */
-function bySeat(picks: readonly Side[], index: number, count: number): Side[] {
+function bySeat(picks: readonly Side[], order: readonly number[]): Side[] {
   const sides: Side[] = []
-  picks.forEach((side, turn) => (sides[(index + turn) % count] = side))
+  picks.forEach((side, turn) => (sides[order[turn] ?? turn] = side))
   return sides
 }
 
-function byTurn(sides: readonly Side[], index: number): Side[] {
-  return sides.map((_, turn) => sides[(index + turn) % sides.length] ?? 'a')
+function byTurn(sides: readonly Side[], order: readonly number[]): Side[] {
+  return order.map((seat) => sides[seat] ?? 'a')
 }
 
 /** The current player picks a side. After the last player, the next question comes up. */
@@ -154,7 +168,7 @@ export function pick(game: Game, side: Side): Game {
   if (isOver(game)) return game
   const picks = [...game.picks, side]
   if (picks.length < game.players.length) return { ...game, picks }
-  const answer = bySeat(picks, game.index, game.players.length)
+  const answer = bySeat(picks, orderOf(game, game.index))
   return { ...game, index: game.index + 1, answers: [...game.answers, answer], picks: [] }
 }
 
@@ -174,7 +188,7 @@ export function back(game: Game): Game {
     ...game,
     index,
     answers: game.answers.slice(0, index),
-    picks: previous ? byTurn(previous, index).slice(0, -1) : [],
+    picks: previous ? byTurn(previous, orderOf(game, index)).slice(0, -1) : [],
   }
 }
 

@@ -205,8 +205,6 @@ export const en = {
     },
     quit: 'End game',
     answer: {
-      answering: 'Answering:',
-      enteringNumber: 'Entering the number:',
       swap: 'Another question',
       moreLessHint: 'Then {{team}} will decide if the real answer is more or less.',
       prompt: 'Your answer',
@@ -314,6 +312,8 @@ export const en = {
       starter: 'Asking first',
       locationsTitle: 'Possible locations',
       locationsNote: 'The spy can peek here to guess the place.',
+      showLocations: 'Show possible locations',
+      hideLocations: 'Hide locations',
       reveal: 'Show the location and spies',
       revealConfirm: 'Game over? Tap again',
       location: 'Location',
@@ -615,6 +615,10 @@ export const en = {
     categoriesTitle: 'Categories',
     start: 'Start',
     rounds: 'Questions per game',
+    order: 'Who picks first',
+    shuffle: 'Shuffle the order',
+    shuffleOn: 'A new order of players for every question',
+    shuffleOff: 'The first pick moves one seat round the table',
     noCategories: 'Pick at least one category.',
     categories: {
       food: 'Food',
@@ -635,7 +639,6 @@ export const en = {
     play: {
       exit: 'Back to settings',
       or: 'or',
-      turn: '{{name}} picks',
       choose: 'Choose: {{option}}',
       back: 'Back',
       skip: 'Skip',
