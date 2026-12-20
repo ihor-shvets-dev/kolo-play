@@ -1,8 +1,6 @@
 /*
- * The buttons float at the bottom of the screen, over anything below the fold. There is no
- * solid bar, so the game's glow still shows: only a soft fade, darkest at the very bottom,
- * keeps scrolling content from showing through the buttons, and a primary button casts a
- * little of the game's glow on it.
+ * The buttons float at the bottom of the screen, over anything below the fold. No backing
+ * bar or fade, so the game's glow still shows: only the buttons catch taps and cast a shadow.
  */
 .bar {
   margin-top: auto;
@@ -16,28 +14,12 @@
   pointer-events: none;
 }
 
-.bar::before {
-  content: '';
-  position: absolute;
-  inset: 0 calc(-1 * var(--space-4)) calc(-1 * var(--screen-bottom));
-  z-index: -1;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    color-mix(in srgb, var(--color-bg) 80%, transparent) var(--space-3),
-    color-mix(in srgb, var(--color-bg) 94%, transparent)
-  );
-}
-
 .bar > * {
   pointer-events: auto;
 }
 
 .bar > :is(button, a) {
-  box-shadow:
-    var(--button-shadow, 0 0 #0000),
-    var(--shadow-card),
-    0 12px 40px -12px var(--button-glow, transparent);
+  box-shadow: var(--shadow-card);
 }
 
 /* Desktop: the screen fits without scrolling, so the buttons simply sit under the content. */
@@ -45,9 +27,5 @@
   .bar {
     position: static;
     padding-top: var(--space-4);
-  }
-
-  .bar::before {
-    content: none;
   }
 }
