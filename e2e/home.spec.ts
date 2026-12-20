@@ -14,10 +14,13 @@ test.describe('home screen', () => {
   test('fits a phone screen without sideways scrolling', async ({ page }) => {
     await page.goto('/')
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    // On a phone the screen scrolls inside <main>, so check both it and the page.
+    const overflow = await page.evaluate(() =>
+      [document.documentElement, document.querySelector('main')].map((box) =>
+        box ? box.scrollWidth - box.clientWidth : 0,
+      ),
     )
-    expect(overflow).toBe(0)
+    expect(overflow).toEqual([0, 0])
   })
 
   test('opens a game and comes back', async ({ page }) => {
