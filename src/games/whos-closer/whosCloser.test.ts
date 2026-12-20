@@ -217,6 +217,17 @@ describe('question bank', () => {
     }
   })
 
+  it('offers at least 1000 questions', () => {
+    expect(QUESTION_BANK.length).toBeGreaterThanOrEqual(1000)
+  })
+
+  it('never asks the same question twice', () => {
+    for (const texts of [ukQuestions, enQuestions]) {
+      const all = Object.values(texts).map((entry) => entry.text.toLocaleLowerCase())
+      expect(new Set(all).size).toBe(all.length)
+    }
+  })
+
   it('has text for every question in every language', () => {
     for (const texts of [ukQuestions, enQuestions]) {
       for (const entry of QUESTION_BANK) {
