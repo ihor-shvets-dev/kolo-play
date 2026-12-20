@@ -91,12 +91,6 @@
   line-height: 1;
 }
 
-.avatar-sm {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.7rem;
-}
-
 .avatar-md {
   width: 2.6rem;
   height: 2.6rem;
@@ -457,76 +451,6 @@
 
 .verdictWrong {
   background: var(--color-danger-fill);
-}
-
-.results {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.resultRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.faded {
-  opacity: 0.55;
-}
-
-.resultInfo {
-  flex: 1;
-  min-width: 0;
-}
-
-.resultName,
-.resultDetail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.resultName {
-  font-weight: 800;
-}
-
-.resultDetail {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.resultAnswer {
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.points {
-  display: grid;
-  place-items: center;
-  min-width: 2.9rem;
-  height: 2.1rem;
-  border-radius: 0.7rem;
-  background: var(--color-surface-raised);
-  color: var(--color-text-muted);
-  font-weight: 800;
-}
-
-.plus {
-  background: var(--color-success-fill);
-  color: var(--color-on-feedback);
-}
-
-.minus {
-  background: var(--color-danger-fill);
-  color: var(--color-on-feedback);
 }
 
 .banner {
