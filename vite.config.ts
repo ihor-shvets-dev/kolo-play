@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon-180.png'],
       manifest: {
-        name: 'Razom: Party Games',
-        short_name: 'Razom: Party Games',
+        name: 'Razom',
+        short_name: 'Razom',
         description: 'Party games for family and friends. One phone, passed around the table.',
         lang: 'uk',
         start_url: '/',
