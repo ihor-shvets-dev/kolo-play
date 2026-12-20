@@ -44,9 +44,11 @@
   font-weight: 700;
 }
 
+/* Focus recolours the border and thickens it inwards, so the box never changes size. */
 .input:focus {
   border-color: var(--color-accent);
   outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
 .remove {

@@ -46,6 +46,7 @@ describe('AliasPage', () => {
 
   it('plays a round: swipe words, fix one in review, and score it', async () => {
     const { user } = await setUpGame()
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 
     expect(screen.getByRole('heading', { name: 'Кмітливі їжаки' })).toBeInTheDocument()
@@ -77,6 +78,7 @@ describe('AliasPage', () => {
   it('keeps the last word when time runs out and lets any team claim it', async () => {
     const { user } = await setUpGame()
     await user.click(screen.getByRole('button', { name: '30 с' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
     await user.click(screen.getByRole('button', { name: 'Почати раунд' }))
     countDown()
@@ -96,6 +98,7 @@ describe('AliasPage', () => {
 
   it('ends the game and offers a rematch', async () => {
     const { user } = await setUpGame()
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
     await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
 
@@ -106,6 +109,7 @@ describe('AliasPage', () => {
 
   it('remembers a game between rounds', async () => {
     const first = await setUpGame()
+    await first.user.click(screen.getByRole('button', { name: 'Далі' }))
     await first.user.click(screen.getByRole('button', { name: 'Почати гру' }))
     first.unmount()
 

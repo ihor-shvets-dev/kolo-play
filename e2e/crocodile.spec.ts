@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { toSecondSettingsStep } from './steps.ts'
 
 test('crocodile: act out words, score the guessers and crown the winner', async ({ page }) => {
   await page.goto('/')
@@ -43,6 +44,7 @@ test('crocodile in teams: act out words against the clock and score them', async
   await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('button', { name: 'Далі' }).click()
   await page.getByRole('button', { name: /Мікс/ }).click()
+  await toSecondSettingsStep(page)
   await page.getByRole('button', { name: 'Почати гру' }).click()
 
   await expect(page.getByText('Зараз показує')).toBeVisible()

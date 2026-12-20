@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { ActionBar } from '../../components/ActionBar/ActionBar'
 import { Button } from '../../components/Button/Button'
 import { GameTopBar } from '../../components/GameTopBar/GameTopBar'
 import { ScoreBoard } from '../../components/ScoreBoard/ScoreBoard'
@@ -30,12 +31,14 @@ export function TurnScreen({ game, match }: { game: WhoAmI; match: Match }) {
       <div className={styles.turnMain}>
         <h1 className={styles.guesser}>{t('whoAmI.turn.guesser', { name })}</h1>
         <p className={styles.lead}>{t('whoAmI.turn.hint', { name })}</p>
-        <Button
-          className={match.mode === 'fast' ? undefined : styles.primarySun}
-          onClick={game.beginTurn}
-        >
-          {t('whoAmI.turn.start')}
-        </Button>
+        <ActionBar className={styles.turnActions}>
+          <Button
+            className={match.mode === 'fast' ? undefined : styles.primarySun}
+            onClick={game.beginTurn}
+          >
+            {t('whoAmI.turn.start')}
+          </Button>
+        </ActionBar>
       </div>
     </section>
   )

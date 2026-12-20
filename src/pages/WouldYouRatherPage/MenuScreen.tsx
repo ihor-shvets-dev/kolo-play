@@ -4,13 +4,13 @@ import { Button } from '../../components/Button/Button'
 import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
 import { FormError } from '../../components/FormError/FormError'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
-import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
 import type { Settings } from '../../games/would-you-rather/storage'
+import { useSplitSettings } from '../../hooks/useSplitSettings'
 import {
   CATEGORIES,
   CATEGORY_EMOJI,
@@ -21,7 +21,6 @@ import {
 import { checkPlayers, MAX_PLAYERS, type PlayersError } from '../../players/players'
 import styles from './WouldYouRatherPage.module.css'
 
-const RULES = ['read', 'pick', 'argue'] as const
 export const MIN_PLAYERS = 2
 export type MenuStep = 'intro' | 'players' | 'settings'
 
@@ -36,7 +35,7 @@ interface MenuScreenProps {
   onStart: () => void
 }
 
-/** The game's opening screen with the rules, then players, then settings. */
+/** The game's opening screen, then players, then settings. */
 export function MenuScreen({
   step,
   onStep,
@@ -49,15 +48,12 @@ export function MenuScreen({
   const { t } = useTranslation()
   const [playersError, setPlayersError] = useState<PlayersError | null>(null)
   const empty = questionCount(bank, settings.categories) === 0
+  const split = useSplitSettings()
+  const total = split.separate ? 3 : 2
 
   if (step === 'intro') {
     return (
-      <ScreenLayout
-        footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}
-        aside={
-          <HowToPlay steps={RULES.map((rule) => ({ text: t(`wouldYouRather.rules.${rule}`) }))} />
-        }
-      >
+      <ScreenLayout footer={<Button onClick={() => onStep('players')}>{t('ui.newGame')}</Button>}>
         <GameIntro
           title={
             <>
@@ -82,7 +78,7 @@ export function MenuScreen({
         header={
           <StepHeader
             title={t('ui.players')}
-            step={{ current: 1, total: 2 }}
+            step={{ current: 1, total }}
             onBack={() => onStep('intro')}
           />
         }
@@ -104,49 +100,60 @@ export function MenuScreen({
     )
   }
 
+  const { showFirst, showSecond } = split
+  const onCategories = split.separate && showSecond
+
   return (
     <ScreenLayout
       width="wide"
       header={
         <StepHeader
-          title={t('ui.settings')}
-          step={{ current: 2, total: 2 }}
-          onBack={() => onStep('players')}
+          title={onCategories ? t('ui.categories') : t('ui.settings')}
+          step={{ current: onCategories ? 3 : 2, total }}
+          onBack={onCategories ? split.close : () => onStep('players')}
         />
       }
       footer={
-        <>
-          {empty && <FormError>{t('wouldYouRather.noCategories')}</FormError>}
-          <Button disabled={empty} onClick={onStart}>
-            {t('wouldYouRather.start')}
-          </Button>
-        </>
+        showSecond ? (
+          <>
+            {empty && <FormError>{t('wouldYouRather.noCategories')}</FormError>}
+            <Button disabled={empty} onClick={onStart}>
+              {t('wouldYouRather.start')}
+            </Button>
+          </>
+        ) : (
+          <Button onClick={split.open}>{t('ui.next')}</Button>
+        )
       }
     >
       <div className={styles.settings}>
-        <SettingsSection title={t('wouldYouRather.rounds')}>
-          <OptionGroup
-            label={t('wouldYouRather.rounds')}
-            value={settings.rounds}
-            options={ROUNDS.map((rounds) => ({ value: rounds, label: String(rounds) }))}
-            onChange={(rounds) => onChange({ ...settings, rounds })}
+        {showFirst && (
+          <SettingsSection title={t('wouldYouRather.rounds')}>
+            <OptionGroup
+              label={t('wouldYouRather.rounds')}
+              value={settings.rounds}
+              options={ROUNDS.map((rounds) => ({ value: rounds, label: String(rounds) }))}
+              onChange={(rounds) => onChange({ ...settings, rounds })}
+            />
+          </SettingsSection>
+        )}
+        {showSecond && (
+          <CategoryPicker
+            title={t('wouldYouRather.categoriesTitle')}
+            items={CATEGORIES.map((category) => ({
+              id: category,
+              name: t(`wouldYouRather.categories.${category}`),
+              emoji: CATEGORY_EMOJI[category],
+            }))}
+            selected={settings.categories}
+            onChange={(next) =>
+              onChange({
+                ...settings,
+                categories: CATEGORIES.filter((category) => next.includes(category)),
+              })
+            }
           />
-        </SettingsSection>
-        <CategoryPicker
-          title={t('wouldYouRather.categoriesTitle')}
-          items={CATEGORIES.map((category) => ({
-            id: category,
-            name: t(`wouldYouRather.categories.${category}`),
-            emoji: CATEGORY_EMOJI[category],
-          }))}
-          selected={settings.categories}
-          onChange={(next) =>
-            onChange({
-              ...settings,
-              categories: CATEGORIES.filter((category) => next.includes(category)),
-            })
-          }
-        />
+        )}
       </div>
     </ScreenLayout>
   )

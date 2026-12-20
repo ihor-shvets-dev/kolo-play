@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { ActionBar } from '../../components/ActionBar/ActionBar'
 import { Button } from '../../components/Button/Button'
 import { GameResults } from '../../components/GameResults/GameResults'
 import { Icon } from '../../components/Icon/Icon'
@@ -113,9 +114,11 @@ export function YesNoResultScreen({ game, match, word, guessed, ms }: YesNoResul
 function NextButton({ game, match, sun = false }: { game: WhoAmI; match: Match; sun?: boolean }) {
   const { t } = useTranslation()
   return (
-    <Button className={sun ? styles.primarySun : undefined} onClick={game.next}>
-      {isOver(match) ? t('whoAmI.result.winner') : t('whoAmI.result.next')}
-    </Button>
+    <ActionBar>
+      <Button className={sun ? styles.primarySun : undefined} onClick={game.next}>
+        {isOver(match) ? t('whoAmI.result.winner') : t('whoAmI.result.next')}
+      </Button>
+    </ActionBar>
   )
 }
 

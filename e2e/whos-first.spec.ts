@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { toSecondSettingsStep } from './steps.ts'
 
 test('who is first: play to the target and crown the winner', async ({ page }) => {
   await page.goto('/games/whos-first')
@@ -7,6 +8,7 @@ test('who is first: play to the target and crown the winner', async ({ page }) =
   await page.getByRole('textbox', { name: 'Ім’я гравця 2' }).fill('Петро')
   await page.getByRole('button', { name: 'Далі' }).click()
   await page.getByRole('button', { name: '5', exact: true }).click()
+  await toSecondSettingsStep(page)
   await page.getByRole('button', { name: 'Почати гру' }).click()
 
   for (let round = 1; round <= 5; round++) {

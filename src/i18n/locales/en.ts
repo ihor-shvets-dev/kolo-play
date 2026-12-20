@@ -67,8 +67,8 @@ export const en = {
     next: 'Next',
     newGame: 'New game',
     settings: 'Game settings',
+    categories: 'Categories',
     players: 'Who’s playing?',
-    howToPlay: 'How to play',
     step: 'Step {{current}} of {{total}}',
     selectAll: 'Select all',
     clearAll: 'Clear all',
@@ -99,16 +99,16 @@ export const en = {
     endedEarly: 'ended early',
   },
   crocodile: {
-    tagline: 'Act out the word without a sound, and let the others guess it.',
+    tagline: 'Act out the word without words or sounds. Everyone else guesses.',
     modeLabel: 'Game mode',
     modes: {
       players: {
         title: 'Everyone for themselves',
-        description: 'Whoever guesses the word scores a point and acts out the next one.',
+        description: 'Whoever guesses first scores a point and acts out the next word.',
       },
       teams: {
         title: 'Teams',
-        description: 'Act out as many words as you can for your team before time runs out.',
+        description: 'Teams take turns against the clock. Every word your team guesses is a point.',
       },
     },
     difficulty: 'Word difficulty',
@@ -128,19 +128,6 @@ export const en = {
       note: 'Only the person acting looks',
       closedLabel: 'Face-down card. Tap the card to see the word. Only the person acting looks',
       wordLabel: 'Word: {{word}}',
-    },
-    rules: {
-      act: 'One player opens the card and acts out the word. No words, no sounds.',
-      guess: 'Everyone else guesses out loud. Whoever gets it first scores a point and acts next.',
-      skip: 'Too hard? Tap “Another word”. End the game whenever you like to see the winner.',
-    },
-    teamRules: {
-      teams:
-        'Split into teams. Teams take turns: one player acts out the words, the rest of their team guesses.',
-      act: 'No words and no sounds. Guessed? Swipe the circle up. Skipping? Swipe it down.',
-      clock:
-        'The clock is ticking: the more words your team guesses, the more points. The word on screen when time runs out can still be guessed.',
-      win: 'The first team to reach the target wins. The round always finishes, so every team gets the same number of turns.',
     },
     teams: {
       turn: 'Acting now',
@@ -162,33 +149,18 @@ export const en = {
     },
   },
   whosCloser: {
-    tagline: 'A quiz where every answer is a number. Nobody knows for sure, so go with your gut.',
+    tagline: 'Every answer is a number. Nobody knows for sure, so trust your gut.',
     modeLabel: 'Game mode',
     modes: {
       closest: {
         name: 'Closest wins',
-        description: 'Everyone names a number. Whoever is closest to the truth scores.',
+        description: 'Everyone types a guess. Spot on scores 2, closest scores 1.',
       },
       moreLess: {
         name: 'More or less',
-        description: 'Two teams: one names a number, the other says if the answer is more or less.',
+        description:
+          'One team names a number, the other says if the answer is more or less. Then swap.',
       },
-    },
-    closestRules: {
-      step1: 'Every answer is a <b>number</b>',
-      step2: 'Take turns typing your guess, or pass',
-      step3: 'The closer you are to the real answer, the more points you get',
-      bullseye: 'Spot on',
-      closest: 'Closest to the answer',
-      furthest: 'Furthest from the answer',
-    },
-    moreLessRules: {
-      step1: 'One team enters a number',
-      step2: 'The other decides: is the real answer <b>more</b> or <b>less</b>?',
-      step3: 'Next round the teams swap roles',
-      judgedRight: 'Right call: the judging team scores',
-      judgedWrong: 'Wrong call: the number team scores',
-      note: 'If the number is exactly right, the team that entered it scores.',
     },
     players: {
       title: 'Players',
@@ -216,7 +188,6 @@ export const en = {
       },
     },
     options: {
-      title: 'Game settings',
       target: 'Points to win',
       teamsNote: 'Teams always take turns, and there are no penalties.',
       rulesTitle: 'Rules',
@@ -304,13 +275,7 @@ export const en = {
   },
   spy: {
     tagline:
-      'Set up the game, then pass the phone around: everyone takes a turn to look at their card.',
-    rules: {
-      deal: 'Pass the phone round. Everyone sees the same location, except the spy.',
-      ask: 'Take turns asking each other about the place. Answer so the others can tell you’ve been there, without giving it away.',
-      vote: 'Suspect someone? Vote. Catch the spy and everyone else wins.',
-      spy: 'The spy wins by staying hidden, or by working out the location.',
-    },
+      'Everyone sees the same location except the spy. Ask each other questions and catch the spy before they guess the place.',
     spies: 'Spies',
     spiesMax: 'Up to {{max}}',
     spiesOnlyOne: 'Just 1 for this many players',
@@ -360,20 +325,7 @@ export const en = {
   },
   alias: {
     tagline:
-      'Explain the word to your team without saying it. Guessed? Swipe the circle up. Skipping? Swipe it down.',
-    rules: {
-      teams:
-        'Split into teams. Teams take turns: one player explains the words, the rest of their team guesses.',
-      allowed:
-        '<b>You can</b> use synonyms, opposites, associations and descriptions. <b>You can’t</b> say the word or part of it, translate it or act it out.',
-      swipe:
-        'Guessed it? Swipe the word <b>up</b> for +1 point. Stuck? Swipe it <b>down</b> to get the next word. With the penalty on, a skip costs 1 point.',
-      lastWord:
-        'When time runs out, the last word stays on screen and can still be explained. With “Last word for everyone” on, any team may guess it, and whoever is first gets the point.',
-      buttons:
-        'You can also tap “Got it” or “Skip” instead of swiping, or press ↑ and ↓ on a keyboard.',
-      end: 'After the round, check the words and fix any mistakes. The game ends when, after a full circle, one team has reached the target and is ahead of everyone else.',
-    },
+      'Explain the word to your team without saying it. Swipe up if they got it, down to skip.',
     teams: {
       title: 'Teams',
       label: 'Team {{number}} name',
@@ -385,7 +337,6 @@ export const en = {
       full: 'That’s the maximum: 6 teams.',
     },
     settings: {
-      title: 'Settings',
       difficulty: 'Word difficulty',
       difficulties: {
         easy: { name: 'Easy', example: 'cat, ball, cake' },
@@ -452,32 +403,9 @@ export const en = {
     },
   },
   whosFirst: {
-    tagline: 'Open a letter and a category, then be the fastest to name a word that fits.',
-    rules: {
-      letter: {
-        title: 'Open the letter',
-        text: 'The first card shows the letter your word has to start with.',
-      },
-      category: {
-        title: 'Open the category',
-        text: 'As soon as the second card flips, everyone hunts for a word that fits at once.',
-      },
-      first: {
-        title: 'First one scores',
-        text: 'Tap “Who was first?” and pick the player who said a fitting word first.',
-      },
-      stuck: {
-        title: 'Stuck?',
-        text: 'Swap the letter or category with the button on the card, or skip the round.',
-      },
-      win: {
-        title: 'Winning',
-        text: 'First to the target score wins. You can also end the game early.',
-      },
-    },
+    tagline: 'Open a letter and a category. First to name a word that fits scores a point.',
     players: {},
     settings: {
-      title: 'Game settings',
       target: 'Points to win',
       letters: 'Letters',
       letterCount: '{{count}} in play',
@@ -540,7 +468,7 @@ export const en = {
     },
   },
   guessTheWord: {
-    tagline: 'Open the hidden word letter by letter. Whoever names it first scores a point.',
+    tagline: 'Call out letters to open the hidden word. Whoever names it first scores a point.',
     categoriesTitle: 'Categories',
     noCategories: 'Pick at least one category.',
     players: {
@@ -549,12 +477,6 @@ export const en = {
       end: 'End game',
       playAgain: 'Play again with the same players',
       change: 'Change players',
-    },
-    rules: {
-      theme: 'Pick categories, or let the host type in a secret word.',
-      letters:
-        'Call out letters one by one. Right letters open up in the word, wrong ones count as misses.',
-      score: 'Whoever names the word first scores a point. Then on to the next word.',
     },
     ownWord: { name: 'Make up a word' },
     themes: {
@@ -610,28 +532,18 @@ export const en = {
     },
   },
   whoAmI: {
-    tagline: 'A game for the whole family. Everyone sees the word except you.',
-    rules: {
-      turns: 'Players take turns guessing, round the table. Everyone else sees the word.',
-      modes:
-        'Against the clock: the others explain, you guess as many words as you can. Yes or no: you ask, the others answer only “yes” or “no”.',
-      win: 'The first to reach the target wins. The lap is always finished, so everyone gets the same number of turns.',
-    },
+    tagline: 'Everyone sees the word except the one guessing. Take turns round the table.',
     modeLabel: 'Game mode',
     continue: 'Continue the game',
     modes: {
       fast: {
         title: 'Against the clock',
-        description: 'Guess as many words as you can before time runs out. Every word is a point.',
-        intro:
-          'The others explain the word without saying it. Guess as many as you can while the timer runs. Swipe the card up if you got it, down to skip. The word on screen when time runs out can still be guessed.',
+        description: 'The others explain, you guess as many words as you can before time runs out.',
       },
       yesNo: {
         title: 'Yes or no',
         description:
-          'One word each. Ask questions, the others answer only “yes” or “no”. The fastest of each lap gets a point.',
-        intro:
-          'One word per turn. Ask questions, the others answer only “yes” or “no”. The stopwatch shows how long it takes you. Strange word? The others can tap “Another word”, and the stopwatch starts over.',
+          'Ask questions, the others answer only “yes” or “no”. The fastest guess of each lap scores.',
       },
     },
     setup: {
@@ -699,13 +611,7 @@ export const en = {
   wouldYouRather: {
     titleTop: 'Would you',
     titleBottom: 'rather',
-    tagline:
-      'Two options, one choice. Everyone picks their own, and at the end you see who thinks alike.',
-    rules: {
-      read: 'Read both options out loud.',
-      pick: 'Take turns: each player taps one option. No “both”, no “neither”.',
-      argue: 'Explain your choice and argue. At the end, see who answered most and least alike.',
-    },
+    tagline: 'Read both options out loud and everyone picks one. No “both”, no “neither”.',
     categoriesTitle: 'Categories',
     start: 'Start',
     rounds: 'Questions per game',
@@ -747,7 +653,7 @@ export const en = {
       furthest: 'Furthest: {{names}} · {{percent}}%',
       empty: 'Nobody answered a question this time.',
       again: 'Play again',
-      menu: 'Settings',
+      menu: 'Game settings',
     },
   },
   keyboard: {

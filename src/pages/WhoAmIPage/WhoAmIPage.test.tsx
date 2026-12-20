@@ -27,7 +27,7 @@ function setUp() {
 
 type User = ReturnType<typeof setUp>['user']
 
-/** Goes through the two setup steps with the default players and categories. */
+/** Goes through the setup steps (players, settings, categories) with the defaults. */
 async function setUpGame(user: User, mode: RegExp, target: string) {
   await user.click(screen.getByRole('button', { name: mode }))
   await user.click(screen.getByRole('button', { name: 'Нова гра' }))
@@ -35,6 +35,7 @@ async function setUpGame(user: User, mode: RegExp, target: string) {
   await user.click(screen.getByRole('button', { name: 'Далі' }))
   expect(screen.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: target }))
+  await user.click(screen.getByRole('button', { name: 'Далі' }))
   await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 }
 
@@ -78,6 +79,8 @@ describe('WhoAmIPage', () => {
     const { user } = setUp()
     await user.click(screen.getByRole('button', { name: 'Нова гра' }))
     await user.click(screen.getByRole('button', { name: 'Далі' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Категорії' })).toBeInTheDocument()
     for (const topic of [/Тварини/, /Їжа/, /Предмети/, /Персонажі/]) {
       await user.click(screen.getByRole('button', { name: topic }))
     }
@@ -133,6 +136,7 @@ describe('WhoAmIPage', () => {
     await user.click(screen.getByRole('button', { name: 'Нова гра' }))
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: '30 с' }))
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
     await user.click(screen.getByRole('button', { name: 'Почати хід' }))
     countDown()

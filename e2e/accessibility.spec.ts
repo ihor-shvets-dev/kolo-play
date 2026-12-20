@@ -1,4 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright'
+import { toSecondSettingsStep } from './steps.ts'
 import { expect, test, type Page } from '@playwright/test'
 
 // Settle animations so colour checks see the final frame.
@@ -8,7 +9,11 @@ test.use({ reducedMotion: 'reduce' })
 async function expectNoViolations(page: Page) {
   // The main buttons float over the content while it scrolls, so a tile half under them
   // looks too small to axe. At the bottom of the page nothing is covered.
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.evaluate(() => {
+    // A phone scrolls the screen inside <main>, a desktop scrolls the page.
+    document.querySelector('main')?.scrollTo(0, 1e6)
+    window.scrollTo(0, document.body.scrollHeight)
+  })
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     // The Crocodile and Spy cards flip in 3D: both faces stay in the DOM, so axe reads the
@@ -49,6 +54,8 @@ test("who's closer setup and reveal", async ({ page }) => {
   await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('button', { name: 'Далі' }).click()
   await expectNoViolations(page)
+  await toSecondSettingsStep(page)
+  await expectNoViolations(page)
 
   await page.getByRole('button', { name: 'Почати гру' }).click()
   await expectNoViolations(page)
@@ -65,6 +72,8 @@ test('spy setup and a dealt card', async ({ page }) => {
   await expectNoViolations(page)
   await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('button', { name: 'Далі' }).click()
+  await expectNoViolations(page)
+  await toSecondSettingsStep(page)
   await expectNoViolations(page)
 
   await page.getByRole('button', { name: 'Роздати карти' }).click()
@@ -88,30 +97,31 @@ test('guess the word setup, a solved word and who guessed it', async ({ page }) 
   await expectNoViolations(page)
 })
 
-test('setup screens of the other games, with the rules open', async ({ page }) => {
-  const openRules = () => page.getByText('Як грати').click()
-
+test('setup screens of the other games', async ({ page }) => {
   await page.goto('/games/alias')
-  await openRules()
   await expectNoViolations(page)
   await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('button', { name: 'Далі' }).click()
   await expectNoViolations(page)
 
   await page.goto('/games/whos-first')
-  await openRules()
   await expectNoViolations(page)
   await page.getByRole('button', { name: 'Нова гра' }).click()
   await page.getByRole('button', { name: 'Далі' }).click()
   await expectNoViolations(page)
+  await toSecondSettingsStep(page)
+  await expectNoViolations(page)
 
   await page.goto('/games/who-am-i')
-  await openRules()
   await expectNoViolations(page)
   await page.getByRole('button', { name: /На швидкість/ }).click()
   await expectNoViolations(page)
 
   await page.goto('/games/would-you-rather')
-  await openRules()
+  await expectNoViolations(page)
+  await page.getByRole('button', { name: 'Нова гра' }).click()
+  await page.getByRole('button', { name: 'Далі' }).click()
+  await expectNoViolations(page)
+  await toSecondSettingsStep(page)
   await expectNoViolations(page)
 })

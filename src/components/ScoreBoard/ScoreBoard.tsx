@@ -14,17 +14,31 @@ interface ScoreBoardProps {
    * instead of a strip of chips above it.
    */
   side?: boolean
+  /**
+   * Phones hide the scores during play to keep the game on one screen; set this where the
+   * scores are the point of the screen, such as a round's results.
+   */
+  showOnPhone?: boolean
   className?: string
 }
 
 /** Everyone's points during play, in seat order, with the leaders highlighted. */
-export function ScoreBoard({ label, players, target, side = false, className }: ScoreBoardProps) {
+export function ScoreBoard({
+  label,
+  players,
+  target,
+  side = false,
+  showOnPhone = false,
+  className,
+}: ScoreBoardProps) {
   const top = Math.max(0, ...players.map((player) => player.score))
   const columns = players.length <= 4 ? players.length : Math.ceil(players.length / 2)
 
   return (
     <ol
-      className={[styles.scores, side && styles.side, className].filter(Boolean).join(' ')}
+      className={[styles.scores, side && styles.side, showOnPhone || styles.desktopOnly, className]
+        .filter(Boolean)
+        .join(' ')}
       aria-label={label}
       style={{ '--columns': columns, '--count': players.length } as CSSProperties}
     >

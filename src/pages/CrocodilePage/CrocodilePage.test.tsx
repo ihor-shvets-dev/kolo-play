@@ -114,6 +114,7 @@ describe('CrocodilePage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Команди' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     expect(screen.getByRole('button', { name: /Мікс/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 
     expect(screen.getByText('Зараз показує')).toBeInTheDocument()

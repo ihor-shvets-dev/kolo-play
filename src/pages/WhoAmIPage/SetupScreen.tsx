@@ -9,6 +9,7 @@ import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
 import { TextField } from '../../components/TextField/TextField'
+import { useSplitSettings } from '../../hooks/useSplitSettings'
 import { MAX_PLAYERS, type PlayersError } from '../../players/players'
 import {
   CATEGORIES,
@@ -41,13 +42,15 @@ const STEP_TITLES = {
   settings: 'ui.settings',
 } as const
 
-/** Two steps before the game: players, then the target, timer and categories. */
+/** Before the game: players, then the target, timer and categories (two steps on a phone). */
 export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
   const { t } = useTranslation()
   const { mode } = game.settings
   const [error, setError] = useState<SetupError | PlayersError | null>(null)
   const index = STEPS.indexOf(step)
-  const last = index === STEPS.length - 1
+  const split = useSplitSettings()
+  const onCategories = step === 'settings' && split.separate && split.showSecond
+  const last = step === 'settings' && split.showSecond
 
   const errorText = (code: SetupError | PlayersError) =>
     code === 'duplicateNames' || code === 'tooMany'
@@ -56,11 +59,13 @@ export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
 
   const goTo = (next: SetupStep | undefined) => {
     setError(null)
+    split.close()
     if (next) game.openSetup(next)
     else game.home()
   }
 
   const goForward = () => {
+    if (step === 'settings' && !last) return split.open()
     const stepError = game.checkStep(step)
     if (stepError) return setError(stepError)
     if (last) game.start()
@@ -72,9 +77,12 @@ export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
       width={step === 'settings' ? 'wide' : 'column'}
       header={
         <StepHeader
-          title={t(STEP_TITLES[step])}
-          step={{ current: index + 1, total: STEPS.length }}
-          onBack={() => goTo(STEPS[index - 1])}
+          title={onCategories ? t('ui.categories') : t(STEP_TITLES[step])}
+          step={{
+            current: onCategories ? 3 : index + 1,
+            total: split.separate ? 3 : 2,
+          }}
+          onBack={() => (onCategories ? split.close() : goTo(STEPS[index - 1]))}
         />
       }
       footer={
@@ -95,8 +103,8 @@ export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
       )}
       {step === 'settings' && (
         <div className={styles.settings}>
-          <RulesColumn game={game} mode={mode} />
-          <TopicsColumn game={game} onEdit={() => setError(null)} />
+          {split.showFirst && <OptionsColumn game={game} mode={mode} />}
+          {split.showSecond && <TopicsColumn game={game} onEdit={() => setError(null)} />}
         </div>
       )}
     </ScreenLayout>
@@ -147,14 +155,13 @@ function TopicsColumn({ game, onEdit }: { game: WhoAmI; onEdit: () => void }) {
   )
 }
 
-function RulesColumn({ game, mode }: { game: WhoAmI; mode: Mode }) {
+function OptionsColumn({ game, mode }: { game: WhoAmI; mode: Mode }) {
   const { t } = useTranslation()
   const { settings, update } = game
   const targetLabel = t(`whoAmI.setup.target.${mode}`)
 
   return (
     <div className={styles.settingsColumn}>
-      <p className={styles.lead}>{t(`whoAmI.modes.${mode}.intro`)}</p>
       <SettingsSection title={targetLabel}>
         <OptionGroup
           label={targetLabel}

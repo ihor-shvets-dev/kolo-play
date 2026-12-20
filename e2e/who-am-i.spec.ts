@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { toSecondSettingsStep } from './steps.ts'
 
 test('who am I: take timed turns, fix an answer and see the winner', async ({ page }) => {
   await page.goto('/games/who-am-i')
@@ -15,6 +16,7 @@ test('who am I: take timed turns, fix an answer and see the winner', async ({ pa
   await page.getByRole('button', { name: 'Далі' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeVisible()
   await page.getByRole('button', { name: '10', exact: true }).click()
+  await toSecondSettingsStep(page)
   await page.getByRole('button', { name: 'Почати гру' }).click()
 
   // A random player guesses first, then the phone goes round the table.
@@ -41,7 +43,9 @@ test('who am I: take timed turns, fix an answer and see the winner', async ({ pa
 
   await page.getByRole('button', { name: 'Далі' }).click()
   await expect(heading).toHaveText(`Вгадує ${second}`)
-  await expect(page.getByRole('list', { name: 'Рахунок' })).toContainText(`${first}2`)
+  await expect(page.getByRole('list', { name: 'Рахунок', includeHidden: true })).toContainText(
+    `${first}2`,
+  )
 
   // Ending early still names the leader.
   await page.getByRole('button', { name: 'Завершити гру' }).click()

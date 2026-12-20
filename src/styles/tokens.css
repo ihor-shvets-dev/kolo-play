@@ -92,6 +92,8 @@
   --wide-max-width: var(--content-max-width);
   --page-max-width: var(--content-max-width);
   --tap-target: 2.75rem;
+  /* Space under the last button of a phone screen: low, but clear of the home indicator. */
+  --screen-bottom: max(var(--space-2), calc(env(safe-area-inset-bottom) - var(--space-2)));
 }
 
 /*

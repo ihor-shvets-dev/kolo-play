@@ -52,6 +52,13 @@
   transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* A phone keeps its height for the game itself; the scores show on desktop and at the end. */
+@media (max-width: 63.99rem) {
+  .desktopOnly {
+    display: none;
+  }
+}
+
 /* Desktop: bigger names and scores, readable from across the table. */
 @media (min-width: 64rem) {
   .chip {

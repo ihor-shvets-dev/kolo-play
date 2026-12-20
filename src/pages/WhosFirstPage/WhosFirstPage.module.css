@@ -109,11 +109,18 @@
   gap: var(--space-4);
 }
 
+/* The letters in play, as a preview: only desktop has the room, a phone names the hard ones. */
 .letters {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   gap: 5px;
   margin-top: var(--space-3);
+}
+
+@media (min-width: 64rem) {
+  .letters {
+    display: flex;
+  }
 }
 
 .letterTile {

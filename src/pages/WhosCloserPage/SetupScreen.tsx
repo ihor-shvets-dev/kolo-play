@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
 import { FormError } from '../../components/FormError/FormError'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
-import { HowToPlay } from '../../components/HowToPlay/HowToPlay'
 import { ModePicker } from '../../components/ModePicker/ModePicker'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
@@ -13,6 +12,7 @@ import { StepHeader } from '../../components/StepHeader/StepHeader'
 import { Stepper } from '../../components/Stepper/Stepper'
 import { TextField } from '../../components/TextField/TextField'
 import { Toggle } from '../../components/Toggle/Toggle'
+import { useSplitSettings, type SplitSettings } from '../../hooks/useSplitSettings'
 import { CATEGORIES, CATEGORY_EMOJI } from '../../games/whos-closer/questions/bank'
 import type { SetupStep } from '../../games/whos-closer/storage'
 import {
@@ -33,13 +33,16 @@ const MODES = [
 ] as const
 const TARGET_PRESETS = [5, 10, 15, 20] as const
 
-/** The setup steps: mode and rules, players, then the game settings with the categories. */
+/** The setup steps: mode, players, then the game settings with the categories. */
 export function SetupScreen({ game }: { game: WhosCloser }) {
   const { t } = useTranslation()
   const [error, setError] = useState<SetupError | null>(null)
   const { step, settings } = game
   const isTeams = settings.mode === 'moreLess'
   const index = STEPS.indexOf(step)
+  const split = useSplitSettings()
+  const onCategories = step === 'settings' && split.separate && split.showSecond
+  const lastStep = step === 'settings' && split.showSecond
 
   const errorText = (code: SetupError) =>
     code === 'noCategories'
@@ -50,6 +53,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
 
   const goTo = (next: SetupStep) => {
     setError(null)
+    split.close()
     game.goTo(next)
   }
 
@@ -58,11 +62,15 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
       const nameError = game.checkNames()
       if (nameError) return setError(nameError)
     }
+    if (step === 'settings' && !lastStep) return split.open()
     if (step === 'settings') {
       const startError = game.start()
       if (startError) {
         setError(startError)
-        if (startError !== 'noCategories') game.goTo('players')
+        if (startError !== 'noCategories') {
+          split.close()
+          game.goTo('players')
+        }
       }
       return
     }
@@ -74,18 +82,22 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
       ? isTeams
         ? t('whosCloser.teams.title')
         : t('whosCloser.players.title')
-      : t('whosCloser.options.title')
+      : onCategories
+        ? t('ui.categories')
+        : t('ui.settings')
 
   return (
     <ScreenLayout
       width={step === 'settings' ? 'wide' : 'column'}
-      aside={step === 'home' && <Rules game={game} />}
       header={
         step !== 'home' && (
           <StepHeader
             title={title}
-            step={{ current: index, total: 2 }}
-            onBack={() => goTo(STEPS[index - 1] ?? 'home')}
+            step={{
+              current: onCategories ? 3 : index,
+              total: split.separate ? 3 : 2,
+            }}
+            onBack={() => (onCategories ? split.close() : goTo(STEPS[index - 1] ?? 'home'))}
           />
         )
       }
@@ -95,7 +107,7 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
           <Button onClick={goForward}>
             {step === 'home'
               ? t('ui.newGame')
-              : step === 'settings'
+              : lastStep
                 ? t('whosCloser.options.start')
                 : t('ui.next')}
           </Button>
@@ -104,7 +116,9 @@ export function SetupScreen({ game }: { game: WhosCloser }) {
     >
       {step === 'home' && <HomeStep game={game} />}
       {step === 'players' && <PlayersStep game={game} onEdit={() => setError(null)} />}
-      {step === 'settings' && <SettingsStep game={game} onEdit={() => setError(null)} />}
+      {step === 'settings' && (
+        <SettingsStep game={game} show={split} onEdit={() => setError(null)} />
+      )}
     </ScreenLayout>
   )
 }
@@ -140,52 +154,6 @@ function HomeStep({ game }: { game: WhosCloser }) {
   )
 }
 
-function Rules({ game }: { game: WhosCloser }) {
-  const { t } = useTranslation()
-  const bold = { b: <strong /> }
-
-  return game.settings.mode === 'moreLess' ? (
-    <HowToPlay
-      steps={[
-        { text: t('whosCloser.moreLessRules.step1') },
-        { text: <Trans i18nKey="whosCloser.moreLessRules.step2" components={bold} /> },
-        { text: t('whosCloser.moreLessRules.step3') },
-      ]}
-    >
-      <div className={styles.scoreTiles}>
-        <ScoreTile tone="success" value="+1" label={t('whosCloser.moreLessRules.judgedRight')} />
-        <ScoreTile tone="accent" value="+1" label={t('whosCloser.moreLessRules.judgedWrong')} />
-      </div>
-      <p className={styles.rulesNote}>{t('whosCloser.moreLessRules.note')}</p>
-    </HowToPlay>
-  ) : (
-    <HowToPlay
-      steps={[
-        { text: <Trans i18nKey="whosCloser.closestRules.step1" components={bold} /> },
-        { text: t('whosCloser.closestRules.step2') },
-        { text: t('whosCloser.closestRules.step3') },
-      ]}
-    >
-      <div className={styles.scoreTiles}>
-        <ScoreTile tone="accent" value="+2" label={t('whosCloser.closestRules.bullseye')} />
-        <ScoreTile tone="success" value="+1" label={t('whosCloser.closestRules.closest')} />
-        {game.settings.penalty && (
-          <ScoreTile tone="danger" value="−1" label={t('whosCloser.closestRules.furthest')} />
-        )}
-      </div>
-    </HowToPlay>
-  )
-}
-
-function ScoreTile(props: { tone: 'accent' | 'success' | 'danger'; value: string; label: string }) {
-  return (
-    <div className={`${styles.scoreTile} ${styles[props.tone]}`}>
-      <strong>{props.value}</strong>
-      <span>{props.label}</span>
-    </div>
-  )
-}
-
 function PlayersStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void }) {
   const { t } = useTranslation()
   if (game.settings.mode === 'closest') {
@@ -213,12 +181,18 @@ function PlayersStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void })
   ))
 }
 
+interface SettingsStepProps {
+  game: WhosCloser
+  show: SplitSettings
+  onEdit: () => void
+}
+
 /** Points to win and the scoring rules on the left, the categories on the right on desktop. */
-function SettingsStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void }) {
+function SettingsStep({ game, show, onEdit }: SettingsStepProps) {
   return (
     <div className={styles.settings}>
-      <OptionsColumn game={game} />
-      <Categories game={game} onEdit={onEdit} />
+      {show.showFirst && <OptionsColumn game={game} />}
+      {show.showSecond && <Categories game={game} onEdit={onEdit} />}
     </div>
   )
 }
