@@ -35,22 +35,22 @@
   }
 
   .title {
-    font-size: clamp(3.5rem, 5.5vw, 5.5rem);
+    font-size: 4.25rem;
   }
 
   .tagline {
-    font-size: var(--text-xl);
+    font-size: 1.5rem;
     line-height: 1.35;
   }
 }
 
 /* A short laptop window: a smaller headline keeps the intro and its button on one screen. */
-@media (min-width: 64rem) and (max-height: 52rem) {
+@media (min-width: 64rem) and (max-height: 54rem) {
   .intro {
     gap: var(--space-3);
   }
 
   .title {
-    font-size: clamp(3rem, 9vh, 5.5rem);
+    font-size: 3.5rem;
   }
 }

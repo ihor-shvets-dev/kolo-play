@@ -20,26 +20,33 @@ html {
 }
 
 /*
- * A big, tall screen is usually a laptop in full screen or a monitor in the middle of the
- * table, read from an arm's length away or more. Everything is sized in rem, so stepping up
- * the root size scales the whole app evenly: a little on a full-screen laptop (1440×900),
- * more on a large monitor or a TV. A laptop's browser window keeps the normal size.
+ * Desktop screens fit the window without scrolling. Everything is sized in rem, so the root
+ * size scales the whole app evenly, and it follows the window's height, whatever the
+ * browser's bars leave: a little smaller in a short laptop window (screens are about 51rem
+ * tall there), bigger on a monitor or a TV, which is read from further away (54rem).
  */
-@media (min-width: 85rem) and (min-height: 53rem) {
+@media (min-width: 64rem) {
   html {
-    font-size: 112.5%;
+    font-size: clamp(87.5%, 100vh / 51, 100%);
   }
 }
 
-@media (min-width: 110rem) and (min-height: 62rem) {
+@media (min-width: 85rem) and (min-height: 54rem) {
   html {
-    font-size: 125%;
+    --max-scale: 112.5%;
+    font-size: clamp(100%, 100vh / 54, var(--max-scale));
   }
 }
 
-@media (min-width: 150rem) and (min-height: 80rem) {
+@media (min-width: 110rem) {
   html {
-    font-size: 150%;
+    --max-scale: 125%;
+  }
+}
+
+@media (min-width: 150rem) {
+  html {
+    --max-scale: 150%;
   }
 }
 

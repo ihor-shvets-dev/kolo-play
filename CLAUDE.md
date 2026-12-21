@@ -63,7 +63,8 @@ npm run build        # production build with service worker
   comfortable width (`--content-max-width`, `--wide-max-width`, `--page-max-width`), never
   stretched edge to edge. One column when the content fits; two only when they are real
   halves (a game and its `ScoreBoard side`, a winner and the table). Every screen should
-  fit 1440×790 (a MacBook Air browser window) without scrolling. On a phone, settings that
+  fit 1440×790 (a MacBook Air browser window) without scrolling; the root font size in
+  `global.css` follows the window's height, so sizes in rem keep fitting. On a phone, settings that
   don't fit (settings plus categories) split into two steps with `useSplitSettings`. Each
   game's play screens get one `@media (min-width: 64rem)` block at the end of the game's
   CSS module. Playwright runs every spec on a phone and on a 1440×900 desktop.

@@ -84,6 +84,25 @@ test.describe('desktop', () => {
     )
   })
 
+  // Browser windows on a MacBook Air, a scaled Full HD laptop and a Full HD monitor.
+  for (const [width, height] of [
+    [1440, 790],
+    [1536, 730],
+    [1920, 945],
+  ] as const) {
+    test(`fits a ${width}×${height} window without scrolling`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      for (const path of ['/', '/players', ...GAME_IDS.map((id) => `/games/${id}`)]) {
+        await page.goto(path)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollHeight - innerHeight,
+        )
+        expect(overflow, path).toBeLessThanOrEqual(0)
+      }
+    })
+  }
+
   test('crocodile: the card is in the middle, the scores beside it', async ({ page }) => {
     await startWithPlayers(page, 'crocodile', 'Далі')
     await page.getByRole('button', { name: 'Почати гру' }).click()
