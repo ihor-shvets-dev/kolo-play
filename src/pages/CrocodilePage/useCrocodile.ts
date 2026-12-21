@@ -19,6 +19,7 @@ import {
 import { loadCrocodile, saveCrocodile } from '../../games/crocodile/storage'
 import { WORDS } from '../../games/crocodile/words'
 import { levelOf } from '../../games/shared/difficulty'
+import { sounds } from '../../feedback/sounds'
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../../i18n/language'
 import { checkPlayers, MAX_PLAYERS, resolveNames, type PlayersError } from '../../players/players'
 
@@ -45,7 +46,10 @@ export function useCrocodile() {
     },
     reveal: () => setState(reveal(state, words)),
     skip: () => setState(skip(state, words)),
-    markGuessed: (guesser: number) => setState(markGuessed(state, guesser)),
+    markGuessed: (guesser: number) => {
+      sounds.point()
+      setState(markGuessed(state, guesser))
+    },
     setDifficulty: (difficulty: Difficulty) => setState(setDifficulty(state, difficulty)),
     setMode: (mode: Mode) => setState(setMode(state, mode)),
     setTarget: (target: number) => setState(setTarget(state, target)),

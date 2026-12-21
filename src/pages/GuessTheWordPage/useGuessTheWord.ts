@@ -14,6 +14,7 @@ import {
 } from '../../games/guess-the-word/guessTheWord'
 import { loadGuessTheWord, saveGuessTheWord, type Saved } from '../../games/guess-the-word/storage'
 import { WORDS } from '../../games/guess-the-word/words'
+import { sounds } from '../../feedback/sounds'
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../../i18n/language'
 import { checkPlayers, MAX_PLAYERS, resolveNames, type PlayersError } from '../../players/players'
 import { addPoint, newScoreboard } from '../../players/scoring'
@@ -35,6 +36,11 @@ export function useGuessTheWord() {
   const roster = usePlayers(MIN_PLAYERS)
 
   useEffect(() => saveGuessTheWord(saved), [saved])
+  // The word is solved, by the last letter or by someone saying it: celebrate.
+  const solved = round?.over ?? false
+  useEffect(() => {
+    if (solved) sounds.cheer()
+  }, [solved])
   const phase: 'setup' | 'play' | 'over' =
     saved.players === null ? 'setup' : saved.over ? 'over' : 'play'
 

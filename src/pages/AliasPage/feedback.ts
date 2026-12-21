@@ -11,9 +11,4 @@ export const sounds = {
   },
   skipped: () => beep(300, 0.12, 0.07, 'triangle'),
   timeUp: () => beep(440, 0.4, 0.1, 'triangle'),
-  win: () => {
-    beep(660, 0.12)
-    setTimeout(() => beep(880, 0.12), 130)
-    setTimeout(() => beep(1320, 0.25), 260)
-  },
 }

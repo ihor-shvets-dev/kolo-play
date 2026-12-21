@@ -24,6 +24,7 @@ import {
   type SetupError,
   type Settings,
 } from '../../games/whos-first/whosFirst'
+import { sounds } from '../../feedback/sounds'
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../../i18n/language'
 import { usePlayers } from '../../components/PlayerList/usePlayers'
 import { checkPlayers, resolveNames } from '../../players/players'
@@ -57,11 +58,17 @@ export function useWhosFirst() {
       setSaved((current) => ({ ...current, game: startGame(current.settings, resolved, alphabet) }))
       return null
     },
-    reveal: () => updateGame(reveal),
+    reveal: () => {
+      sounds.flip()
+      updateGame(reveal)
+    },
     swapLetter: () => updateGame((game) => swapLetter(game, alphabet)),
     swapCategory: () => updateGame((game) => swapCategory(game)),
     skip: () => updateGame((game) => skip(game, alphabet)),
-    award: (player: number) => updateGame((game) => award(game, player, alphabet)),
+    award: (player: number) => {
+      sounds.point()
+      updateGame((game) => award(game, player, alphabet))
+    },
     endEarly: () => updateGame(endEarly),
     rematch: () => updateGame((game) => rematch(game, alphabet)),
     /** Back to the player list. */
