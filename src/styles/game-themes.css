@@ -22,6 +22,9 @@
   --croc-card-deep: #1e5235;
   --croc-scale: #3b8e5c;
   --on-croc: #f4ffee;
+  /* The game's picture: a green crocodile card and a yellow one, not two greens */
+  --art-front: #f2b84b;
+  --art-on-front: #0c1f14;
   /* Team mode plays Alias's rounds: its word circle and swipe zones, in crocodile colours */
   --alias-puck: #8ee6a4;
   --on-alias-puck: #0c1f14;

@@ -44,7 +44,7 @@
 
 /* A whole word, such as Alias's, takes smaller letters to fit the card. */
 .word {
-  font-size: 0.72em;
+  font-size: 0.85em;
   letter-spacing: -0.02em;
 }
 

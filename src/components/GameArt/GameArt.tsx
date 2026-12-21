@@ -34,7 +34,7 @@ export function GameArt({ game, size = 'intro' }: GameArtProps) {
 function facesOf(game: GameId, t: (key: 'gameArt.word' | 'gameArt.letter') => string): string[] {
   switch (game) {
     case 'crocodile':
-      return ['🐊', '🎭']
+      return ['🐊', '🤐']
     case 'alias':
       return [t('gameArt.word'), '⏱️']
     case 'who-am-i':
@@ -44,7 +44,7 @@ function facesOf(game: GameId, t: (key: 'gameArt.word' | 'gameArt.letter') => st
     case 'whos-first':
       return [t('gameArt.letter'), '🍳']
     case 'guess-the-word':
-      return [[...t('gameArt.word')][0] ?? '', '_']
+      return [([...t('gameArt.word')][0] ?? '').toLocaleUpperCase(), '_']
     case 'whos-closer':
       return ['42', '🎯']
     case 'would-you-rather':

@@ -56,7 +56,7 @@ export function CrocodilePage() {
 }
 
 const MODES = [
-  { value: 'players', emoji: '🎭' },
+  { value: 'players', emoji: '🙋‍♂️' },
   { value: 'teams', emoji: '⏱️' },
 ] as const satisfies readonly { value: Mode; emoji: string }[]
 

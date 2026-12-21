@@ -54,7 +54,7 @@ export const uk: Translation = {
   },
   /** Letters drawn on the games' little cards (see GameArt). */
   gameArt: {
-    word: 'КІТ',
+    word: 'кіт',
     letter: 'Л',
   },
   game: {
