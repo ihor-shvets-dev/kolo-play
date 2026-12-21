@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { loadSettings, saveSettings } from './storage'
-import { CATEGORIES } from './wouldYouRather'
+import { loadGame, loadSettings, saveGame, saveSettings } from './storage'
+import { CATEGORIES, finish, pick, startGame, type QuestionBank } from './wouldYouRather'
 
 function memoryStorage(initial: string | null = null) {
   let value = initial
@@ -35,5 +35,20 @@ describe('would you rather storage', () => {
     expect(categories('{"categories":["sport"]}')).toEqual([...CATEGORIES])
     expect(categories('{oops')).toEqual([...CATEGORIES])
     expect(categories(null)).toEqual([...CATEGORIES])
+  })
+
+  it('picks up a game in progress, but not a finished or broken one', () => {
+    const storage = memoryStorage()
+    const bank = Object.fromEntries(CATEGORIES.map((category) => [category, [['x', 'y']]]))
+    const started = startGame(bank as unknown as QuestionBank, CATEGORIES, ['Ann', 'Bo'], 10)
+    if (!started) throw new Error('Expected a game')
+    const game = pick(pick(pick(started, 'a'), 'b'), 'a')
+    saveGame(game, storage)
+    expect(loadGame(storage)).toEqual(game)
+
+    saveGame(finish(game), storage)
+    expect(loadGame(storage)).toBeNull()
+    expect(loadGame(memoryStorage(JSON.stringify({ ...game, index: 5 })))).toBeNull()
+    expect(loadGame(memoryStorage('{oops'))).toBeNull()
   })
 })

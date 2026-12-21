@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultSettings, startGame } from './alias'
+import { defaultSettings, endGame, startGame } from './alias'
 import { freshSave, loadAlias, saveAlias, type Saved } from './storage'
 
 const teams = [
@@ -45,5 +45,13 @@ describe('alias storage', () => {
       ...freshSave(teams),
       settings: { ...defaultSettings, target: 30 },
     })
+  })
+
+  it('makes way for a new game once one is over', () => {
+    const storage = memoryStorage()
+    const game = { ...endGame(startGame(teams, defaultSettings, String)), used: ['cat'] }
+    saveAlias({ teams, settings: game.settings, step: 'settings', game, used: [] }, storage)
+
+    expect(loadAlias([], storage)).toMatchObject({ game: null, step: 'home', used: ['cat'] })
   })
 })

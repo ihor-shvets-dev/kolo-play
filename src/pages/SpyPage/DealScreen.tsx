@@ -3,16 +3,15 @@ import { Button } from '../../components/Button/Button'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { categoryOf, isSpy, type Deal } from '../../games/spy/spy'
+import { categoryOf, isSpy, type Round } from '../../games/spy/spy'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import styles from './SpyPage.module.css'
 import { useLocationName } from './useLocationName'
 
 interface DealScreenProps {
-  deal: Deal
-  /** Player names, in dealing order. */
-  names: readonly string[]
-  onDone: () => void
+  round: Round
+  /** The player on turn has seen their card. */
+  onSeen: () => void
   onExit: () => void
 }
 
@@ -29,10 +28,10 @@ function prefersMotion(): boolean {
 }
 
 /** Pass-the-phone dealing: each player opens their card, reads it and closes it. */
-export function DealScreen({ deal, names, onDone, onExit }: DealScreenProps) {
+export function DealScreen({ round, onSeen, onExit }: DealScreenProps) {
   const { t } = useTranslation()
   const { name } = useLocationName()
-  const [player, setPlayer] = useState(0)
+  const { deal, names, seen: player } = round
   const [card, setCard] = useState<CardState>('closed')
   const [confirmingExit, setConfirmingExit] = useState(false)
   const openedAt = useRef(0)
@@ -45,9 +44,8 @@ export function DealScreen({ deal, names, onDone, onExit }: DealScreenProps) {
   }
 
   const nextPlayer = () => {
-    if (player + 1 >= deal.players) return onDone()
-    setPlayer(player + 1)
     setCard('closed')
+    onSeen()
   }
 
   const tap = () => {

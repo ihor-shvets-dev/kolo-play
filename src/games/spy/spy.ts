@@ -83,6 +83,26 @@ export function deal(settings: SpySettings, random: RandomSource = secureRandom)
   }
 }
 
+/** A round from the first card to the reveal. */
+export interface Round {
+  deal: Deal
+  /** Player names, in dealing order. */
+  names: string[]
+  /** How many players have seen their card. */
+  seen: number
+  /** The location and the spies are out: the round is over. */
+  revealed: boolean
+}
+
+export function startRound(dealt: Deal, names: readonly string[]): Round {
+  return { deal: dealt, names: [...names], seen: 0, revealed: false }
+}
+
+/** Everyone has seen their card, so the questions can start. */
+export function allDealt(round: Round): boolean {
+  return round.seen >= round.deal.players
+}
+
 export function isSpy(current: Deal, player: number): boolean {
   return current.spies.includes(player)
 }

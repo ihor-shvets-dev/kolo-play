@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { guess, startRound } from './guessTheWord'
 import { freshSave, loadGuessTheWord, saveGuessTheWord } from './storage'
 
 function memoryStorage(initial: string | null = null) {
@@ -12,7 +13,7 @@ function memoryStorage(initial: string | null = null) {
 }
 
 describe('guess the word storage', () => {
-  it('round-trips the themes, target, decks and scores', () => {
+  it('round-trips the themes, target, decks, scores and the word on the table', () => {
     const storage = memoryStorage()
     const saved = {
       themes: ['food' as const],
@@ -22,7 +23,8 @@ describe('guess the word storage', () => {
         { name: 'Ann', score: 2 },
         { name: 'Bo', score: 1 },
       ],
-      over: true,
+      over: false,
+      round: guess(startRound('pie', 'food'), 'P', { letters: ['P'], rows: ['P'] }),
     }
     saveGuessTheWord(saved, storage)
     expect(loadGuessTheWord(storage)).toEqual(saved)

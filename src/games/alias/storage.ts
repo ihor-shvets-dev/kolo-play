@@ -44,13 +44,16 @@ export function loadAlias(
   try {
     const raw: unknown = JSON.parse(storage?.getItem(key) ?? 'null')
     if (!isRecord(raw)) return fresh
-    return {
+    const saved: Saved = {
       teams: parseTeams(raw.teams) ?? fresh.teams,
       settings: parseSettings(raw.settings),
       step: raw.step === 'teams' || raw.step === 'settings' ? raw.step : 'home',
       game: parseGame(raw.game),
       used: isStringArray(raw.used) ? raw.used : [],
     }
+    // A finished game makes way for a new one, but its words stay played.
+    if (saved.game?.over) return { ...saved, step: 'home', game: null, used: saved.game.used }
+    return saved
   } catch {
     return fresh
   }
