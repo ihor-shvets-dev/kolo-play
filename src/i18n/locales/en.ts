@@ -55,7 +55,7 @@ export const en = {
   },
   /** Letters drawn on the games' little cards (see GameArt). */
   gameArt: {
-    word: 'CAT',
+    word: 'cat',
     letter: 'A',
   },
   game: {
