@@ -18,6 +18,10 @@
   color: var(--color-text);
 }
 
+.brand {
+  font-style: italic;
+}
+
 .tagline {
   color: var(--color-text-muted);
   font-size: var(--text-lg);

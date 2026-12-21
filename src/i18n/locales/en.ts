@@ -11,8 +11,9 @@ export const en = {
     },
   },
   home: {
-    heroTitle: 'Quality time together',
-    heroSubtitle: 'Fun games to play with family and friends.',
+    // <brand> wraps the Ukrainian «razom» ("together"), set in italics as a foreign word.
+    heroTitle: 'Spend time <brand>razom</brand>',
+    heroSubtitle: 'Games for family evenings and nights with friends.',
     devices: {
       phone: 'Best on a phone',
       any: 'Phone or computer',
@@ -21,7 +22,8 @@ export const en = {
   games: {
     crocodile: {
       name: 'Crocodile',
-      description: 'Act out the word without a sound. The rest of the table guesses.',
+      description:
+        'Act out the word with gestures. No talking and no sounds. Everyone else guesses.',
     },
     'whos-closer': {
       name: "Who's Closer",
@@ -142,7 +144,7 @@ export const en = {
     endedEarly: 'ended early',
   },
   crocodile: {
-    tagline: 'Act out the word without words or sounds. Everyone else guesses.',
+    tagline: 'Act out the word with gestures. No talking and no sounds. Everyone else guesses.',
     modeLabel: 'Game mode',
     modes: {
       players: {
@@ -195,7 +197,8 @@ export const en = {
     modes: {
       closest: {
         name: 'Closest wins',
-        description: 'Everyone types a guess. Spot on scores 2, closest scores 1.',
+        description:
+          'Everyone types their own number. Closest to the truth scores 1, a bullseye scores 2.',
       },
       moreLess: {
         name: 'More or less',
@@ -638,7 +641,8 @@ export const en = {
   },
   wouldYouRather: {
     title: { first: 'Would', or: 'you', second: 'rather' },
-    tagline: 'Read both options out loud and everyone picks one. No “both”, no “neither”.',
+    tagline:
+      'Take turns to pick and explain why. At the end, see who’s your kindred spirit and who’s your total opposite.',
     categoriesTitle: 'Categories',
     start: 'Start',
     rounds: 'Questions per game',

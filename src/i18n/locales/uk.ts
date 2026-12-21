@@ -10,8 +10,9 @@ export const uk: Translation = {
     },
   },
   home: {
-    heroTitle: 'Якісний час разом',
-    heroSubtitle: 'Цікаві ігри, щоб проводити час із рідними та друзями.',
+    // <brand> wraps the Latin «razom», set in italics as a foreign word.
+    heroTitle: 'Проводьте час <brand>razom</brand>',
+    heroSubtitle: 'Ігри для родинних вечорів та дружніх посиденьок.',
     devices: {
       phone: 'Краще на телефоні',
       any: 'Телефон або комп’ютер',
@@ -20,7 +21,7 @@ export const uk: Translation = {
   games: {
     crocodile: {
       name: 'Крокодил',
-      description: 'Покажіть слово без жодного звуку. Решта вгадує.',
+      description: 'Покажи слово жестами. Не можна говорити і видавати звуки. Решта вгадує.',
     },
     'whos-closer': {
       name: 'Хто ближче',
@@ -141,7 +142,7 @@ export const uk: Translation = {
     endedEarly: 'гру завершено достроково',
   },
   crocodile: {
-    tagline: 'Покажи слово без слів і звуків. Решта вгадує.',
+    tagline: 'Покажи слово жестами. Не можна говорити і видавати звуки. Решта вгадує.',
     modeLabel: 'Режим гри',
     modes: {
       players: {
@@ -196,7 +197,8 @@ export const uk: Translation = {
     modes: {
       closest: {
         name: 'Кожен сам за себе',
-        description: 'Кожен вводить своє число. Точно в ціль — 2 бали, найближче — 1.',
+        description:
+          'Кожен вводить своє число. Хто найближче до правди, отримує бал, а хто влучив точно, отримує два.',
       },
       moreLess: {
         name: 'Більше / менше',
@@ -640,7 +642,8 @@ export const uk: Translation = {
   },
   wouldYouRather: {
     title: { first: 'Те', or: 'чи', second: 'те' },
-    tagline: 'Прочитайте обидва варіанти вголос, і кожен обирає один. Без «обидва» і без «жодне».',
+    tagline:
+      'Обирайте по черзі й пояснюйте свій вибір. Наприкінці побачите, хто ваша споріднена душа, а хто повна протилежність.',
     categoriesTitle: 'Категорії',
     start: 'Почати',
     rounds: 'Скільки питань',
