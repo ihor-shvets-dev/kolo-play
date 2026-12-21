@@ -45,8 +45,7 @@ export const uk: Translation = {
     },
     'who-am-i': {
       name: 'Хто я?',
-      description:
-        'Слово бачать усі, крім тебе. Вгадай його з підказок або відповідей «так» чи «ні».',
+      description: 'Слово бачать усі, крім тебе. Вгадай його за відповідями «так» чи «ні».',
     },
     'would-you-rather': {
       name: 'Те чи те',
@@ -64,6 +63,12 @@ export const uk: Translation = {
     backToGames: 'До списку ігор',
   },
   ui: {
+    pause: {
+      button: 'Пауза',
+      title: 'Пауза',
+      resume: 'Продовжити',
+      endRound: 'Завершити раунд',
+    },
     round: 'Раунд {{round}}',
     playTo: 'Гра до {{target}}',
     scores: 'Рахунок',
@@ -398,7 +403,6 @@ export const uk: Translation = {
       end: 'Завершити гру',
     },
     play: {
-      pause: 'Пауза',
       guessed: 'Вгадали',
       skip: 'Пропустити',
       guessedCount: 'Вгадано',
@@ -406,9 +410,6 @@ export const uk: Translation = {
       lastWord: 'Останнє слово',
       explainingTeam: 'Пояснює команда «{{team}}»',
       swipeHint: 'Тягни вгору, якщо вгадали, вниз — щоб пропустити',
-      paused: 'Пауза',
-      resume: 'Продовжити',
-      endRound: 'Завершити раунд',
     },
     review: {
       title: 'Раунд завершено',
@@ -560,36 +561,28 @@ export const uk: Translation = {
     },
   },
   whoAmI: {
-    tagline: 'Слово бачать усі, крім того, хто вгадує. Вгадуєте по черзі.',
-    modeLabel: 'Режим гри',
-    continue: 'Продовжити гру',
-    modes: {
-      fast: {
-        title: 'На швидкість',
-        description: 'Інші пояснюють, а ти вгадуєш якомога більше слів, поки не скінчився час.',
-      },
-      yesNo: {
-        title: 'Так чи ні',
-        description:
-          'Став питання, інші відповідають лише «так» або «ні». Найшвидший у колі отримує бал.',
-      },
-    },
+    tagline:
+      'Слово бачать усі, крім тебе. Став питання, на які відповідають лише «так» або «ні». Хто за раунд вгадав найшвидше, отримує бал.',
     setup: {
       topics: 'Категорії',
       customLabel: 'Свої слова',
       customPlaceholder: 'Бабуся, Наш кіт Мурчик, Дача…',
       customHint: 'Пишіть через кому або з нового рядка.',
-      duration: 'Тривалість ходу',
-      seconds: '{{seconds}} с',
       start: 'Почати гру',
       noTopics: 'Оберіть хоча б одну категорію.',
       noWords: 'Додайте свої слова або оберіть іншу категорію.',
     },
     turn: {
       guesser: 'Вгадує {{name}}',
-      hint: 'Передайте телефон: {{name}}. Коли готові, натисніть «Почати хід» і поверніть екран до інших.',
-      start: 'Почати хід',
       end: 'Завершити гру',
+      otherWord: 'Інше слово',
+      guessed: 'Вгадано',
+    },
+    card: {
+      closedLabel: 'Закрита картка',
+      hint: 'Передайте телефон тому, хто вгадує. Коли готові, торкніться картки й поверніть екран до інших.',
+      turnScreen: 'Поверніть телефон екраном до інших гравців',
+      wordLabel: 'Слово: {{word}}',
     },
     topics: {
       animals: 'Тварини',
@@ -602,24 +595,8 @@ export const uk: Translation = {
       countries: 'Країни',
       custom: 'Свої слова',
     },
-    stage: {
-      end: 'Завершити хід',
-      turn: 'Поверніть телефон екраном до інших гравців',
-      score: 'Вгадано',
-      guessed: 'Вгадано',
-      skip: 'Пропуск',
-      otherWord: 'Інше слово',
-      swipeHint: 'Свайп угору — вгадано, вниз — пропуск',
-      guessedFlash: 'Вгадано!',
-      skippedFlash: 'Пропуск',
-      notGuessedFlash: 'Не вгадано',
-      timeUp: 'Час вийшов',
-      lastWord: 'Час вийшов. Останнє слово!',
-    },
     result: {
-      fastSub: '{{name}}: вгадано за хід',
-      fixHint: 'Торкніться слова, щоб виправити результат.',
-      yesNoSub: '{{name}} вгадує за {{time}}',
+      guessedSub: '{{name}} вгадує за {{time}}',
       missed: '{{name}}: цього разу не вийшло',
       wordWas: 'Слово було',
       next: 'Далі',
@@ -628,7 +605,6 @@ export const uk: Translation = {
     round: {
       title: 'Результати раунду',
       missed: 'не вгадано',
-      noWords: 'Жодного слова',
       noPoint: 'У цьому раунді ніхто не вгадав, балів немає.',
       reached: '🏁 {{target}}+ балів набрано: {{names}}!',
       finish: 'Завершити',

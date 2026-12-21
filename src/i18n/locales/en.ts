@@ -47,8 +47,7 @@ export const en = {
     },
     'who-am-i': {
       name: 'Who Am I?',
-      description:
-        'Everyone sees the word except you. Guess it from their hints or yes-or-no answers.',
+      description: 'Everyone sees the word except you. Work it out from yes-or-no answers.',
     },
     'would-you-rather': {
       name: 'Would You Rather',
@@ -66,6 +65,12 @@ export const en = {
     backToGames: 'Back to games',
   },
   ui: {
+    pause: {
+      button: 'Pause',
+      title: 'Paused',
+      resume: 'Resume',
+      endRound: 'End the round',
+    },
     round: 'Round {{round}}',
     playTo: 'Play to {{target}}',
     scores: 'Scores',
@@ -399,7 +404,6 @@ export const en = {
       end: 'End the game',
     },
     play: {
-      pause: 'Pause',
       guessed: 'Got it',
       skip: 'Skip',
       guessedCount: 'Guessed',
@@ -407,9 +411,6 @@ export const en = {
       lastWord: 'Last word',
       explainingTeam: 'Team “{{team}}” is explaining',
       swipeHint: 'Swipe up if your team guessed it, down to skip',
-      paused: 'Paused',
-      resume: 'Resume',
-      endRound: 'End the round',
     },
     review: {
       title: 'Round over',
@@ -560,36 +561,28 @@ export const en = {
     },
   },
   whoAmI: {
-    tagline: 'Everyone sees the word except the one guessing. Take turns round the table.',
-    modeLabel: 'Game mode',
-    continue: 'Continue the game',
-    modes: {
-      fast: {
-        title: 'Against the clock',
-        description: 'The others explain, you guess as many words as you can before time runs out.',
-      },
-      yesNo: {
-        title: 'Yes or no',
-        description:
-          'Ask questions, the others answer only “yes” or “no”. The fastest guess of each lap scores.',
-      },
-    },
+    tagline:
+      'Everyone sees the word except you. Ask questions they can only answer “yes” or “no”. The fastest guess of each round scores a point.',
     setup: {
       topics: 'Categories',
       customLabel: 'Your words',
       customPlaceholder: 'Grandma, Our cat Whiskers, The cottage…',
       customHint: 'Separate words with commas or new lines.',
-      duration: 'Turn length',
-      seconds: '{{seconds}} s',
       start: 'Start the game',
       noTopics: 'Pick at least one category.',
       noWords: 'Add your own words or pick another category.',
     },
     turn: {
       guesser: '{{name}} guesses',
-      hint: 'Pass the phone to {{name}}. Once you’re ready, start and turn the screen to the others.',
-      start: 'Start the turn',
       end: 'End the game',
+      otherWord: 'Another word',
+      guessed: 'Got it',
+    },
+    card: {
+      closedLabel: 'Closed card',
+      hint: 'Pass the phone to whoever is guessing. When you’re ready, tap the card and turn the screen to the others.',
+      turnScreen: 'Turn the screen towards the other players',
+      wordLabel: 'Word: {{word}}',
     },
     topics: {
       animals: 'Animals',
@@ -602,24 +595,8 @@ export const en = {
       countries: 'Countries',
       custom: 'Your own words',
     },
-    stage: {
-      end: 'End the turn',
-      turn: 'Turn the screen towards the other players',
-      score: 'Guessed',
-      guessed: 'Got it',
-      skip: 'Skip',
-      otherWord: 'Another word',
-      swipeHint: 'Swipe up if guessed, down to skip',
-      guessedFlash: 'Got it!',
-      skippedFlash: 'Skip',
-      notGuessedFlash: 'Not this time',
-      timeUp: 'Time’s up',
-      lastWord: 'Time’s up. Last word!',
-    },
     result: {
-      fastSub: 'words guessed by {{name}}',
-      fixHint: 'Tap a word to fix the result.',
-      yesNoSub: '{{name}} guessed it in {{time}}',
+      guessedSub: '{{name}} guessed it in {{time}}',
       missed: '{{name}} didn’t get it this time',
       wordWas: 'The word was',
       next: 'Next',
@@ -628,7 +605,6 @@ export const en = {
     round: {
       title: 'Round results',
       missed: 'not guessed',
-      noWords: 'No words guessed',
       noPoint: 'Nobody guessed this round, so no points.',
       reached: '🏁 {{names}} reached {{target}}+ points!',
       finish: 'End game',

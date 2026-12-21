@@ -122,7 +122,10 @@ test('setup screens of the other games', async ({ page }) => {
 
   await page.goto('/games/who-am-i')
   await expectNoViolations(page)
-  await page.getByRole('button', { name: /На швидкість/ }).click()
+  await page.getByRole('button', { name: 'Нова гра' }).click()
+  await page.getByRole('button', { name: 'Далі' }).click()
+  await toSecondSettingsStep(page)
+  await page.getByRole('button', { name: 'Почати гру' }).click()
   await expectNoViolations(page)
 
   await page.goto('/games/would-you-rather')

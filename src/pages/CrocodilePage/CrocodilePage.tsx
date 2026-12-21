@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AnswerButtons } from '../../components/AnswerButtons/AnswerButtons'
 import { Button } from '../../components/Button/Button'
 import { CardWord } from '../../components/CardWord/CardWord'
+import { FlipCard } from '../../components/FlipCard/FlipCard'
 import { FormError } from '../../components/FormError/FormError'
 import { GameArt } from '../../components/GameArt/GameArt'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
@@ -227,51 +229,49 @@ function PlayScreen({ game }: { game: Crocodile }) {
         <ScoreBoard label={t('ui.scores')} players={players} target={game.state.target} side />
       </div>
 
-      <button
-        type="button"
-        className={open ? `${styles.card} ${styles.open}` : styles.card}
-        aria-label={
-          open && current !== null
-            ? t('crocodile.card.wordLabel', { word: current })
-            : `${t('crocodile.card.closedLabel')}. ${t(hasWord ? 'crocodile.card.hiddenHint' : 'crocodile.card.hint')}. ${t('crocodile.card.note')}`
-        }
-        aria-live="polite"
-        onClick={game.flip}
-      >
-        <span className={styles.flipper} aria-hidden="true">
-          <span className={`${styles.face} ${styles.back}`}>
-            <span className={styles.frame}>
+      <div className={styles.card}>
+        <FlipCard
+          open={open}
+          label={
+            open && current !== null
+              ? t('crocodile.card.wordLabel', { word: current })
+              : `${t('crocodile.card.closedLabel')}. ${t(hasWord ? 'crocodile.card.hiddenHint' : 'crocodile.card.hint')}. ${t('crocodile.card.note')}`
+          }
+          onClick={game.flip}
+          back={
+            <>
               <span className={styles.croc}>🐊</span>
               <span className={styles.hint}>
                 {t(hasWord ? 'crocodile.card.hiddenHint' : 'crocodile.card.hint')}
               </span>
               <span className={styles.note}>{t('crocodile.card.note')}</span>
-            </span>
-          </span>
-          <span className={`${styles.face} ${styles.front}`}>
-            {level && <span className={styles.levelName}>{t(`crocodile.levelName.${level}`)}</span>}
-            {current !== null && (
-              // A new key restarts the pop animation each time the word changes.
-              <span key={current} className={styles.word}>
-                <CardWord word={current} />
-              </span>
-            )}
-            <span className={styles.hideHint}>{t('crocodile.card.hideHint')}</span>
-          </span>
-        </span>
-      </button>
+            </>
+          }
+          front={
+            <>
+              {level && (
+                <span className={styles.levelName}>{t(`crocodile.levelName.${level}`)}</span>
+              )}
+              {current !== null && (
+                // A new key restarts the pop animation each time the word changes.
+                <span key={current} className={styles.word}>
+                  <CardWord word={current} />
+                </span>
+              )}
+              <span className={styles.hideHint}>{t('crocodile.card.hideHint')}</span>
+            </>
+          }
+        />
+      </div>
 
       <div className={styles.actions}>
-        {hasWord && (
-          <>
-            <button type="button" className={styles.skip} onClick={game.skip}>
-              {t('crocodile.skip')}
-            </button>
-            <button type="button" className={styles.guessed} onClick={() => setPicking(true)}>
-              {t('crocodile.guessed')}
-            </button>
-          </>
-        )}
+        <AnswerButtons
+          visible={hasWord}
+          skipLabel={t('crocodile.skip')}
+          onSkip={game.skip}
+          guessedLabel={t('crocodile.guessed')}
+          onGuessed={() => setPicking(true)}
+        />
       </div>
 
       <KeyboardHints

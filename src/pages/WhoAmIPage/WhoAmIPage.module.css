@@ -1,8 +1,6 @@
 /*
- * Ported from the original «Хто я?» prototype: a violet card for the timed
- * mode, sunny yellow for yes or no, and a stage with a big word the other
- * players read from across the table. Colours come from the who-am-i theme in
- * styles/game-themes.css.
+ * Colours come from the who-am-i theme in styles/game-themes.css: a violet card that
+ * turns over to sunny yellow, and a stopwatch above it.
  */
 
 .screen {
@@ -13,39 +11,84 @@
   padding-top: var(--space-4);
 }
 
-.lead {
-  max-width: 36ch;
-  margin-bottom: var(--space-3);
-  color: var(--color-text-muted);
-}
-
 .muted {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+/* The turn: the stopwatch, the card and the answers under it */
+
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
 }
 
-/* Between turns */
+.clock {
+  font-size: 2.75rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+}
 
-/* Groups the guesser's name and the start button for desktop; on a phone they just flow. */
-.turnMain,
-.resultSide {
-  display: contents;
+/* Not running yet. */
+.clockIdle {
+  color: var(--color-text-muted);
+}
+
+.card {
+  --card-back: var(--who-card);
+  --on-card-back: var(--on-who-card);
+  --card-dots: var(--who-card-dots);
+  --card-front: var(--color-accent-2);
+  --on-card-front: var(--color-on-accent-2);
+  flex: 1;
+  display: flex;
+}
+
+.face {
+  font-size: 4rem;
+  line-height: 1;
 }
 
 .guesser {
-  margin-top: var(--space-4);
+  margin: var(--space-4) 0 var(--space-3);
   font-size: var(--text-2xl);
   font-weight: 900;
   line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  max-width: 24ch;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.count {
+  margin-bottom: var(--space-4);
+  color: var(--color-accent-2);
+  font-size: 8.75rem;
+  font-weight: 900;
+  line-height: 1;
+  animation: pop 0.6s ease-out;
+}
+
+.word {
+  --word-max: 4.5rem;
+  width: 100%;
+  animation: pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
 }
 
 /* Round results: who got which word, the points, and the game's score above. */
@@ -77,23 +120,6 @@
   flex: 1;
 }
 
-.ghost {
-  width: 100%;
-  min-height: 3.5rem;
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: transparent;
-  font-size: var(--text-lg);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.primarySun {
-  --button-bg: var(--color-accent-2);
-  --button-fg: var(--color-on-accent-2);
-  --button-shadow: none;
-}
-
 /* Results */
 
 .result {
@@ -120,56 +146,6 @@
   font-weight: 800;
 }
 
-.answers {
-  padding: 0;
-  list-style: none;
-  margin-bottom: var(--space-3);
-}
-
-.answer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: var(--tap-target);
-  padding: var(--space-2) var(--space-1);
-  border: 0;
-  border-top: 1px solid var(--color-border);
-  background: none;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-
-.answers li:last-child .answer {
-  border-bottom: 1px solid var(--color-border);
-}
-
-.missed {
-  color: var(--color-text-muted);
-  text-decoration: line-through;
-}
-
-.markOk,
-.markBad {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 50%;
-  color: var(--color-on-feedback);
-}
-
-.markOk {
-  background: var(--color-success);
-}
-
-.markBad {
-  background: var(--color-danger);
-}
-
 .reveal {
   display: flex;
   flex-direction: column;
@@ -189,54 +165,7 @@
   font-weight: 900;
 }
 
-/* Stage: full screen, read by the other players */
-
-/* The stage stays inside the app, under its header, like every other game screen. */
-.stage {
-  flex: 1;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  min-height: 0;
-  user-select: none;
-  touch-action: manipulation;
-}
-
-.hud {
-  display: grid;
-  grid-template-columns: 3.5rem 1fr 3.5rem;
-  align-items: center;
-  padding-top: var(--space-4);
-}
-
-.quit {
-  display: grid;
-  place-items: center;
-  width: var(--tap-target);
-  height: var(--tap-target);
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  cursor: pointer;
-}
-
-.clock {
-  font-size: clamp(1.75rem, 7vh, 2.9rem);
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-.hurry {
-  color: var(--color-accent-2);
-}
-
-.stageScore {
-  font-size: clamp(1.4rem, 5vh, 2rem);
-  font-weight: 900;
-  text-align: right;
-}
-
-/* Settings: target and timer, then the categories; side by side on desktop. */
+/* Settings: the target, then the categories; side by side on desktop. */
 .settings,
 .settingsColumn {
   display: flex;
@@ -244,256 +173,9 @@
   gap: var(--space-4);
 }
 
-/* Time is up but the word on screen can still be guessed. */
-.lastWord {
-  grid-column: 1 / -1;
-  color: var(--color-accent-2);
-  font-size: var(--text-lg);
-  font-weight: 800;
-  text-align: center;
-  animation: pulse 0.9s ease-in-out infinite alternate;
-}
-
-@keyframes pulse {
-  to {
-    opacity: 0.55;
-  }
-}
-
-.wordBox {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 0;
-  padding: var(--space-1) 5vw var(--space-3);
-}
-
 /*
- * The deck: the word card sits on two more cards peeking out below it. The answered
- * card rises above the flash as it flies off, so the table sees where it went.
- */
-.deck {
-  position: relative;
-  display: grid;
-  flex: 1;
-  min-height: 0;
-  margin-bottom: var(--space-4);
-}
-
-.deck::before,
-.deck::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 2.25rem;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  transform-origin: 50% 100%;
-}
-
-.deck::before {
-  translate: 0 calc(var(--space-3) * 2);
-  scale: 0.86;
-  opacity: 0.6;
-}
-
-.deck::after {
-  translate: 0 var(--space-3);
-  scale: 0.93;
-}
-
-.word {
-  width: 100%;
-  font-size: min(calc(125cqw / var(--longest)), 22vh);
-  font-weight: 900;
-  line-height: 1.02;
-  text-align: center;
-  overflow-wrap: normal;
-  word-break: keep-all;
-}
-
-.stageYesNo .word {
-  color: var(--color-accent-2);
-}
-
-.card {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: 2.25rem;
-  background: var(--gradient-accent);
-  color: var(--color-on-accent);
-  box-shadow: var(--glow-accent);
-  container-type: inline-size;
-  cursor: grab;
-  touch-action: none;
-  transition:
-    translate 0.3s ease-in,
-    rotate 0.3s ease-in;
-  transform-origin: 50% 100%;
-  animation: dealt 0.32s ease-out;
-}
-
-/* Yes or no: a dark card with the word in yellow, answered with the buttons below. */
-.cardYesNo {
-  border: 1px solid var(--color-border);
-  background: linear-gradient(160deg, var(--color-surface-raised), var(--color-surface));
-  box-shadow:
-    inset 0 1px 0 var(--glow-ambient-top),
-    var(--shadow-card);
-  cursor: default;
-}
-
-.card[data-gone] {
-  z-index: 5;
-}
-
-.card[data-gone='up'] {
-  translate: 0 -110vh;
-}
-
-.card[data-gone='down'] {
-  translate: 0 110vh;
-}
-
-/* A new word is dealt off the top of the deck. */
-@keyframes dealt {
-  from {
-    translate: 0 var(--space-3);
-    scale: 0.93;
-    opacity: 0.4;
-  }
-}
-
-.card[data-direction='up'] {
-  box-shadow: 0 0 0 7px var(--color-success);
-}
-
-.card[data-direction='down'] {
-  box-shadow: 0 0 0 7px var(--color-danger);
-}
-
-.dragging {
-  cursor: grabbing;
-  transition: none;
-}
-
-.swipeHint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--tap-target);
-  border: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.zones {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  padding: 0 var(--space-4) var(--space-4);
-}
-
-.zone {
-  min-height: 4.25rem;
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-lg);
-  font-size: var(--text-lg);
-  white-space: nowrap;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.zoneNo {
-  background: var(--color-surface-raised);
-}
-
-.zoneYes {
-  background: var(--color-accent-2);
-  color: var(--color-on-accent-2);
-}
-
-.zone:disabled,
-.swipeHint:disabled {
-  cursor: default;
-}
-
-.flash {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-6);
-  color: var(--color-on-feedback);
-  font-size: clamp(2rem, min(16vmin, 10vw), 7.5rem);
-  font-weight: 900;
-  line-height: 1.05;
-  text-align: center;
-}
-
-.flash_ok {
-  background: var(--color-success);
-}
-
-.flash_bad {
-  background: var(--color-danger);
-}
-
-.flash_end {
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-.countdown {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-6);
-  background: var(--color-bg);
-  font-size: clamp(1.1rem, 4.5vmin, 1.6rem);
-  font-weight: 800;
-  text-align: center;
-}
-
-.countNumber {
-  color: var(--color-accent);
-  font-size: clamp(5.5rem, 34vmin, 13.75rem);
-  font-weight: 900;
-  line-height: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lastWord {
-    animation: none;
-  }
-
-  .card {
-    transition: none;
-    animation: none;
-  }
-}
-
-/*
- * Desktop: between turns and after a round, the screen is one centred block; only the
- * scores (beside the next guesser) and a long list of words get a column of their own.
- * The stage keeps its word big but no wider than the eye can follow.
+ * Desktop: the card is the heart of the screen, with the stopwatch above it, the answers
+ * under it and the scores in a column on the right.
  */
 @media (min-width: 64rem) {
   .settings {
@@ -512,18 +194,54 @@
     padding-block: var(--space-6);
   }
 
-  /* Between turns: whose turn it is in the middle, the scores on the right. */
-  .screen:has(> .turnMain),
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+    grid-template-rows: auto auto minmax(20rem, 1fr) auto auto;
+    grid-template-areas:
+      'top top'
+      'clock side'
+      'card side'
+      'actions side'
+      'hints side';
+    gap: var(--space-4) var(--space-8);
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  .page > :first-child {
+    grid-area: top;
+  }
+
+  .side {
+    grid-area: side;
+  }
+
+  .clock {
+    grid-area: clock;
+  }
+
+  .card {
+    grid-area: card;
+  }
+
+  .actions {
+    grid-area: actions;
+  }
+
+  .word {
+    --word-max: min(7rem, 13vh);
+  }
+
+  /* After a round: its results in the middle, the scores on the right. */
   .screen:has(> .roundMain) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
     gap: var(--space-4) var(--space-8);
     max-width: var(--page-max-width);
     padding-top: var(--space-4);
   }
 
-  .screen:has(> .turnMain) > :first-child,
   .screen:has(> .roundMain) > :first-child {
     grid-column: 1 / -1;
   }
@@ -531,35 +249,6 @@
   .screen > .scores {
     grid-column: 2;
     grid-row: 2;
-  }
-
-  .turnMain {
-    grid-column: 1;
-    grid-row: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-4);
-    text-align: center;
-  }
-
-  .guesser {
-    margin-top: 0;
-    font-size: clamp(3rem, 5vw, 4.5rem);
-  }
-
-  .turnMain .lead {
-    font-size: var(--text-lg);
-  }
-
-  .turnActions {
-    width: 100%;
-    max-width: 24rem;
-  }
-
-  .screen:has(> .roundMain) {
-    grid-template-rows: auto 1fr auto;
   }
 
   .roundMain {
@@ -579,22 +268,6 @@
     margin-inline: auto;
   }
 
-  /* Round result: the big number on the left, the words and the next step beside it. */
-  .screen:has(> .resultSide) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    align-content: center;
-    align-items: center;
-    gap: var(--space-12);
-    max-width: var(--wide-max-width);
-  }
-
-  .resultSide {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
   .result {
     margin-top: 0;
     text-align: center;
@@ -606,38 +279,5 @@
 
   .bigSub {
     font-size: var(--text-xl);
-  }
-
-  .answers {
-    columns: 2;
-    column-gap: var(--space-6);
-  }
-
-  .answers li {
-    break-inside: avoid;
-  }
-
-  .answers li:last-child .answer {
-    border-bottom: 0;
-  }
-
-  /* Stage: keep the card and the answer buttons centred, not edge to edge. */
-  .hud {
-    padding: var(--space-4) var(--space-8) 0;
-  }
-
-  .wordBox {
-    width: min(100%, 64rem);
-    margin-inline: auto;
-  }
-
-  .zones {
-    width: min(100%, 44rem);
-    margin-inline: auto;
-    padding-bottom: var(--space-8);
-  }
-
-  .zone {
-    min-height: 5rem;
   }
 }

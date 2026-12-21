@@ -9,7 +9,7 @@ import {
   finishedLap,
   formatTime,
   isOver,
-  lapPoints,
+  lapWinner,
   matchScores,
   scoreboard,
   type Match,
@@ -25,30 +25,26 @@ import type { WhoAmI } from './useWhoAmI'
 export function RoundScreen({ game, match }: { game: WhoAmI; match: Match }) {
   const { t } = useTranslation()
   const lap = finishedLap(match) ?? []
-  const points = lapPoints(match.mode, lap)
+  const winner = lapWinner(lap)
   const over = isOver(match)
   const scores = matchScores(match)
   const top = Math.max(...scores)
   const leaders = match.players.filter((_, index) => scores[index] === top).join(', ')
 
-  // Most words first; in yes or no, the fastest guess first and the misses last.
-  const rank = (turn: Turn) =>
-    match.mode === 'fast' ? -turn.guessed : turn.guessed > 0 ? turn.ms : Infinity
-  const rows: RoundResult[] = lap
-    .map((turn, index) => ({ turn, earned: points[index] ?? 0 }))
-    .sort((a, b) => rank(a.turn) - rank(b.turn))
-    .map(({ turn, earned }) => {
-      const base = { seat: turn.player, name: match.players[turn.player] ?? '', points: earned }
-      if (match.mode === 'fast') {
-        const detail = turn.words.join(', ') || t('whoAmI.round.noWords')
-        return { ...base, detail, faded: turn.guessed === 0 }
+  // The fastest guess first, the misses last.
+  const rank = (turn: Turn) => (turn.guessed ? turn.ms : Infinity)
+  const rows: RoundResult[] = [...lap]
+    .sort((a, b) => rank(a) - rank(b))
+    .map(({ player, word, guessed, ms }) => {
+      const base = {
+        seat: player,
+        name: match.players[player] ?? '',
+        points: player === winner ? 1 : 0,
       }
-      const word = turn.words[0] ?? ''
-      return turn.guessed > 0
-        ? { ...base, detail: word, answer: formatTime(turn.ms) }
+      return guessed
+        ? { ...base, detail: word, answer: formatTime(ms) }
         : { ...base, detail: `${word} · ${t('whoAmI.round.missed')}`, faded: true }
     })
-  const nobody = match.mode === 'yesNo' && points.every((earned) => earned === 0)
 
   return (
     <section className={styles.screen}>
@@ -70,7 +66,7 @@ export function RoundScreen({ game, match }: { game: WhoAmI; match: Match }) {
       <div className={styles.roundMain}>
         <h1 className={styles.roundTitle}>{t('whoAmI.round.title')}</h1>
         <RoundResults label={t('whoAmI.round.title')} rows={rows} />
-        {nobody && <p className={styles.muted}>{t('whoAmI.round.noPoint')}</p>}
+        {winner === null && <p className={styles.muted}>{t('whoAmI.round.noPoint')}</p>}
         {over && (
           <p className={styles.banner}>
             {t('whoAmI.round.reached', { names: leaders, target: match.target })}

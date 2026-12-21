@@ -21,6 +21,7 @@ const ENDINGS: readonly [id: GameId, end: string, confirm?: string][] = [
   ['crocodile', 'Завершити гру'],
   ['alias', 'Завершити гру'],
   ['guess-the-word', 'Завершити гру'],
+  ['who-am-i', 'Завершити гру'],
   ['would-you-rather', 'Завершити'],
   ['whos-closer', 'Завершити гру', 'Завершити'],
   ['whos-first', 'Завершити гру', 'Завершити'],

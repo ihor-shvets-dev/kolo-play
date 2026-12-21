@@ -132,6 +132,10 @@
   --glow-accent: 0 0 0 1px rgb(155 92 255 / 0.35), 0 8px 32px -8px rgb(122 46 224 / 0.55);
   --glow-ambient: rgb(155 92 255 / 0.16);
   --glow-ambient-top: rgb(255 201 60 / 0.1);
+  /* The word card: violet face down, sunny yellow with the word */
+  --who-card: #6a2bc9;
+  --who-card-dots: #7b3edb;
+  --on-who-card: #ffffff;
 }
 
 /* Would You Rather: red against blue, one glow for each side */
