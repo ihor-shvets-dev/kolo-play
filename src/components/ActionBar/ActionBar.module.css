@@ -1,6 +1,7 @@
 /*
- * The buttons float at the bottom of the screen, over anything below the fold. No backing
- * bar or fade, so the game's glow still shows: only the buttons catch taps and cast a shadow.
+ * A screen's main buttons always sit at the very bottom of the screen. When the content is
+ * taller than the screen, they come after it: scroll down to reach them. No backing bar or
+ * fade, so the game's glow still shows.
  */
 .bar {
   margin-top: auto;
@@ -8,24 +9,14 @@
   flex-direction: column;
   gap: var(--space-3);
   padding-top: var(--space-3);
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.bar > * {
-  pointer-events: auto;
 }
 
 .bar > :is(button, a) {
   box-shadow: var(--shadow-card);
 }
 
-/* Desktop: the screen fits without scrolling, so the buttons simply sit under the content. */
 @media (min-width: 64rem) {
   .bar {
-    position: static;
     padding-top: var(--space-4);
   }
 }

@@ -7,9 +7,6 @@ test.use({ reducedMotion: 'reduce' })
 
 /** Fails on any WCAG 2.2 A/AA violation that axe can detect on the current screen. */
 async function expectNoViolations(page: Page) {
-  // The main buttons float over the content while it scrolls, so a tile half under them
-  // looks too small to axe. At the bottom of the page nothing is covered.
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     // The Crocodile and Spy cards flip in 3D: both faces stay in the DOM, so axe reads the
