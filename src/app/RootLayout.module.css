@@ -18,8 +18,7 @@
 }
 
 /*
- * Phone: the whole page scrolls, header included, so nothing is fixed at the top. Buttons
- * that stick to the bottom of a screen stay exactly where they are while the content moves.
+ * Phone: the whole page scrolls, header included, so nothing is fixed to the screen.
  */
 @media (max-width: 63.99rem) {
   .layout {
@@ -29,12 +28,12 @@
   /*
    * The content reaches the screen edges, with the side margins as padding inside it.
    * Anything that bleeds into the margins (a glow, a shadow) is clipped at the screen edge,
-   * so the page never scrolls sideways. `clip`, unlike `hidden`, keeps the buttons sticky.
+   * so the page never scrolls sideways.
    */
   .main {
     margin-inline: calc(-1 * var(--gutter-left)) calc(-1 * var(--gutter-right));
     padding-inline: var(--gutter-left) var(--gutter-right);
-    /* Room under the last block, so the sticky buttons can settle. */
+    /* Room under the buttons at the bottom of a screen. */
     padding-bottom: var(--screen-bottom);
     overflow-x: clip;
   }

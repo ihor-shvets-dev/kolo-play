@@ -577,8 +577,6 @@
     width: 100%;
     max-width: var(--content-max-width);
     margin-inline: auto;
-    position: sticky;
-    padding-bottom: var(--space-4);
   }
 
   /* Round result: the big number on the left, the words and the next step beside it. */

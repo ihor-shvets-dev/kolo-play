@@ -42,7 +42,7 @@
   flex: 1;
 }
 
-/* The reveal's Finish and Continue float at the bottom like every screen's main buttons. */
+/* The reveal's Finish and Continue sit side by side at the bottom. */
 .revealActions {
   flex-direction: row;
 }
@@ -674,11 +674,5 @@
   .footer > *,
   .footerRow > * {
     flex: 1;
-  }
-
-  /* A long table of answers can run past a laptop screen: the buttons stay in view anyway. */
-  .screen > .revealActions {
-    position: sticky;
-    padding-bottom: var(--space-4);
   }
 }
