@@ -17,7 +17,7 @@ import {
   type Mode,
 } from '../../games/who-am-i/whoAmI'
 import type { YesNoResult } from './useWhoAmI'
-import { enterStage, leaveStage, sounds } from './feedback'
+import { sounds } from './feedback'
 import { useElapsed } from './useTimer'
 import styles from './WhoAmIPage.module.css'
 
@@ -84,11 +84,6 @@ export function StageScreen({
   const wordMs = elapsed - wordStart
   const canAnswer = running && flash === null
   const shown: Flash | null = over ? { tone: 'end', text: t('whoAmI.stage.timeUp') } : flash
-
-  useEffect(() => {
-    void enterStage()
-    return leaveStage
-  }, [])
 
   // 3, 2, 1, go.
   useEffect(() => {

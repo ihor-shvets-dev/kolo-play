@@ -1,8 +1,7 @@
 import { beep, vibrate } from '../../feedback/feedback'
 
 /**
- * Who Am I's beeps and haptic taps (the settings dialog can mute either), and
- * keeping the screen on while the word is on show. All best
+ * Who Am I's beeps and haptic taps (the settings dialog can mute either). Best
  * effort: browsers without these features (and tests) simply skip them.
  */
 export const sounds = {
@@ -22,20 +21,4 @@ export const sounds = {
     beep(300, 0.5, 0.1, 'sawtooth')
     vibrate(300)
   },
-}
-
-let wakeLock: WakeLockSentinel | null = null
-
-/** The word is shown to the other players for a whole round, so keep the screen on. */
-export async function enterStage(): Promise<void> {
-  try {
-    wakeLock = (await globalThis.navigator?.wakeLock?.request('screen')) ?? null
-  } catch {
-    wakeLock = null
-  }
-}
-
-export function leaveStage(): void {
-  void wakeLock?.release().catch(() => undefined)
-  wakeLock = null
 }
