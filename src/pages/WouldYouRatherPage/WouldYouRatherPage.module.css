@@ -13,9 +13,17 @@
   padding: var(--space-6) 0 0;
 }
 
-.titleBottom {
-  display: block;
+/* The name in the game's two colours: the first option red, the second blue. */
+.titleFirst {
+  color: var(--color-accent);
+}
+
+.titleOr {
   color: var(--color-text-muted);
+}
+
+.titleSecond {
+  color: var(--color-accent-2);
 }
 
 .lead {
@@ -213,15 +221,8 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-accent) 16%, transparent),
-      transparent 45%,
-      transparent 55%,
-      color-mix(in srgb, var(--color-accent-2) 16%, transparent)
-    ),
-    var(--color-surface);
+  overflow: hidden;
+  background: var(--color-surface);
   box-shadow: var(--shadow-card);
   animation: dealt 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -249,12 +250,15 @@
   }
 }
 
-/* After the picked option has glowed a moment, the card is thrown off towards it. */
-.pickedA .card {
+/*
+ * Everyone answers the same card. After the last player's pick has glowed a moment,
+ * the card is thrown off towards it; earlier picks only grow and settle back.
+ */
+.lastPick.pickedA .card {
   animation: throwA 0.3s 0.26s cubic-bezier(0.5, 0, 0.75, 0) forwards;
 }
 
-.pickedB .card {
+.lastPick.pickedB .card {
   animation: throwB 0.3s 0.26s cubic-bezier(0.5, 0, 0.75, 0) forwards;
 }
 
@@ -290,6 +294,14 @@
   cursor: pointer;
   touch-action: manipulation;
   transition: flex-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.halfA {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.halfB {
+  background: color-mix(in srgb, var(--color-accent-2) 12%, transparent);
 }
 
 .half:focus-visible {
@@ -370,12 +382,7 @@
   right: var(--space-6);
   left: var(--space-6);
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-accent) 50%, transparent),
-    var(--color-border) 50%,
-    color-mix(in srgb, var(--color-accent-2) 50%, transparent)
-  );
+  background: var(--color-border);
 }
 
 .or {
@@ -534,15 +541,6 @@
 
   .card {
     flex-direction: row;
-    background:
-      linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--color-accent) 16%, transparent),
-        transparent 45%,
-        transparent 55%,
-        color-mix(in srgb, var(--color-accent-2) 16%, transparent)
-      ),
-      var(--color-surface);
   }
 
   @keyframes throwA {
@@ -575,12 +573,6 @@
     left: 0;
     width: 1px;
     height: auto;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-accent) 50%, transparent),
-      var(--color-border) 50%,
-      color-mix(in srgb, var(--color-accent-2) 50%, transparent)
-    );
   }
 
   .or {
@@ -630,8 +622,8 @@
 @media (prefers-reduced-motion: reduce) {
   .glow,
   .card,
-  .pickedA .card,
-  .pickedB .card,
+  .lastPick.pickedA .card,
+  .lastPick.pickedB .card,
   .half,
   .option,
   .or {

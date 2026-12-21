@@ -574,9 +574,11 @@
     grid-column: 1;
   }
 
+  /* Centred beside the round, like the round itself, not stuck to the top. */
   .page > .scores {
     grid-column: 2;
-    grid-row: 2 / -1;
+    grid-row: 2;
+    align-self: center;
   }
 
   /*

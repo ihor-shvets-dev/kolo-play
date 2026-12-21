@@ -60,7 +60,7 @@ describe('WouldYouRatherPage', () => {
 
   it('opens on the intro, then players, settings and categories', async () => {
     const { user } = setUp()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Течи те')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Те чи те')
     await toSettings(user)
     expect(screen.getByRole('button', { name: '10' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('switch', { name: /Перемішувати чергу/ })).not.toBeChecked()
@@ -113,7 +113,7 @@ describe('WouldYouRatherPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Хто грає?' })).toBeInTheDocument()
   })
 
-  it('answers with the keyboard, finishes early and leaves with Escape', async () => {
+  it('answers with the keyboard, finishes early and leaves with Escape after asking', async () => {
     const { user } = setUp()
     await toStart(user)
     await user.click(screen.getByRole('button', { name: 'Почати' }))
@@ -129,7 +129,10 @@ describe('WouldYouRatherPage', () => {
     const question = halves().first.textContent
     await user.keyboard(' ')
     expect(halves().first.textContent).not.toBe(question)
+    // Leaving loses the answers, so it asks first.
     await user.keyboard('{Escape}')
+    const dialog = screen.getByRole('alertdialog', { name: 'Вийти з гри?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Вийти' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Далі' }))

@@ -60,8 +60,9 @@ export function MenuScreen({
           art={<GameArt game="would-you-rather" />}
           title={
             <>
-              {t('wouldYouRather.titleTop')}
-              <span className={styles.titleBottom}>{t('wouldYouRather.titleBottom')}</span>
+              <span className={styles.titleFirst}>{t('wouldYouRather.title.first')}</span>{' '}
+              <span className={styles.titleOr}>{t('wouldYouRather.title.or')}</span>{' '}
+              <span className={styles.titleSecond}>{t('wouldYouRather.title.second')}</span>
             </>
           }
           tagline={t('wouldYouRather.tagline')}

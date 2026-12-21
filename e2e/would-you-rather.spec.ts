@@ -5,7 +5,7 @@ const PLAYERS = ['Оля', 'Петро', 'Іра']
 
 test('would you rather: everyone picks, then see who answered alike', async ({ page }) => {
   await page.goto('/games/would-you-rather')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Течи те')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Те чи те')
 
   await page.getByRole('button', { name: 'Нова гра' }).click()
   for (const [index, name] of PLAYERS.entries()) {

@@ -45,7 +45,10 @@ interface Drag {
 
 interface TeamsEditorProps {
   roster: Roster
-  /** A game that always plays this many teams: the count can't change, the teams can't be cleared. */
+  /**
+   * A game that always plays this many teams, inside its own setup: the count can't
+   * change, the teams can't be cleared, and the header circles are left out.
+   */
   fixedCount?: number
 }
 
@@ -151,7 +154,7 @@ export function TeamsEditor({ roster, fixedCount }: TeamsEditorProps) {
 
   return (
     <>
-      {teams.length > 0 && (
+      {teams.length > 0 && fixedCount === undefined && (
         <PlayerCircles
           className={styles.circles}
           colors={teams.map((team) => colorToken(team.color))}

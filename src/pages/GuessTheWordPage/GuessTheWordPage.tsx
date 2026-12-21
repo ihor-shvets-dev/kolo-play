@@ -65,11 +65,7 @@ export function GuessTheWordPage() {
       />
       {ownWordSheet}
       {sheet === 'host' && (
-        <HostSheet
-          round={round}
-          onOwnWord={() => setSheet('own')}
-          onClose={() => setSheet(null)}
-        />
+        <HostSheet round={round} onOwnWord={() => setSheet('own')} onClose={() => setSheet(null)} />
       )}
       {sheet === 'award' && (
         <PickPlayerSheet
