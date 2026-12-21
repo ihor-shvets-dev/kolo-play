@@ -12,7 +12,7 @@ export const uk: Translation = {
   home: {
     // <brand> wraps the Latin «razom», set in italics as a foreign word.
     heroTitle: 'Проводьте час <brand>razom</brand>',
-    heroSubtitle: 'Ігри для родинних вечорів та дружніх посиденьок.',
+    heroSubtitle: 'Ігри для сімейних вечорів та дружніх посиденьок.',
     devices: {
       phone: 'Краще на телефоні',
       any: 'Телефон або комп’ютер',

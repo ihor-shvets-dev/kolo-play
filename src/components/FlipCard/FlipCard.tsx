@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import styles from './FlipCard.module.css'
 
 interface FlipCardProps {
@@ -11,6 +11,17 @@ interface FlipCardProps {
   /** Without it the card can't be tapped. */
   onClick?: () => void
 }
+
+/**
+ * One side of the card. While it faces away it keeps what it last showed, so its text
+ * never changes in the middle of a turn.
+ */
+const Face = memo(
+  function Face({ children }: { facing: boolean; children: ReactNode }) {
+    return children
+  },
+  (_, next) => !next.facing,
+)
 
 /**
  * The big card a word hides on: it lies face down, then turns over in place. A game
@@ -28,9 +39,13 @@ export function FlipCard({ open, label, back, front, onClick }: FlipCardProps) {
     >
       <span className={styles.flipper} aria-hidden="true">
         <span className={`${styles.face} ${styles.back}`}>
-          <span className={styles.frame}>{back}</span>
+          <span className={styles.frame}>
+            <Face facing={!open}>{back}</Face>
+          </span>
         </span>
-        <span className={`${styles.face} ${styles.front}`}>{front}</span>
+        <span className={`${styles.face} ${styles.front}`}>
+          <Face facing={open}>{front}</Face>
+        </span>
       </span>
     </button>
   )
