@@ -11,7 +11,7 @@ export const uk: Translation = {
   },
   home: {
     heroTitle: 'Якісний час разом',
-    heroSubtitle: 'Ігри для рідних і друзів.',
+    heroSubtitle: 'Цікаві ігри, щоб проводити час із рідними та друзями.',
     devices: {
       phone: 'Краще на телефоні',
       any: 'Телефон або комп’ютер',
@@ -194,7 +194,7 @@ export const uk: Translation = {
     modeLabel: 'Режим гри',
     modes: {
       closest: {
-        name: 'Клуб дилетантів',
+        name: 'Кожен сам за себе',
         description: 'Кожен вводить своє число. Точно в ціль — 2 бали, найближче — 1.',
       },
       moreLess: {
@@ -208,8 +208,8 @@ export const uk: Translation = {
     },
     teams: {
       title: 'Команди',
-      placeholder: 'Команда {{number}}',
-      label: 'Назва команди {{number}}',
+      lead: 'У цій грі завжди дві команди, тож ми розділили ваших гравців на дві.',
+      editPlayers: 'Змінити список гравців',
     },
     categories: {
       title: 'Категорії',
@@ -490,10 +490,6 @@ export const uk: Translation = {
       cancel: 'Грати далі',
       confirm: 'Завершити',
     },
-    end: {
-      backToGame: 'Повернутися до гри',
-      undoLast: 'Скасувати останній бал',
-    },
   },
   guessTheWord: {
     tagline: 'Називайте літери, щоб відкрити приховане слово. Хто першим його назве, отримує бал.',
@@ -532,6 +528,7 @@ export const uk: Translation = {
     letter: 'Літера {{letter}}',
     host: 'Ведучому',
     guessed: 'Вгадали',
+    otherWord: 'Інше слово',
     keyboardTip:
       'На комп’ютері літери можна натискати просто на клавіатурі, розкладку перемикати не треба.',
     result: {
@@ -641,8 +638,7 @@ export const uk: Translation = {
     },
   },
   wouldYouRather: {
-    titleTop: 'Те',
-    titleBottom: 'чи те',
+    title: { first: 'Те', or: 'чи', second: 'те' },
     tagline: 'Прочитайте обидва варіанти вголос, і кожен обирає один. Без «обидва» і без «жодне».',
     categoriesTitle: 'Категорії',
     start: 'Почати',
@@ -669,12 +665,18 @@ export const uk: Translation = {
       holidays: 'Свята й традиції',
     },
     play: {
-      exit: 'До налаштувань',
+      exit: 'Вийти з гри',
       or: 'чи',
       choose: 'Обрати: {{option}}',
       back: 'Назад',
       skip: 'Пропустити',
       finish: 'Завершити',
+    },
+    exitConfirm: {
+      title: 'Вийти з гри?',
+      text: 'Відповіді цієї гри не збережуться. Щоб побачити, хто з ким схожий, завершіть гру прапорцем.',
+      cancel: 'Грати далі',
+      confirm: 'Вийти',
     },
     done: {
       title: 'Хто з ким схожий',

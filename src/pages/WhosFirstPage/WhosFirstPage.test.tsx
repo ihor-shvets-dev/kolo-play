@@ -57,7 +57,7 @@ describe('WhosFirstPage', () => {
     expect(scores[1]).toHaveTextContent('Петро1')
   })
 
-  it('crowns the first player to reach the target, and the point can be undone', async () => {
+  it('crowns the first player to reach the target', async () => {
     const { user } = await startGame(['Оля', 'Петро', 'Іра'], 5)
     for (let round = 0; round < 5; round++) {
       await user.click(screen.getByRole('button', { name: 'Відкрити літеру' }))
@@ -67,12 +67,9 @@ describe('WhosFirstPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Іра' })).toBeInTheDocument()
     expect(screen.getByText('Переможець')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Скасувати останній бал' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Раунд 5' })).toBeInTheDocument()
   })
 
-  it('can end early and go back to the game', async () => {
+  it('can end early', async () => {
     const { user } = await startGame(['Оля', 'Петро'])
     await user.click(screen.getByRole('button', { name: 'Завершити гру' }))
     await user.click(
@@ -80,8 +77,7 @@ describe('WhosFirstPage', () => {
     )
 
     expect(screen.getByRole('heading', { level: 1, name: 'Без переможця' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Повернутися до гри' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Раунд 1' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Повернутися до гри' })).not.toBeInTheDocument()
   })
 
   it('remembers a game in progress', async () => {

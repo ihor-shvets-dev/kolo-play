@@ -4,8 +4,15 @@ import { useTranslation } from 'react-i18next'
 import type { Round } from '../../games/guess-the-word/guessTheWord'
 import styles from './GuessTheWordPage.module.css'
 
-/** Lets the host peek at the word while holding a box. */
-export function HostSheet({ round, onClose }: { round: Round; onClose: () => void }) {
+interface HostSheetProps {
+  round: Round
+  /** Swap the dealt word for one the host types in. */
+  onOwnWord: () => void
+  onClose: () => void
+}
+
+/** Lets the host peek at the word while holding a box, or type in a word of their own. */
+export function HostSheet({ round, onOwnWord, onClose }: HostSheetProps) {
   const { t } = useTranslation()
   const [peeking, setPeeking] = useState(false)
   const show = () => setPeeking(true)
@@ -47,6 +54,9 @@ export function HostSheet({ round, onClose }: { round: Round; onClose: () => voi
           </span>
         </button>
         <div className={styles.actions}>
+          <Button variant="secondary" onClick={onOwnWord}>
+            {t('guessTheWord.ownWord.title')}
+          </Button>
           <Button variant="secondary" onClick={onClose}>
             {t('guessTheWord.hostSheet.close')}
           </Button>

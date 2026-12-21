@@ -87,34 +87,26 @@ function PortraitScreen({ game, round, onHost, onAward }: GameScreenProps) {
       <WordBoard round={round} alphabet={alphabet} />
 
       {round.over ? (
-        <Result round={round} onAward={onAward} />
+        <Result round={round} />
       ) : (
         <LetterKeys round={round} alphabet={alphabet} onGuess={game.guess} />
       )}
 
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={game.openMenu}>
-          {t('guessTheWord.categoriesTitle')}
-        </Button>
         <Button variant="secondary" onClick={game.nextWord}>
-          {t('ui.next')}
+          {t('guessTheWord.otherWord')}
         </Button>
-        {!round.over && (
-          <Button
-            onClick={() => {
-              game.guessWhole()
-              onAward()
-            }}
-          >
-            {t('guessTheWord.guessed')}
-          </Button>
+        {round.over ? (
+          <Button onClick={onAward}>{t('guessTheWord.players.whoGuessed')}</Button>
+        ) : (
+          <Button onClick={game.guessWhole}>{t('guessTheWord.guessed')}</Button>
         )}
       </div>
 
       <KeyboardHints
         hints={
           round.over
-            ? [{ keys: [t('keyboard.keys.enter')], label: t('keyboard.actions.next') }]
+            ? [{ keys: [t('keyboard.keys.enter')], label: t('keyboard.actions.givePoint') }]
             : [{ keys: [t('keyboard.keys.letters')], label: t('keyboard.actions.typeLetters') }]
         }
       />
@@ -161,7 +153,7 @@ function LandscapeScreen({ game, round, onHost, onAward }: GameScreenProps) {
         {round.over ? (
           <>
             <Button variant="secondary" onClick={game.nextWord}>
-              {t('ui.next')}
+              {t('guessTheWord.otherWord')}
             </Button>
             <Button onClick={onAward}>{t('guessTheWord.players.whoGuessed')}</Button>
           </>
@@ -171,19 +163,12 @@ function LandscapeScreen({ game, round, onHost, onAward }: GameScreenProps) {
               {t('guessTheWord.host')}
             </Button>
             <Button variant="secondary" onClick={game.nextWord}>
-              {t('ui.next')}
+              {t('guessTheWord.otherWord')}
             </Button>
             <Button variant="secondary" aria-expanded={keysOpen} onClick={() => setKeysOpen(true)}>
               {t('guessTheWord.pickLetter')}
             </Button>
-            <Button
-              onClick={() => {
-                game.guessWhole()
-                onAward()
-              }}
-            >
-              {t('guessTheWord.guessed')}
-            </Button>
+            <Button onClick={game.guessWhole}>{t('guessTheWord.guessed')}</Button>
           </>
         )}
       </div>

@@ -29,7 +29,6 @@ export function useGuessTheWord() {
   const bank = WORDS[language]
   const [saved, setSaved] = useState<Saved>(loadGuessTheWord)
   const [round, setRound] = useState<Round | null>(null)
-  const [menuOpen, setMenuOpen] = useState(true)
   const roster = usePlayers(MIN_PLAYERS)
 
   useEffect(() => saveGuessTheWord(saved), [saved])
@@ -41,7 +40,6 @@ export function useGuessTheWord() {
     const drawn = drawFromThemes(saved.decks, saved.themes, bank)
     setSaved((current) => ({ ...current, decks: drawn.decks }))
     setRound(drawn.round)
-    setMenuOpen(false)
   }
   const names = () => resolveNames(roster.names, (number) => t('players.placeholder', { number }))
 
@@ -50,7 +48,6 @@ export function useGuessTheWord() {
     language,
     bank,
     round,
-    menuOpen,
     players: saved.players ?? [],
     themes: saved.themes,
     target: saved.target,
@@ -64,14 +61,11 @@ export function useGuessTheWord() {
       setSaved((current) => ({ ...current, players: newScoreboard(names()) }))
       play()
     },
-    openMenu: () => setMenuOpen(true),
-    closeMenu: () => setMenuOpen(false),
     play,
     nextWord: play,
     playOwn: (word: string) => {
       setSaved((current) => ({ ...current, players: current.players ?? newScoreboard(names()) }))
       setRound(startRound(word, 'own'))
-      setMenuOpen(false)
     },
     guess: (letter: string) => setRound((current) => current && guess(current, letter, alphabet)),
     guessWhole: () => setRound((current) => current && guessWhole(current)),
@@ -80,15 +74,12 @@ export function useGuessTheWord() {
       const players = saved.players && addPoint(saved.players, player)
       const won = (players?.[player]?.score ?? 0) >= saved.target
       setSaved((current) => ({ ...current, players, over: won }))
-      if (won) {
-        setRound(null)
-        setMenuOpen(true)
-      } else play()
+      if (won) setRound(null)
+      else play()
     },
     endGame: () => {
       setSaved((current) => ({ ...current, over: true }))
       setRound(null)
-      setMenuOpen(true)
     },
     /** Same players and settings, scores back to zero, and straight to the first word. */
     playAgain: () => {
@@ -102,7 +93,6 @@ export function useGuessTheWord() {
     changePlayers: () => {
       setSaved((current) => ({ ...current, players: null, over: false }))
       setRound(null)
-      setMenuOpen(true)
     },
   }
 }

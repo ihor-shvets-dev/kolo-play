@@ -12,7 +12,7 @@ export const en = {
   },
   home: {
     heroTitle: 'Quality time together',
-    heroSubtitle: 'Games for family and friends.',
+    heroSubtitle: 'Fun games to play with family and friends.',
     devices: {
       phone: 'Best on a phone',
       any: 'Phone or computer',
@@ -207,8 +207,8 @@ export const en = {
     },
     teams: {
       title: 'Teams',
-      placeholder: 'Team {{number}}',
-      label: 'Team {{number}} name',
+      lead: 'This game is always two teams, so we split your players into two.',
+      editPlayers: 'Edit the player list',
     },
     categories: {
       title: 'Categories',
@@ -489,10 +489,6 @@ export const en = {
       cancel: 'Keep playing',
       confirm: 'End game',
     },
-    end: {
-      backToGame: 'Back to the game',
-      undoLast: 'Undo the last point',
-    },
   },
   guessTheWord: {
     tagline: 'Call out letters to open the hidden word. Whoever names it first scores a point.',
@@ -531,6 +527,7 @@ export const en = {
     letter: 'Letter {{letter}}',
     host: 'For the host',
     guessed: 'Got it',
+    otherWord: 'Another word',
     keyboardTip: 'On a laptop, just type the letters.',
     result: {
       whole: 'They got the whole word!',
@@ -639,8 +636,7 @@ export const en = {
     },
   },
   wouldYouRather: {
-    titleTop: 'Would you',
-    titleBottom: 'rather',
+    title: { first: 'Would', or: 'you', second: 'rather' },
     tagline: 'Read both options out loud and everyone picks one. No “both”, no “neither”.',
     categoriesTitle: 'Categories',
     start: 'Start',
@@ -667,12 +663,18 @@ export const en = {
       holidays: 'Holidays and traditions',
     },
     play: {
-      exit: 'Back to settings',
+      exit: 'Leave the game',
       or: 'or',
       choose: 'Choose: {{option}}',
       back: 'Back',
       skip: 'Skip',
       finish: 'Finish',
+    },
+    exitConfirm: {
+      title: 'Leave the game?',
+      text: 'This game’s answers won’t be kept. To see who thinks alike, finish with the flag instead.',
+      cancel: 'Keep playing',
+      confirm: 'Leave',
     },
     done: {
       title: 'Who thinks alike',

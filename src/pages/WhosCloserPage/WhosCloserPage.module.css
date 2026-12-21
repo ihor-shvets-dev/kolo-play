@@ -184,11 +184,13 @@
   line-height: 1.28;
 }
 
+/* A fixed height, so typing a number (bigger than the prompt) never resizes the card. */
 .display {
   display: flex;
-  align-items: baseline;
+  flex: none;
+  align-items: center;
   justify-content: flex-end;
-  min-height: 4.75rem;
+  height: 4.75rem;
   margin-top: auto;
   padding: var(--space-3) var(--space-4);
   overflow: hidden;
@@ -197,6 +199,7 @@
   background: var(--color-surface);
   font-size: clamp(1.6rem, 9vw, 2.5rem);
   font-weight: 900;
+  line-height: 1;
   white-space: nowrap;
 }
 
@@ -221,6 +224,15 @@
   color: var(--color-text-muted);
   font-size: 0.42em;
   font-weight: 700;
+}
+
+.playersLink {
+  display: grid;
+  place-items: center;
+  min-height: var(--tap-target);
+  color: var(--color-accent);
+  font-weight: 800;
+  text-decoration: none;
 }
 
 .fieldLabel {
@@ -562,9 +574,11 @@
     grid-column: 1;
   }
 
+  /* Centred beside the round, like the round itself, not stuck to the top. */
   .page > .scores {
     grid-column: 2;
-    grid-row: 2 / -1;
+    grid-row: 2;
+    align-self: center;
   }
 
   /*
@@ -602,7 +616,7 @@
   }
 
   .display {
-    min-height: 5rem;
+    height: 5rem;
     font-size: 2.5rem;
   }
 

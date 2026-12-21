@@ -31,7 +31,7 @@ describe('WhosCloserPage', () => {
     const { user } = renderRoute('/games/whos-closer')
 
     expect(screen.getByRole('heading', { level: 1, name: /Хто ближче/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Клуб дилетантів/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Кожен сам за себе/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
@@ -104,9 +104,34 @@ describe('WhosCloserPage', () => {
     expect(rows[1]).toHaveTextContent('Пас')
   })
 
+  it('splits the saved players into two teams for more or less', async () => {
+    const { user } = renderRoute('/games/whos-closer')
+    await user.click(screen.getByRole('button', { name: /Більше \/ менше/ }))
+    await user.click(next())
+
+    expect(screen.getByText(/завжди дві команди/)).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Назва команди 1' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Назва команди 2' })).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Назва команди 3' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Кількість команд')).not.toBeInTheDocument()
+  })
+
   it('lets the other team call more or less', async () => {
     const { user } = renderRoute('/games/whos-closer')
-    await startOwnQuestionGame(user, 'Більше / менше')
+    await user.click(screen.getByRole('button', { name: /Більше \/ менше/ }))
+    await user.click(next())
+    for (const [number, name] of [
+      [1, 'Аня'],
+      [2, 'Богдан'],
+    ] as const) {
+      const input = screen.getByRole('textbox', { name: `Назва команди ${number}` })
+      await user.clear(input)
+      await user.type(input, name)
+    }
+    await user.click(next())
+    await user.click(next())
+    await user.click(screen.getByRole('button', { name: /Власні питання/ }))
+    await user.click(screen.getByRole('button', { name: 'Почати гру' }))
 
     await typeNumber(user, '100', /До гри/)
     await typeNumber(user, '80')
@@ -125,7 +150,7 @@ describe('WhosCloserPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Без переможця' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Змінити налаштування' }))
-    expect(screen.getByRole('button', { name: /Клуб дилетантів/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Кожен сам за себе/ })).toBeInTheDocument()
   })
 
   it('picks up a game in progress after a reload', async () => {

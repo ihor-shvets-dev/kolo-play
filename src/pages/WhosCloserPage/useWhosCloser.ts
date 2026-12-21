@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   loadWhosCloser,
@@ -23,30 +23,48 @@ import {
   type SetupError,
   type Settings,
 } from '../../games/whos-closer/whosCloser'
-import { usePlayers } from '../../components/PlayerList/usePlayers'
+import { useRoster } from '../../components/PlayerList/usePlayers'
 import { checkPlayers, resolveNames } from '../../players/players'
+import { colorToken, teamLineups } from '../../players/roster'
 
 /** Connects the pure Who's Closer rules to React state and local storage. */
 export function useWhosCloser() {
   const { t } = useTranslation()
   const [saved, setSaved] = useState<Saved>(loadWhosCloser)
   const { settings, game } = saved
-  const players = usePlayers(MIN_PLAYERS)
+  const roster = useRoster(MIN_PLAYERS)
+  const isTeams = (game?.mode ?? settings.mode) === 'moreLess'
 
   useEffect(() => saveWhosCloser(saved), [saved])
 
-  /** Who plays: two teams in "more or less", the shared player list otherwise. */
+  /** Who plays: the two saved teams in "more or less", the shared player list otherwise. */
   const names = () =>
-    settings.mode === 'moreLess'
-      ? resolveNames(settings.teamNames, (number) => t('whosCloser.teams.placeholder', { number }))
-      : resolveNames(players.names, (number) => t('players.placeholder', { number }))
+    isTeams
+      ? teamLineups(
+          roster,
+          (number) => t('teams.placeholder', { number }),
+          (number) => t('players.placeholder', { number }),
+        ).map((team) => team.name)
+      : resolveNames(
+          roster.players.map((player) => player.name),
+          (number) => t('players.placeholder', { number }),
+        )
   const updateGame = (update: (current: Game) => Game) =>
     setSaved((current) => (current.game ? { ...current, game: update(current.game) } : current))
+
+  // Teams wear their own colours: the two seats take them over while a team game is on.
+  const seatColors = isTeams
+    ? (Object.fromEntries(
+        roster.teams.map((team, index) => [`--seat-${index + 1}`, colorToken(team.color)]),
+      ) as CSSProperties)
+    : undefined
 
   return {
     settings,
     step: saved.step,
     game,
+    roster,
+    seatColors,
     updateSettings: (patch: Partial<Settings>) =>
       setSaved((current) => ({ ...current, settings: { ...current.settings, ...patch } })),
     goTo: (step: SetupStep) => setSaved((current) => ({ ...current, step })),

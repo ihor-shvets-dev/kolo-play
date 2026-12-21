@@ -35,22 +35,18 @@ export function GuessTheWordPage() {
   if (game.phase === 'setup' && step !== 'themes') {
     return <SetupScreen game={game} step={step} onStep={setStep} />
   }
-  if (game.phase === 'setup' || game.menuOpen || !round) {
+  if (game.phase === 'setup' || !round) {
+    // Mid-game with no word on the table (after a reload) the themes deal the next one.
     const inGame = game.phase === 'play'
     return (
       <>
         <ThemesScreen
           game={game}
           inGame={inGame}
-          onBack={
-            inGame && round
-              ? game.closeMenu
-              : () => {
-                  // No word on the table (a new game, or after a reload): back to the players.
-                  if (inGame) game.changePlayers()
-                  setStep('players')
-                }
-          }
+          onBack={() => {
+            if (inGame) game.changePlayers()
+            setStep('players')
+          }}
           onOwnWord={() => setSheet('own')}
         />
         {ownWordSheet}
@@ -68,7 +64,9 @@ export function GuessTheWordPage() {
         onAward={() => setSheet('award')}
       />
       {ownWordSheet}
-      {sheet === 'host' && <HostSheet round={round} onClose={() => setSheet(null)} />}
+      {sheet === 'host' && (
+        <HostSheet round={round} onOwnWord={() => setSheet('own')} onClose={() => setSheet(null)} />
+      )}
       {sheet === 'award' && (
         <PickPlayerSheet
           title={t('guessTheWord.players.whoGuessed')}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog'
 import { Icon } from '../../components/Icon/Icon'
 import { vibrate } from '../../feedback/feedback'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
@@ -39,15 +40,17 @@ interface PlayScreenProps {
 }
 
 /**
- * One question at a time, one player at a time, each on a card from a stack: the
- * card holds the two options as two big buttons. The picked one grows and glows,
- * the card flies off towards it, and the next card rises from the stack.
+ * One question at a time, each on a card from a stack, and every player answers it in
+ * turn: the card holds the two options as two big buttons. The picked one grows and
+ * glows; after the last player's pick the card flies off towards it and the next card
+ * rises from the stack. Leaving midway asks first, as the answers would be lost.
  * Keys: ↑/← or 1 for the first option, ↓/→ or 2 for the second, Space to skip,
  * Backspace to go back, Esc to leave.
  */
 export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<Side | null>(null)
+  const [leaving, setLeaving] = useState(false)
   const question = currentQuestion(game)
   const player = turnPlayer(game)
   const wide = isWide()
@@ -75,23 +78,25 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
   const onFinish = () => picked === null && onChange(finish(game))
   const first = game.index === 0 && game.picks.length === 0
   const turn = `${game.index}-${game.picks.length}`
-  /** Turns after this one, for the cards in the stack: everyone answers every question. */
-  const left = (game.deck.length - game.index) * game.players.length - game.picks.length - 1
+  /** The last player on this card: their pick throws it off the table. */
+  const lastPick = game.picks.length === game.players.length - 1
+  /** Questions after this one, for the cards in the stack. */
+  const left = game.deck.length - game.index - 1
 
   useKeyboard((event) => {
     if (['ArrowUp', 'ArrowLeft', '1'].includes(event.key)) choose('a')
     else if (['ArrowDown', 'ArrowRight', '2'].includes(event.key)) choose('b')
     else if (event.key === ' ') onSkip()
     else if (event.key === 'Backspace') onBack()
-    else if (event.key === 'Escape') onExit()
+    else if (event.key === 'Escape') setLeaving(true)
     else return false
-  })
+  }, !leaving)
 
   if (!question) return null
   const state = picked === 'a' ? styles.pickedA : picked === 'b' ? styles.pickedB : ''
 
   return (
-    <section className={`${styles.play} ${state}`}>
+    <section className={`${styles.play} ${state} ${lastPick ? styles.lastPick : ''}`}>
       <span className={`${styles.glow} ${styles.glowA}`} aria-hidden="true" />
       <span className={`${styles.glow} ${styles.glowB}`} aria-hidden="true" />
       <div className={styles.track} aria-hidden="true">
@@ -103,9 +108,9 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
           type="button"
           className={styles.pill}
           aria-label={t('wouldYouRather.play.exit')}
-          onClick={onExit}
+          onClick={() => setLeaving(true)}
         >
-          <Icon name="exit" size={20} />
+          <Icon name="close" size={20} />
         </button>
         <h1 className={styles.meta}>
           <span className={styles.category}>
@@ -129,8 +134,8 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
         {/* The cards still to come peek out from under the one in play. */}
         {left > 1 && <span className={`${styles.stacked} ${styles.stacked2}`} aria-hidden="true" />}
         {left > 0 && <span className={`${styles.stacked} ${styles.stacked1}`} aria-hidden="true" />}
-        {/* A new key deals a new card for every turn; a pick throws the old one off the table. */}
-        <div key={turn} className={styles.card}>
+        {/* A new key deals a new card for every question; the last pick throws the old one off. */}
+        <div key={game.index} className={styles.card}>
           <button
             type="button"
             className={`${styles.half} ${styles.halfA}`}
@@ -161,6 +166,17 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
           <Icon name="skip" size={18} />
         </button>
       </div>
+
+      {leaving && (
+        <ConfirmDialog
+          title={t('wouldYouRather.exitConfirm.title')}
+          text={t('wouldYouRather.exitConfirm.text')}
+          cancelLabel={t('wouldYouRather.exitConfirm.cancel')}
+          confirmLabel={t('wouldYouRather.exitConfirm.confirm')}
+          onCancel={() => setLeaving(false)}
+          onConfirm={onExit}
+        />
+      )}
 
       <KeyboardHints
         hints={[

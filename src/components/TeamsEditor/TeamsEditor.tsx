@@ -43,14 +43,23 @@ interface Drag {
   over: Target | null
 }
 
+interface TeamsEditorProps {
+  roster: Roster
+  /**
+   * A game that always plays this many teams, inside its own setup: the count can't
+   * change, the teams can't be cleared, and the header circles are left out.
+   */
+  fixedCount?: number
+}
+
 /**
  * Splits the players into teams: pick how many, deal them at random, then move
  * people around by dragging them, or by tapping a player and then "Move here".
  */
-export function TeamsEditor({ roster }: { roster: Roster }) {
+export function TeamsEditor({ roster, fixedCount }: TeamsEditorProps) {
   const { t, i18n } = useTranslation()
   const language = isSupportedLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE
-  const [count, setCount] = useState(Math.max(MIN_TEAMS, roster.teams.length))
+  const [count, setCount] = useState(fixedCount ?? Math.max(MIN_TEAMS, roster.teams.length))
   const [selected, setSelected] = useState<number | null>(null)
   // The team whose colour palette is open.
   const [picking, setPicking] = useState<number | null>(null)
@@ -145,27 +154,29 @@ export function TeamsEditor({ roster }: { roster: Roster }) {
 
   return (
     <>
-      {teams.length > 0 && (
+      {teams.length > 0 && fixedCount === undefined && (
         <PlayerCircles
           className={styles.circles}
           colors={teams.map((team) => colorToken(team.color))}
         />
       )}
 
-      <SettingsSection title={t('teams.count')}>
-        <OptionGroup
-          label={t('teams.count')}
-          value={Math.min(count, maxTeams)}
-          options={Array.from({ length: maxTeams - MIN_TEAMS + 1 }, (_, index) => ({
-            value: MIN_TEAMS + index,
-            label: String(MIN_TEAMS + index),
-          }))}
-          onChange={(next) => {
-            setCount(next)
-            if (teams.length > 0) split(next)
-          }}
-        />
-      </SettingsSection>
+      {fixedCount === undefined && (
+        <SettingsSection title={t('teams.count')}>
+          <OptionGroup
+            label={t('teams.count')}
+            value={Math.min(count, maxTeams)}
+            options={Array.from({ length: maxTeams - MIN_TEAMS + 1 }, (_, index) => ({
+              value: MIN_TEAMS + index,
+              label: String(MIN_TEAMS + index),
+            }))}
+            onChange={(next) => {
+              setCount(next)
+              if (teams.length > 0) split(next)
+            }}
+          />
+        </SettingsSection>
+      )}
 
       <div className={styles.actions}>
         <Button variant="secondary" onClick={() => split(Math.min(count, maxTeams))}>
@@ -253,9 +264,11 @@ export function TeamsEditor({ roster }: { roster: Roster }) {
               </section>
             )}
           </div>
-          <Button variant="ghost" onClick={() => setRoster(clearTeams(roster))}>
-            {t('teams.clear')}
-          </Button>
+          {fixedCount === undefined && (
+            <Button variant="ghost" onClick={() => setRoster(clearTeams(roster))}>
+              {t('teams.clear')}
+            </Button>
+          )}
         </>
       )}
 
