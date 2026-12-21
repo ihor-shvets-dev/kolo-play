@@ -24,7 +24,6 @@ export const MAX_PLAYERS = 12
 
 export interface Settings {
   mode: Mode
-  teamNames: [string, string]
   categories: CategoryChoice[]
   /** Points needed to win. */
   target: number
@@ -36,7 +35,6 @@ export interface Settings {
 
 export const defaultSettings: Settings = {
   mode: 'closest',
-  teamNames: ['', ''],
   categories: [...CATEGORIES],
   target: 10,
   shuffleOrder: true,

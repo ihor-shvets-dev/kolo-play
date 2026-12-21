@@ -8,7 +8,7 @@ import styles from './WhosCloserPage.module.css'
 export function EndScreen({ game, actions }: { game: Game; actions: WhosCloser }) {
   const { t } = useTranslation()
   return (
-    <section className={styles.screen}>
+    <section className={styles.screen} style={actions.seatColors}>
       <GameResults
         players={game.players}
         note={t('results.rounds', { count: game.round })}

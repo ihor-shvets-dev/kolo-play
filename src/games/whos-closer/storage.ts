@@ -86,9 +86,6 @@ function parseSettings(value: unknown): Settings {
   if (!isRecord(value)) return defaultSettings
   const settings = { ...defaultSettings }
   if (value.mode === 'closest' || value.mode === 'moreLess') settings.mode = value.mode
-  if (isStringArray(value.teamNames) && value.teamNames.length === 2) {
-    settings.teamNames = [value.teamNames[0] ?? '', value.teamNames[1] ?? '']
-  }
   settings.categories = parseCategories(value.categories) ?? settings.categories
   if (typeof value.target === 'number') settings.target = clampTarget(value.target)
   if (typeof value.shuffleOrder === 'boolean') settings.shuffleOrder = value.shuffleOrder

@@ -207,8 +207,8 @@ export const en = {
     },
     teams: {
       title: 'Teams',
-      placeholder: 'Team {{number}}',
-      label: 'Team {{number}} name',
+      lead: 'This game is always two teams, so we split your players into two. You can change who plays where, the names and the colours.',
+      editPlayers: 'Edit the player list',
     },
     categories: {
       title: 'Categories',

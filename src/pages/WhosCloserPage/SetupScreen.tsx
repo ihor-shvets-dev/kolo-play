@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { Button } from '../../components/Button/Button'
 import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
 import { FormError } from '../../components/FormError/FormError'
@@ -11,8 +12,12 @@ import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
 import { TargetSetting } from '../../components/TargetSetting/TargetSetting'
-import { TextField } from '../../components/TextField/TextField'
+import { TeamsEditor } from '../../components/TeamsEditor/TeamsEditor'
 import { Toggle } from '../../components/Toggle/Toggle'
+import { setRoster } from '../../components/PlayerList/usePlayers'
+import { TEAM_NAMES } from '../../games/alias/teamNames'
+import { DEFAULT_LANGUAGE, isSupportedLanguage } from '../../i18n/language'
+import { isSplitInto, splitIntoTeams } from '../../players/roster'
 import { useSplitSettings, type SplitSettings } from '../../hooks/useSplitSettings'
 import { CATEGORIES, CATEGORY_EMOJI } from '../../games/whos-closer/questions/bank'
 import type { SetupStep } from '../../games/whos-closer/storage'
@@ -154,30 +159,32 @@ function HomeStep({ game }: { game: WhosCloser }) {
 }
 
 function PlayersStep({ game, onEdit }: { game: WhosCloser; onEdit: () => void }) {
-  const { t } = useTranslation()
   if (game.settings.mode === 'closest') {
     return <PlayerList minPlayers={MIN_PLAYERS} maxPlayers={MAX_PLAYERS} onEdit={onEdit} />
   }
+  return <TeamsStep game={game} />
+}
 
-  const { teamNames } = game.settings
-  const setName = (index: number, name: string) => {
-    onEdit()
-    const next: [string, string] = [...teamNames]
-    next[index] = name
-    game.updateSettings({ teamNames: next })
-  }
+/** "More or less" is always two teams: the saved players, dealt into two if they aren't yet. */
+function TeamsStep({ game }: { game: WhosCloser }) {
+  const { t, i18n } = useTranslation()
+  const language = isSupportedLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE
+  const { roster } = game
+  const ready = isSplitInto(roster, 2)
 
-  return teamNames.map((name, index) => (
-    <TextField
-      key={index}
-      hideLabel
-      label={t('whosCloser.teams.label', { number: index + 1 })}
-      value={name}
-      maxLength={20}
-      placeholder={t('whosCloser.teams.placeholder', { number: index + 1 })}
-      onChange={(event) => setName(index, event.target.value)}
-    />
-  ))
+  useEffect(() => {
+    if (!ready) setRoster(splitIntoTeams(roster, 2, TEAM_NAMES[language]))
+  }, [ready, roster, language])
+
+  return (
+    <>
+      <p className={styles.hint}>{t('whosCloser.teams.lead')}</p>
+      {ready && <TeamsEditor roster={roster} fixedCount={2} />}
+      <Link className={styles.playersLink} to="/players">
+        {t('whosCloser.teams.editPlayers')}
+      </Link>
+    </>
+  )
 }
 
 interface SettingsStepProps {

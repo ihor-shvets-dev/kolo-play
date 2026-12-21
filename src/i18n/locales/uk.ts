@@ -194,7 +194,7 @@ export const uk: Translation = {
     modeLabel: 'Режим гри',
     modes: {
       closest: {
-        name: 'Клуб дилетантів',
+        name: 'Кожен сам за себе',
         description: 'Кожен вводить своє число. Точно в ціль — 2 бали, найближче — 1.',
       },
       moreLess: {
@@ -208,8 +208,8 @@ export const uk: Translation = {
     },
     teams: {
       title: 'Команди',
-      placeholder: 'Команда {{number}}',
-      label: 'Назва команди {{number}}',
+      lead: 'У цій грі завжди дві команди, тож ми розділили ваших гравців на дві. Склад, назви й кольори можна змінити.',
+      editPlayers: 'Змінити список гравців',
     },
     categories: {
       title: 'Категорії',

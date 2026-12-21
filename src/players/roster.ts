@@ -196,6 +196,11 @@ export function hasTeams(roster: Roster): boolean {
   return roster.teams.length >= MIN_TEAMS && roster.teams.every((team) => team.members.length > 0)
 }
 
+/** True when everyone plays in exactly `count` teams, none of them empty. */
+export function isSplitInto(roster: Roster, count: number): boolean {
+  return roster.teams.length === count && hasTeams(roster) && benchedPlayers(roster).length === 0
+}
+
 /** The teams with their players' names, for a team game. Blank names get defaults. */
 export function teamLineups(
   roster: Roster,

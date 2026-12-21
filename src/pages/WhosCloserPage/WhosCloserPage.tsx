@@ -25,7 +25,7 @@ export function WhosCloserPage() {
   const turnKey = `${game.round}-${game.turn}`
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} style={actions.seatColors}>
       <GameTopBar
         titleAs="p"
         title={t('ui.round', { round: game.round })}
