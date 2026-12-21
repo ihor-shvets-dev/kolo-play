@@ -49,6 +49,6 @@ function facesOf(game: GameId, t: (key: 'gameArt.word' | 'gameArt.letter') => st
     case 'whos-closer':
       return ['42', '🎯']
     case 'would-you-rather':
-      return ['☀️', '🌙']
+      return ['🔥', '❄️']
   }
 }

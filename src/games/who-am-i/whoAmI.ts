@@ -28,7 +28,7 @@ export type Topic = Category | 'custom'
 export const TOPICS: readonly Topic[] = [...CATEGORIES, 'custom']
 
 export type Mode = 'fast' | 'yesNo'
-export const MODES: readonly Mode[] = ['fast', 'yesNo']
+export const MODES: readonly Mode[] = ['yesNo', 'fast']
 export const DURATIONS = [30, 60, 90, 120] as const
 /** Quick picks for points to win: words in the timed mode, fastest laps in yes or no. */
 export const TARGET_PRESETS: Readonly<Record<Mode, readonly number[]>> = {
@@ -56,7 +56,7 @@ export interface Settings {
 }
 
 export const defaultSettings: Settings = {
-  mode: 'fast',
+  mode: 'yesNo',
   topics: ['animals', 'food', 'things', 'heroes'],
   duration: 60,
   custom: '',

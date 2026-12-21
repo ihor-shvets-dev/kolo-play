@@ -43,3 +43,14 @@
     line-height: 1.35;
   }
 }
+
+/* A short laptop window: a smaller headline keeps the intro and its button on one screen. */
+@media (min-width: 64rem) and (max-height: 52rem) {
+  .intro {
+    gap: var(--space-3);
+  }
+
+  .title {
+    font-size: clamp(3rem, 9vh, 5.5rem);
+  }
+}

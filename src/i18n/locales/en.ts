@@ -111,7 +111,8 @@ export const en = {
     playersLead:
       'Everyone at the table, set up once for the evening. Tap a circle to pick a colour.',
     count: 'How many players',
-    startOver: 'Start a new list',
+    otherCount: 'Other',
+    startOver: 'Create a new list',
     confirm: 'Clear every name and team? Games will start from an empty list.',
     keep: 'Keep them',
     clear: 'Clear the list',
@@ -128,7 +129,7 @@ export const en = {
     moveHere: 'Move {{player}} to {{team}}',
     bench: 'No team',
     empty: 'Nobody here yet',
-    clear: 'Forget the teams',
+    clear: 'Delete the teams',
     needPlayers: 'Add at least {{count}} players on the Players tab first.',
   },
   results: {
