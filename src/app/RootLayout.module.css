@@ -18,56 +18,24 @@
 }
 
 /*
- * Phone: an app shell. The page itself never scrolls, so it can't bounce, and the header
- * stays put; only the screen under it scrolls, without the rubber-band effect. Buttons that
- * stick to the bottom of a screen stay exactly where they are while the content moves.
+ * Phone: the whole page scrolls, header included, so nothing is fixed at the top. Buttons
+ * that stick to the bottom of a screen stay exactly where they are while the content moves.
  */
 @media (max-width: 63.99rem) {
   .layout {
-    height: 100dvh;
     padding-bottom: 0;
   }
 
   /*
-   * The scroll area reaches the screen edges, with the side margins as padding inside it.
-   * Anything that bleeds into the margins (the buttons' fade, a glow) then stays inside the
-   * scroll area: it isn't cut off in a visible box, and the screen never scrolls sideways.
+   * The content reaches the screen edges, with the side margins as padding inside it.
+   * Anything that bleeds into the margins (a glow, a shadow) is clipped at the screen edge,
+   * so the page never scrolls sideways. `clip`, unlike `hidden`, keeps the buttons sticky.
    */
   .main {
-    min-height: 0;
     margin-inline: calc(-1 * var(--gutter-left)) calc(-1 * var(--gutter-right));
     padding-inline: var(--gutter-left) var(--gutter-right);
-    /* Room under the last block, inside the scroll area, so the sticky buttons can settle. */
+    /* Room under the last block, so the sticky buttons can settle. */
     padding-bottom: var(--screen-bottom);
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: none;
-  }
-}
-
-/*
- * Since iOS 26 an app added to the Home Screen draws a frosted blur under the status bar.
- * WebKit skips it when a fixed, full-width, opaque bar more than 10px tall sits at the top
- * of the page, and gives the status bar that bar's colour instead. The layout makes room
- * for the bar, so it never covers anything.
- * See https://github.com/rexdotsh/ios-pwa-top-blur.
- */
-.statusBar {
-  display: none;
-}
-
-@media (display-mode: standalone) and (max-width: 63.99rem) {
-  .layout {
-    padding-top: max(12px, env(safe-area-inset-top));
-  }
-
-  .statusBar {
-    display: block;
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 10;
-    height: max(12px, env(safe-area-inset-top));
-    background-color: var(--color-bg);
-    pointer-events: none;
+    overflow-x: clip;
   }
 }

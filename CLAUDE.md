@@ -56,8 +56,8 @@ npm run build        # production build with service worker
   `data-game`, which `GamePage` sets on `<html>`. Game screens use the tokens, never fixed
   game colours, and the gray-black base never changes.
 - **Mobile-first.** Design for a ~390px wide phone held in portrait; tap targets at least
-  44px (`--tap-target`). On a phone the page never scrolls or bounces: `<main>` is the scroll
-  area, and a screen's main buttons sit in an `ActionBar` pinned to the bottom.
+  44px (`--tap-target`). On a phone the whole page scrolls, header included, without
+  bouncing, and a screen's main buttons sit in an `ActionBar` pinned to the bottom.
 - **Desktop is balanced and centred.** From `64rem` wide, screens stay centred at a
   comfortable width (`--content-max-width`, `--wide-max-width`, `--page-max-width`), never
   stretched edge to edge. One column when the content fits; two only when they are real

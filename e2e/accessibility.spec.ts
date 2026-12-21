@@ -9,11 +9,7 @@ test.use({ reducedMotion: 'reduce' })
 async function expectNoViolations(page: Page) {
   // The main buttons float over the content while it scrolls, so a tile half under them
   // looks too small to axe. At the bottom of the page nothing is covered.
-  await page.evaluate(() => {
-    // A phone scrolls the screen inside <main>, a desktop scrolls the page.
-    document.querySelector('main')?.scrollTo(0, 1e6)
-    window.scrollTo(0, document.body.scrollHeight)
-  })
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     // The Crocodile and Spy cards flip in 3D: both faces stay in the DOM, so axe reads the

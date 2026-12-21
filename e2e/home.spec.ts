@@ -14,7 +14,7 @@ test.describe('home screen', () => {
   test('fits a phone screen without sideways scrolling', async ({ page }) => {
     await page.goto('/')
 
-    // On a phone the screen scrolls inside <main>, so check both it and the page.
+    // Check both the page and <main>, which clips anything that bleeds into the margins.
     const overflow = await page.evaluate(() =>
       [document.documentElement, document.querySelector('main')].map((box) =>
         box ? box.scrollWidth - box.clientWidth : 0,
