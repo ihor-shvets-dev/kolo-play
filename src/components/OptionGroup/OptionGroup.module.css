@@ -27,6 +27,15 @@
     box-shadow var(--duration-fast);
 }
 
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+
+.grid .option {
+  min-width: 0;
+}
+
 /* A short label such as "120 s" stays on one line. */
 .group:not(.cards) .option {
   padding-inline: var(--space-1);

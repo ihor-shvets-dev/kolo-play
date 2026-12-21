@@ -70,13 +70,22 @@
 }
 
 .actions {
+  container-type: inline-size;
+}
+
+/* Side by side even on a small phone: the wider label gets the wider button. */
+.actionRow {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-.actions > * {
-  flex: 1 1 10rem;
+.actionRow > * {
+  flex: 1 1 auto;
+  gap: 0.375rem;
+  padding-inline: var(--space-2);
+  font-size: min(var(--text-md), 3.8cqw);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .teamName {

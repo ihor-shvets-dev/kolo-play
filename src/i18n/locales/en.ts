@@ -580,7 +580,7 @@ export const en = {
     },
     card: {
       closedLabel: 'Closed card',
-      hint: 'Pass the phone to whoever is guessing. When you’re ready, tap the card and turn the screen to the others.',
+      hint: 'Tap the card and turn the screen to the others',
       turnScreen: 'Turn the screen towards the other players',
       wordLabel: 'Word: {{word}}',
     },

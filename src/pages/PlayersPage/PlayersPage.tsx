@@ -15,8 +15,11 @@ import { DEFAULT_ROSTER, setPlayerCount, type Roster } from '../../players/roste
 import styles from './PlayersPage.module.css'
 
 const TABS = ['players', 'teams'] as const
-/** The quick picks for how many players: most tables. "Other" opens a stepper up to the maximum. */
-const COUNTS = Array.from({ length: 8 }, (_, index) => index + 2)
+/**
+ * The quick picks for how many players: most tables, and "Other", which opens a stepper up to
+ * the maximum. Ten buttons in all, so they make two even rows.
+ */
+const COUNTS = Array.from({ length: 9 }, (_, index) => index + 2)
 const MOST_PICKED = COUNTS[COUNTS.length - 1] ?? 2
 type Tab = (typeof TABS)[number]
 
@@ -94,6 +97,7 @@ function PlayerCount({ roster }: { roster: Roster }) {
     <SettingsSection title={t('roster.count')}>
       <OptionGroup<number | 'other'>
         label={t('roster.count')}
+        columns={5}
         value={other ? 'other' : count}
         options={[
           ...COUNTS.map((value) => ({ value, label: String(value) })),

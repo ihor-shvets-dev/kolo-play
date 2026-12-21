@@ -29,6 +29,9 @@ import styles from './TeamsEditor.module.css'
 /** Where a player can be dropped: a team's index, or the bench (no team). */
 type Target = number | 'bench'
 
+/** Icon size (px) on the shuffle and random names buttons. */
+const ACTION_ICON = 26
+
 /** A finger has to travel this far (px) before a press becomes a drag. */
 const DRAG_START = 8
 
@@ -179,16 +182,18 @@ export function TeamsEditor({ roster, fixedCount }: TeamsEditorProps) {
       )}
 
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={() => split(Math.min(count, maxTeams))}>
-          <Icon name={teams.length > 0 ? 'refresh' : 'dice'} />
-          {teams.length > 0 ? t('teams.reshuffle') : t('teams.split')}
-        </Button>
-        {teams.length > 0 && (
-          <Button variant="secondary" onClick={randomNames}>
-            <Icon name="dice" />
-            {t('teams.randomNames')}
+        <div className={styles.actionRow}>
+          <Button variant="secondary" onClick={() => split(Math.min(count, maxTeams))}>
+            <Icon name={teams.length > 0 ? 'refresh' : 'dice'} size={ACTION_ICON} />
+            {teams.length > 0 ? t('teams.reshuffle') : t('teams.split')}
           </Button>
-        )}
+          {teams.length > 0 && (
+            <Button variant="secondary" onClick={randomNames}>
+              <Icon name="dice" size={ACTION_ICON} />
+              {t('teams.randomNames')}
+            </Button>
+          )}
+        </div>
       </div>
 
       {teams.length > 0 && (
