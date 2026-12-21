@@ -39,3 +39,14 @@
     overflow-x: clip;
   }
 }
+
+/*
+ * Since iOS 26 an app added to the Home Screen draws a frosted blur under the status bar,
+ * reaching a little into the page. A bit more room above the header keeps the logo and the
+ * settings button clear of it.
+ */
+@media (display-mode: standalone) and (max-width: 63.99rem) {
+  .layout {
+    padding-top: max(var(--space-3), env(safe-area-inset-top));
+  }
+}
