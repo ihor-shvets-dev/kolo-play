@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { canVibrate } from '../../feedback/feedback'
 import { SUPPORTED_LANGUAGES, type Language } from '../../i18n'
 import { updateSettings, useSettings } from '../../settings/useSettings'
 import type { Settings } from '../../settings/settings'
@@ -35,7 +34,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     return () => element.removeEventListener('click', closeOnBackdrop)
   }, [])
 
-  const toggles: (keyof Settings)[] = canVibrate ? ['sound', 'vibration'] : ['sound']
+  const toggles: (keyof Settings)[] = ['sound']
 
   return (
     <dialog

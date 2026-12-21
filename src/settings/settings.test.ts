@@ -12,20 +12,20 @@ function memoryStorage(initial: string | null = null) {
 }
 
 describe('settings storage', () => {
-  it('starts with sound, vibration and screen-on all enabled', () => {
+  it('starts with sound on', () => {
     expect(loadSettings(memoryStorage())).toEqual(DEFAULT_SETTINGS)
-    expect(DEFAULT_SETTINGS).toEqual({ sound: true, vibration: true })
+    expect(DEFAULT_SETTINGS).toEqual({ sound: true })
   })
 
   it('round-trips a saved choice', () => {
     const storage = memoryStorage()
-    saveSettings({ sound: false, vibration: true }, storage)
-    expect(loadSettings(storage)).toEqual({ sound: false, vibration: true })
+    saveSettings({ sound: false }, storage)
+    expect(loadSettings(storage)).toEqual({ sound: false })
   })
 
   it('keeps valid fields and defaults the rest', () => {
-    const raw = JSON.stringify({ sound: false, vibration: 'no', extra: 1 })
-    expect(loadSettings(memoryStorage(raw))).toEqual({ ...DEFAULT_SETTINGS, sound: false })
+    const raw = JSON.stringify({ sound: 'no', extra: 1 })
+    expect(loadSettings(memoryStorage(raw))).toEqual(DEFAULT_SETTINGS)
   })
 
   it('falls back to the defaults on broken data or blocked storage', () => {

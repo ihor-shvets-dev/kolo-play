@@ -5,13 +5,10 @@
 export interface Settings {
   /** Timer beeps, countdowns and the winner's jingle. */
   sound: boolean
-  /** Haptic taps on phones that support them. */
-  vibration: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
-  vibration: true,
 }
 
 export const SETTINGS_KEY = 'razom.settings'
