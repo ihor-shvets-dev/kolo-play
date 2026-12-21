@@ -81,6 +81,6 @@
   /* A game's first screen: its name, modes and the start button, centred on the screen. */
   .intro {
     justify-content: center;
-    padding-block: var(--space-6) var(--space-12);
+    padding-block: var(--space-4) var(--space-6);
   }
 }
