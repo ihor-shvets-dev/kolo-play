@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
 import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
 import { FormError } from '../../components/FormError/FormError'
-import { OptionGroup } from '../../components/OptionGroup/OptionGroup'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
@@ -15,12 +14,10 @@ import { useSplitSettings } from '../../hooks/useSplitSettings'
 import { MAX_PLAYERS, type PlayersError } from '../../players/players'
 import {
   CATEGORIES,
-  DURATIONS,
   MAX_CUSTOM_LENGTH,
   TARGET_PRESETS,
   TOPICS,
   type Category,
-  type Mode,
   type SetupError,
 } from '../../games/who-am-i/whoAmI'
 import styles from './WhoAmIPage.module.css'
@@ -44,10 +41,9 @@ const STEP_TITLES = {
   settings: 'ui.settings',
 } as const
 
-/** Before the game: players, then the target, timer and categories (two steps on a phone). */
+/** Before the game: players, then the target and categories (two steps on a phone). */
 export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
   const { t } = useTranslation()
-  const { mode } = game.settings
   const [error, setError] = useState<SetupError | PlayersError | null>(null)
   const index = STEPS.indexOf(step)
   const split = useSplitSettings()
@@ -90,9 +86,7 @@ export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
       footer={
         <>
           {error && <FormError>{errorText(error)}</FormError>}
-          <Button className={mode === 'fast' ? undefined : styles.primarySun} onClick={goForward}>
-            {last ? t('whoAmI.setup.start') : t('ui.next')}
-          </Button>
+          <Button onClick={goForward}>{last ? t('whoAmI.setup.start') : t('ui.next')}</Button>
         </>
       }
     >
@@ -105,7 +99,7 @@ export function SetupScreen({ game, step }: { game: WhoAmI; step: SetupStep }) {
       )}
       {step === 'settings' && (
         <div className={styles.settings}>
-          {split.showFirst && <OptionsColumn game={game} mode={mode} />}
+          {split.showFirst && <OptionsColumn game={game} />}
           {split.showSecond && <TopicsColumn game={game} onEdit={() => setError(null)} />}
         </div>
       )}
@@ -157,32 +151,17 @@ function TopicsColumn({ game, onEdit }: { game: WhoAmI; onEdit: () => void }) {
   )
 }
 
-function OptionsColumn({ game, mode }: { game: WhoAmI; mode: Mode }) {
+function OptionsColumn({ game }: { game: WhoAmI }) {
   const { t } = useTranslation()
   const { settings, update } = game
 
   return (
     <div className={styles.settingsColumn}>
       <TargetSetting
-        value={settings.targets[mode]}
-        presets={TARGET_PRESETS[mode]}
-        onChange={(target) =>
-          update({ ...settings, targets: { ...settings.targets, [mode]: target } })
-        }
+        value={settings.target}
+        presets={TARGET_PRESETS}
+        onChange={(target) => update({ ...settings, target })}
       />
-      {mode === 'fast' && (
-        <SettingsSection title={t('whoAmI.setup.duration')}>
-          <OptionGroup
-            label={t('whoAmI.setup.duration')}
-            value={settings.duration}
-            options={DURATIONS.map((seconds) => ({
-              value: seconds,
-              label: t('whoAmI.setup.seconds', { seconds }),
-            }))}
-            onChange={(duration) => update({ ...settings, duration })}
-          />
-        </SettingsSection>
-      )}
       <SettingsSection title={t('ui.rules')}>
         <Toggle
           label={t('ui.shuffle.label')}

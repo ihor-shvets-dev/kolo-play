@@ -2,13 +2,11 @@ import { MAX_NAME_LENGTH, MAX_PLAYERS } from '../../players/players'
 import { readTarget } from '../shared/target'
 import {
   defaultSettings,
-  DURATIONS,
+  isOver,
   MAX_CUSTOM_LENGTH,
   MAX_WORD_LENGTH,
-  MODES,
   TOPICS,
   type Match,
-  type Mode,
   type Settings,
   type Turn,
 } from './whoAmI'
@@ -28,45 +26,31 @@ const empty: SavedWhoAmI = { settings: defaultSettings, match: null, used: [] }
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
-const isMode = (value: unknown): value is Mode => MODES.some((mode) => mode === value)
-
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.slice(0, max) : '')
 
 const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0
 
-const targetOf = (mode: Mode, value: unknown) => readTarget(value, defaultSettings.targets[mode])
-
 function readSettings(value: unknown): Settings {
   if (!isRecord(value)) return defaultSettings
   const saved: unknown[] = Array.isArray(value.topics) ? value.topics : []
-  const duration = DURATIONS.find((seconds) => seconds === value.duration)
-  const targets = isRecord(value.targets) ? value.targets : {}
   return {
-    mode: isMode(value.mode) ? value.mode : defaultSettings.mode,
     topics: Array.isArray(value.topics)
       ? TOPICS.filter((topic) => saved.includes(topic))
       : defaultSettings.topics,
-    duration: duration ?? defaultSettings.duration,
     custom: text(value.custom, MAX_CUSTOM_LENGTH),
-    targets: { fast: targetOf('fast', targets.fast), yesNo: targetOf('yesNo', targets.yesNo) },
+    target: readTarget(value.target, defaultSettings.target),
     shuffleOrder:
       typeof value.shuffleOrder === 'boolean' ? value.shuffleOrder : defaultSettings.shuffleOrder,
   }
 }
 
-const MAX_TURN_WORDS = 200
-
 function readTurn(value: unknown, players: number): Turn | null {
-  if (!isRecord(value) || !isCount(value.guessed) || !isCount(value.ms)) return null
-  if (!isCount(value.player) || value.player >= players || !Array.isArray(value.words)) return null
-  const words: unknown[] = value.words.slice(0, MAX_TURN_WORDS)
-  return {
-    player: value.player,
-    guessed: value.guessed,
-    ms: value.ms,
-    words: words.map((word) => text(word, MAX_WORD_LENGTH)),
-  }
+  if (!isRecord(value) || !isCount(value.player) || value.player >= players) return null
+  if (typeof value.word !== 'string' || typeof value.guessed !== 'boolean') return null
+  if (!isCount(value.ms)) return null
+  const { player, guessed, ms } = value
+  return { player, word: text(value.word, MAX_WORD_LENGTH), guessed, ms }
 }
 
 /** A lap's order must name every player exactly once. */
@@ -77,7 +61,7 @@ function readOrder(value: unknown, players: number): number[] | null {
 }
 
 function readMatch(value: unknown): Match | null {
-  if (!isRecord(value) || !isMode(value.mode)) return null
+  if (!isRecord(value)) return null
   const players = Array.isArray(value.players) ? value.players : []
   const names = players.filter((name): name is string => typeof name === 'string')
   if (names.length < 2 || names.length > MAX_PLAYERS || names.length !== players.length) return null
@@ -87,14 +71,15 @@ function readMatch(value: unknown): Match | null {
     : []
   if (!order || typeof value.shuffleOrder !== 'boolean') return null
   if (turns.some((turn) => turn === null)) return null
-  return {
-    mode: value.mode,
-    target: targetOf(value.mode, value.target),
+  const match: Match = {
+    target: readTarget(value.target, defaultSettings.target),
     players: names.map((name) => name.slice(0, MAX_NAME_LENGTH)),
     shuffleOrder: value.shuffleOrder,
     order,
     turns: turns.filter((turn): turn is Turn => turn !== null),
   }
+  // A finished game makes way for a new one.
+  return isOver(match) ? null : match
 }
 
 /** Reads saved settings, the game in progress and used words, dropping anything that doesn't fit. */

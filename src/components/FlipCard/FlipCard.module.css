@@ -1,0 +1,81 @@
+.card {
+  position: relative;
+  flex: 1;
+  min-height: 20rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  cursor: pointer;
+  perspective: 1400px;
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.card:focus-visible {
+  outline-offset: 4px;
+}
+
+.flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.open .flipper {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  text-align: center;
+  backface-visibility: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.back {
+  padding: var(--space-3);
+  background-color: var(--card-back);
+  background-image:
+    radial-gradient(circle at 20% 30%, var(--card-dots) 0 14px, transparent 15px),
+    radial-gradient(circle at 70% 70%, var(--card-dots) 0 10px, transparent 11px);
+  background-size:
+    90px 90px,
+    70px 70px;
+  color: var(--on-card-back);
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  border: 3px dashed color-mix(in srgb, var(--on-card-back) 35%, transparent);
+  border-radius: var(--radius-lg);
+}
+
+.front {
+  padding: var(--space-6);
+  transform: rotateY(180deg);
+  background: var(--card-front);
+  color: var(--on-card-front);
+}
+
+@media (min-width: 64rem) {
+  .card {
+    min-height: 0;
+  }
+}

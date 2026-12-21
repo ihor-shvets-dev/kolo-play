@@ -540,13 +540,6 @@
 .overlay {
   position: fixed;
   inset: 0;
-  width: auto;
-  max-width: none;
-  height: auto;
-  max-height: none;
-  margin: 0;
-  border: 0;
-  color: inherit;
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -554,14 +547,8 @@
   justify-content: center;
   gap: var(--space-3);
   padding: var(--space-6);
-  /* Solid, so the round underneath doesn't show through the countdown or the pause. */
+  /* Solid, so the round underneath doesn't show through the countdown. */
   background: var(--color-bg);
-}
-
-.overlayTitle {
-  margin-bottom: var(--space-2);
-  font-size: var(--text-xl);
-  font-weight: 900;
 }
 
 .count {

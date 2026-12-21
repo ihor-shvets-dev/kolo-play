@@ -17,20 +17,17 @@ describe('who am I storage', () => {
     const storage = memoryStorage()
     const saved: SavedWhoAmI = {
       settings: {
-        mode: 'yesNo',
         topics: ['food', 'custom'],
-        duration: 90,
         custom: 'Grandma',
-        targets: { fast: 20, yesNo: 5 },
+        target: 5,
         shuffleOrder: false,
       },
       match: {
-        mode: 'yesNo',
         target: 5,
         players: ['Ira', 'Petro'],
         shuffleOrder: true,
         order: [1, 0],
-        turns: [{ player: 1, guessed: 1, ms: 42_000, words: ['Cat'] }],
+        turns: [{ player: 1, word: 'Cat', guessed: true, ms: 42_000 }],
       },
       used: ['Cat'],
     }
@@ -41,8 +38,8 @@ describe('who am I storage', () => {
   it('drops anything that does not fit', () => {
     const storage = memoryStorage(
       JSON.stringify({
-        settings: { topics: ['food', 'space'], duration: 45, custom: 3, targets: { fast: 'lots' } },
-        match: { mode: 'fast', target: 10, players: ['Ira', 'Petro'], turns: [{ guessed: -1 }] },
+        settings: { topics: ['food', 'space'], custom: 3, target: 'lots' },
+        match: { target: 10, players: ['Ira', 'Petro'], turns: [{ guessed: -1 }] },
         used: ['Cat', 4],
       }),
     )
@@ -55,20 +52,32 @@ describe('who am I storage', () => {
 
   it('drops a game whose order or turns name a player who is not there', () => {
     const match = {
-      mode: 'yesNo',
       target: 5,
       players: ['Ira', 'Petro'],
       shuffleOrder: true,
       order: [0, 1],
-      turns: [{ player: 0, guessed: 1, ms: 1000, words: ['Cat'] }],
+      turns: [{ player: 0, word: 'Cat', guessed: true, ms: 1000 }],
     }
     const load = (value: object) =>
       loadWhoAmI(memoryStorage(JSON.stringify({ match: value }))).match
     expect(load(match)).toEqual(match)
     expect(load({ ...match, order: [0, 0] })).toBeNull()
-    expect(load({ ...match, turns: [{ player: 2, guessed: 1, ms: 1000, words: [] }] })).toBeNull()
-    // A game saved before turns knew their guesser can't be scored, so it is dropped.
-    expect(load({ ...match, turns: [{ guessed: 1, ms: 1000 }] })).toBeNull()
+    expect(load({ ...match, turns: [{ ...match.turns[0], player: 2 }] })).toBeNull()
+    expect(load({ ...match, turns: [{ player: 0, guessed: 1, ms: 1000 }] })).toBeNull()
+  })
+
+  it('makes way for a new game once one is over', () => {
+    const match = {
+      target: 1,
+      players: ['Ira', 'Petro'],
+      shuffleOrder: false,
+      order: [0, 1],
+      turns: [
+        { player: 0, word: 'Cat', guessed: true, ms: 1000 },
+        { player: 1, word: 'Dog', guessed: false, ms: 1000 },
+      ],
+    }
+    expect(loadWhoAmI(memoryStorage(JSON.stringify({ match }))).match).toBeNull()
   })
 
   it('falls back to defaults when nothing is saved or the data is broken', () => {

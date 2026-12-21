@@ -1,5 +1,5 @@
-import { Button } from '../../components/Button/Button'
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -9,8 +9,10 @@ import {
 import { useTranslation } from 'react-i18next'
 import { CardWord } from '../../components/CardWord/CardWord'
 import { Icon } from '../../components/Icon/Icon'
+import { PauseOverlay } from '../../components/PauseOverlay/PauseOverlay'
 import type { Game, Round } from '../../games/alias/alias'
 import { useKeyboard } from '../../hooks/useKeyboard'
+import { useWhenHidden } from '../../hooks/useWhenHidden'
 import styles from './AliasPage.module.css'
 import { prefersReducedMotion } from '../../feedback/feedback'
 import { sounds } from './feedback'
@@ -87,13 +89,8 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
   }, [seconds, running, timeUp])
 
   // A phone call or a switched tab should not eat the team's time.
-  useEffect(() => {
-    const pauseWhenHidden = () => {
-      if (document.hidden && count === 0) setPaused(true)
-    }
-    document.addEventListener('visibilitychange', pauseWhenHidden)
-    return () => document.removeEventListener('visibilitychange', pauseWhenHidden)
-  }, [count])
+  const pause = useCallback(() => setPaused(true), [])
+  useWhenHidden(pause, !counting)
 
   // The swipe distances depend on how tall the play area is.
   useEffect(() => {
@@ -183,9 +180,9 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
         <button
           type="button"
           className={styles.iconButton}
-          aria-label={t('alias.play.pause')}
+          aria-label={t('ui.pause.button')}
           disabled={counting}
-          onClick={() => setPaused(true)}
+          onClick={pause}
         >
           <Icon name="pause" />
         </button>
@@ -273,21 +270,13 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
         </div>
       )}
       {paused && (
-        <dialog open className={styles.overlay} aria-labelledby="alias-paused">
-          <h2 id="alias-paused" className={styles.overlayTitle}>
-            {t('alias.play.paused')}
-          </h2>
-          <Button onClick={() => setPaused(false)}>{t('alias.play.resume')}</Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setPaused(false)
-              alias.endRound()
-            }}
-          >
-            {t('alias.play.endRound')}
-          </Button>
-        </dialog>
+        <PauseOverlay
+          onResume={() => setPaused(false)}
+          onEndRound={() => {
+            setPaused(false)
+            alias.endRound()
+          }}
+        />
       )}
     </section>
   )

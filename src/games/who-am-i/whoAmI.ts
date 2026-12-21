@@ -2,14 +2,10 @@ import type { ScoredPlayer } from '../../players/scoring'
 import { shuffle, type RandomSource } from '../shared/shuffle'
 
 /**
- * «Хто я?»: everyone but the guesser sees a word on the phone. Players take
- * turns guessing, round the table, and race to a target score.
- * - Against the clock: the others explain, the guesser names as many words as
- *   possible before time runs out. Every word guessed is a point.
- * - Yes or no: one word per turn, the guesser asks yes/no questions and a
- *   stopwatch measures how long it takes. Whoever guesses fastest in a lap
- *   (everyone has had one turn) gets the point.
- * Pure rules only; timers and swiping live in the React screens.
+ * «Хто я?»: everyone but the guesser sees a word on the phone. Players take turns
+ * guessing with yes/no questions while a stopwatch runs. Whoever guesses fastest in
+ * a lap (everyone has had one turn) gets the point, and the first to the target wins.
+ * Pure rules only; the stopwatch and the card live in the React screens.
  */
 
 export const CATEGORIES = [
@@ -27,14 +23,8 @@ export type Category = (typeof CATEGORIES)[number]
 export type Topic = Category | 'custom'
 export const TOPICS: readonly Topic[] = [...CATEGORIES, 'custom']
 
-export type Mode = 'fast' | 'yesNo'
-export const MODES: readonly Mode[] = ['yesNo', 'fast']
-export const DURATIONS = [30, 60, 90, 120] as const
-/** Quick picks for points to win: words in the timed mode, fastest laps in yes or no. */
-export const TARGET_PRESETS: Readonly<Record<Mode, readonly number[]>> = {
-  fast: [10, 15, 20, 30],
-  yesNo: [3, 5, 7, 10],
-}
+/** Quick picks for points to win. */
+export const TARGET_PRESETS = [3, 5, 7, 10] as const
 
 export const MAX_CUSTOM_LENGTH = 2000
 export const MAX_WORD_LENGTH = 40
@@ -43,30 +33,20 @@ const MAX_USED = 1000
 export type WordLists = Readonly<Record<Category, readonly string[]>>
 
 export interface Settings {
-  mode: Mode
   topics: Topic[]
-  /** Round length in seconds, for the "against the clock" mode. */
-  duration: number
   /** The players' own words, separated by commas or new lines. */
   custom: string
-  /** Points needed to win, per mode. */
-  targets: Record<Mode, number>
+  /** Points needed to win. */
+  target: number
   /** A new guessing order every lap. */
   shuffleOrder: boolean
 }
 
 export const defaultSettings: Settings = {
-  mode: 'yesNo',
   topics: ['animals', 'food', 'things', 'heroes'],
-  duration: 60,
   custom: '',
-  targets: { fast: 15, yesNo: 3 },
+  target: 3,
   shuffleOrder: true,
-}
-
-export interface Answer {
-  word: string
-  guessed: boolean
 }
 
 export type SetupError = 'noTopics' | 'noWords'
@@ -122,29 +102,16 @@ export function markUsed(used: readonly string[], words: readonly string[]): str
   return [...used.filter((word) => !shown.has(word)), ...shown].slice(-MAX_USED)
 }
 
-/** The word at `index`, starting the deck over if a very long round runs out of words. */
+/** The word at `index`, starting the deck over if a long turn runs out of words. */
 export function wordAt(deck: readonly string[], index: number): string {
   return deck[index % deck.length] ?? ''
 }
 
-export function countGuessed(answers: readonly Answer[]): number {
-  return answers.filter((answer) => answer.guessed).length
-}
-
-/** On the result screen a tap fixes a word the guesser got (or missed) by mistake. */
-export function toggleAnswer(answers: readonly Answer[], index: number): Answer[] {
-  return answers.map((answer, at) =>
-    at === index ? { ...answer, guessed: !answer.guessed } : answer,
-  )
-}
-
-/** How one turn went, as the guesser finished it. */
+/** How one turn went. */
 export interface TurnResult {
-  /** Words guessed: any number against the clock, 0 or 1 in yes or no. */
-  guessed: number
+  word: string
+  guessed: boolean
   ms: number
-  /** Yes or no: the one word, guessed or not. Against the clock: the words guessed. */
-  words: string[]
 }
 
 /** A turn in the game: its result and who guessed. */
@@ -154,7 +121,6 @@ export interface Turn extends TurnResult {
 }
 
 export interface Match {
-  mode: Mode
   target: number
   /** Players in seat order; scores and colours follow it. */
   players: string[]
@@ -179,13 +145,11 @@ function firstOrder(count: number, shuffleOrder: boolean, random: RandomSource):
 /** A new game, from nobody's points. */
 export function startMatch(
   names: readonly string[],
-  mode: Mode,
   target: number,
   shuffleOrder: boolean,
   random: RandomSource = Math.random,
 ): Match {
   return {
-    mode,
     target,
     players: [...names],
     shuffleOrder,
@@ -196,7 +160,7 @@ export function startMatch(
 
 /** The same players and settings, starting over from zero. */
 export function rematch(match: Match, random: RandomSource = Math.random): Match {
-  return startMatch(match.players, match.mode, match.target, match.shuffleOrder, random)
+  return startMatch(match.players, match.target, match.shuffleOrder, random)
 }
 
 /** The index in `players` of whoever guesses next. */
@@ -225,23 +189,11 @@ export function addTurn(
   return { ...match, turns, order }
 }
 
-/** Swaps the newest turn's result, for when the guesser fixes answers after the turn. */
-export function replaceLastTurn(match: Match, result: TurnResult): Match {
-  const last = match.turns.at(-1)
-  if (!last) return match
-  return { ...match, turns: [...match.turns.slice(0, -1), { ...result, player: last.player }] }
-}
-
-export function fastTurn(answers: readonly Answer[], duration: number): TurnResult {
-  const words = answers.filter((answer) => answer.guessed).map((answer) => answer.word)
-  return { guessed: words.length, ms: duration * 1000, words }
-}
-
-/** Yes or no: the player who guessed fastest in one lap, or null if nobody guessed. */
+/** The player who guessed fastest in one lap, or null if nobody guessed. */
 export function lapWinner(lap: readonly Turn[]): number | null {
   let best: Turn | undefined
   for (const turn of lap) {
-    if (turn.guessed > 0 && (!best || turn.ms < best.ms)) best = turn
+    if (turn.guessed && (!best || turn.ms < best.ms)) best = turn
   }
   return best ? best.player : null
 }
@@ -254,26 +206,13 @@ export function finishedLap(match: Match): Turn[] | null {
   return match.turns.slice(played - count)
 }
 
-/** Points each turn of a lap earned: its words against the clock, the lap's point in yes or no. */
-export function lapPoints(mode: Mode, lap: readonly Turn[]): number[] {
-  const winner = mode === 'yesNo' ? lapWinner(lap) : null
-  return lap.map((turn) => (mode === 'fast' ? turn.guessed : turn.player === winner ? 1 : 0))
-}
-
-/** Points per player, in seat order. */
+/** Points per player, in seat order: one for every lap they won. */
 export function matchScores(match: Match): number[] {
   const count = match.players.length
   const scores = match.players.map(() => 0)
-  const award = (turns: readonly Turn[]) =>
-    lapPoints(match.mode, turns).forEach((points, index) => {
-      const player = turns[index]?.player ?? 0
-      scores[player] = (scores[player] ?? 0) + points
-    })
-  if (match.mode === 'fast') award(match.turns)
-  else {
-    for (let start = 0; start + count <= match.turns.length; start += count) {
-      award(match.turns.slice(start, start + count))
-    }
+  for (let start = 0; start + count <= match.turns.length; start += count) {
+    const winner = lapWinner(match.turns.slice(start, start + count))
+    if (winner !== null) scores[winner] = (scores[winner] ?? 0) + 1
   }
   return scores
 }

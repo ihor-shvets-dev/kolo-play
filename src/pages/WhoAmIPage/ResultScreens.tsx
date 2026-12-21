@@ -2,115 +2,48 @@ import { useTranslation } from 'react-i18next'
 import { ActionBar } from '../../components/ActionBar/ActionBar'
 import { Button } from '../../components/Button/Button'
 import { GameResults } from '../../components/GameResults/GameResults'
-import { Icon } from '../../components/Icon/Icon'
 import {
-  countGuessed,
   currentLap,
   finishedLap,
   formatTime,
   isOver,
   scoreboard,
-  type Answer,
   type Match,
 } from '../../games/who-am-i/whoAmI'
 import styles from './WhoAmIPage.module.css'
 import type { WhoAmI } from './useWhoAmI'
 
-/** The player who just guessed. */
-function lastGuesser(match: Match): string {
-  return match.players[match.turns.at(-1)?.player ?? 0] ?? ''
-}
-
-interface FastResultProps {
-  game: WhoAmI
-  match: Match
-  answers: Answer[]
-}
-
-export function FastResultScreen({ game, match, answers }: FastResultProps) {
+/** After a turn: the time, and the word the guesser finally gets to see. */
+export function TurnResultScreen({ game, match }: { game: WhoAmI; match: Match }) {
   const { t } = useTranslation()
-
-  return (
-    <section className={styles.screen}>
-      <h1 className={styles.result}>
-        <span className={styles.big}>{countGuessed(answers)}</span>
-        <span className={styles.bigSub}>
-          {t('whoAmI.result.fastSub', { name: lastGuesser(match) })}
-        </span>
-      </h1>
-      <div className={styles.resultSide}>
-        {answers.length > 0 && (
-          <>
-            <p className={styles.muted}>{t('whoAmI.result.fixHint')}</p>
-            <ul className={styles.answers}>
-              {answers.map((answer, index) => (
-                <li key={index}>
-                  <button
-                    type="button"
-                    className={styles.answer}
-                    aria-pressed={answer.guessed}
-                    onClick={() => game.fixAnswer(index)}
-                  >
-                    <span className={answer.guessed ? undefined : styles.missed}>
-                      {answer.word}
-                    </span>
-                    <span className={answer.guessed ? styles.markOk : styles.markBad}>
-                      <Icon name={answer.guessed ? 'check' : 'close'} size={16} />
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        <NextButton game={game} match={match} />
-      </div>
-    </section>
-  )
-}
-
-interface YesNoResultProps {
-  game: WhoAmI
-  match: Match
-  word: string
-  guessed: boolean
-  ms: number
-}
-
-export function YesNoResultScreen({ game, match, word, guessed, ms }: YesNoResultProps) {
-  const { t } = useTranslation()
-  const name = lastGuesser(match)
+  const turn = match.turns.at(-1)
+  if (!turn) return null
+  const name = match.players[turn.player] ?? ''
+  const time = formatTime(turn.ms)
 
   return (
     <section className={styles.screen}>
       <h1 className={styles.result}>
         {/* The time shows either way; a miss is greyed out, not a lone dash. */}
-        <span className={guessed ? styles.big : `${styles.big} ${styles.bigMissed}`}>
-          {formatTime(ms)}
+        <span className={turn.guessed ? styles.big : `${styles.big} ${styles.bigMissed}`}>
+          {time}
         </span>
         <span className={styles.bigSub}>
-          {guessed
-            ? t('whoAmI.result.yesNoSub', { name, time: formatTime(ms) })
+          {turn.guessed
+            ? t('whoAmI.result.guessedSub', { name, time })
             : t('whoAmI.result.missed', { name })}
         </span>
       </h1>
       <p className={styles.reveal}>
         <small>{t('whoAmI.result.wordWas')}</small>
-        <strong>{word}</strong>
+        <strong>{turn.word}</strong>
       </p>
-      <NextButton game={game} match={match} sun />
+      <ActionBar>
+        <Button onClick={game.next}>
+          {finishedLap(match) ? t('whoAmI.result.toRound') : t('whoAmI.result.next')}
+        </Button>
+      </ActionBar>
     </section>
-  )
-}
-
-function NextButton({ game, match, sun = false }: { game: WhoAmI; match: Match; sun?: boolean }) {
-  const { t } = useTranslation()
-  return (
-    <ActionBar>
-      <Button className={sun ? styles.primarySun : undefined} onClick={game.next}>
-        {finishedLap(match) ? t('whoAmI.result.toRound') : t('whoAmI.result.next')}
-      </Button>
-    </ActionBar>
   )
 }
 
@@ -130,7 +63,7 @@ export function WinnerScreen({ game, match }: { game: WhoAmI; match: Match }) {
         actions={
           <>
             <Button onClick={game.playAgain}>{t('ui.playAgain')}</Button>
-            <Button variant="secondary" onClick={game.closeGame}>
+            <Button variant="secondary" onClick={game.changeSettings}>
               {t('ui.changeSettings')}
             </Button>
           </>
