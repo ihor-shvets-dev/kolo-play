@@ -1,10 +1,9 @@
 import { getSettings } from '../settings/useSettings'
 
 /**
- * Beeps and haptic taps shared by every game. Sounds are made with the Web
- * Audio API, so nothing has to be downloaded. Each call checks the player's
- * settings and is best effort: browsers without audio or vibration (and
- * tests) simply stay silent.
+ * Beeps shared by every game. Sounds are made with the Web Audio API, so
+ * nothing has to be downloaded. Each call checks the player's settings and is
+ * best effort: browsers without audio (and tests) simply stay silent.
  */
 let context: AudioContext | null = null
 
@@ -43,18 +42,6 @@ export function beep(
     oscillator.stop(now + seconds + 0.02)
   } catch {
     // No sound is fine.
-  }
-}
-
-/** iPhones and most desktops cannot vibrate, so the setting is hidden there. */
-export const canVibrate = typeof globalThis.navigator?.vibrate === 'function'
-
-export function vibrate(pattern: number | number[]): void {
-  if (!getSettings().vibration) return
-  try {
-    globalThis.navigator?.vibrate?.(pattern)
-  } catch {
-    // No vibration is fine.
   }
 }
 

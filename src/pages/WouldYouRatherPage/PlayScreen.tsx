@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { ActionBar } from '../../components/ActionBar/ActionBar'
 import { Button } from '../../components/Button/Button'
 import { GameTopBar } from '../../components/GameTopBar/GameTopBar'
-import { vibrate } from '../../feedback/feedback'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import {
@@ -67,7 +66,6 @@ export function PlayScreen({ game, onChange }: PlayScreenProps) {
 
   const choose = (side: Side) => {
     if (picked !== null) return
-    vibrate(12)
     setPicked(side)
   }
   const onSkip = () => picked === null && onChange(skip(game))

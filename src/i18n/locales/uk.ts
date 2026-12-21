@@ -725,7 +725,6 @@ export const uk: Translation = {
     language: 'Мова',
     playTitle: 'Під час гри',
     sound: { name: 'Звук', note: 'Сигнали таймера, відлік і фанфари для переможця' },
-    vibration: { name: 'Вібрація', note: 'Легкий відгук на дотики, свайпи й кінець часу' },
     players: {
       title: 'Гравці й команди',
       summary: 'Гравців: {{players}} · команд: {{teams}}',

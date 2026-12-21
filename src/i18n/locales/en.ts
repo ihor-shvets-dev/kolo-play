@@ -723,7 +723,6 @@ export const en = {
     language: 'Language',
     playTitle: 'While playing',
     sound: { name: 'Sound', note: 'Timer beeps, the countdown and the winner’s fanfare' },
-    vibration: { name: 'Vibration', note: 'A light buzz on taps, swipes and when time is up' },
     players: {
       title: 'Players and teams',
       summary: 'Players: {{players}} · teams: {{teams}}',
