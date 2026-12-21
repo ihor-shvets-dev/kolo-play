@@ -134,6 +134,15 @@ describe('GuessTheWordPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
   })
 
+  it('goes straight back to a game in progress with a new word', async () => {
+    const first = await playOwnWord('кіт')
+    first.unmount()
+
+    renderRoute('/games/guess-the-word')
+    expect(screen.getByText(/Категорія:/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Загадати своє слово/ })).not.toBeInTheDocument()
+  })
+
   it('rejects own words that are too short or have other characters', async () => {
     const { user } = await openMenu()
     await user.click(screen.getByRole('button', { name: /Загадати своє слово/ }))

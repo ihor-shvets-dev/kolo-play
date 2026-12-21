@@ -287,21 +287,25 @@
   padding: var(--space-6) var(--space-4);
   border: 0;
   background: transparent;
+  color: var(--color-on-feedback);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.03em;
   text-align: center;
   cursor: pointer;
   touch-action: manipulation;
-  transition: flex-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    flex-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.3s;
 }
 
+/* The two options in the game's two plain colours, as on its icon, with white text. */
 .halfA {
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  background: var(--color-accent);
 }
 
 .halfB {
-  background: color-mix(in srgb, var(--color-accent-2) 12%, transparent);
+  background: var(--color-accent-2);
 }
 
 .half:focus-visible {
@@ -340,8 +344,8 @@
 
 .sizeSm {
   max-width: 22ch;
-  font-size: clamp(1.1rem, 4.8vw, 1.75rem);
-  font-weight: 600;
+  /* Bold from 1.2rem: large text, which white on the red needs for enough contrast. */
+  font-size: clamp(1.2rem, 4.8vw, 1.75rem);
 }
 
 .pickedA .halfA,
@@ -354,19 +358,15 @@
   flex-grow: 0.5;
 }
 
-.pickedA .halfA .option {
-  transform: scale(1.05);
-  text-shadow: 0 0 40px color-mix(in srgb, var(--color-accent) 70%, transparent);
-}
-
+.pickedA .halfA .option,
 .pickedB .halfB .option {
   transform: scale(1.05);
-  text-shadow: 0 0 40px color-mix(in srgb, var(--color-accent-2) 70%, transparent);
 }
 
-.pickedA .halfB .option,
-.pickedB .halfA .option {
-  opacity: 0.2;
+/* The side not picked fades back into the table. */
+.pickedA .halfB,
+.pickedB .halfA {
+  filter: brightness(0.35) saturate(0.6);
 }
 
 .middle {

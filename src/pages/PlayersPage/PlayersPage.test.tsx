@@ -110,7 +110,7 @@ describe('PlayersPage', () => {
   it('starts a new list after a confirm step', async () => {
     seat(['Оля', 'Тарас', 'Іра'])
     const { user } = renderRoute('/players')
-    await user.click(screen.getByRole('button', { name: 'Почати новий список' }))
+    await user.click(screen.getByRole('button', { name: 'Створити новий список' }))
     await user.click(screen.getByRole('button', { name: 'Стерти список' }))
 
     expect(screen.getAllByRole('textbox')).toHaveLength(2)

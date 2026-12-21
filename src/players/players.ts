@@ -7,6 +7,8 @@
 /** Spy takes the most players of any game. */
 export const MAX_PLAYERS = 20
 export const MAX_NAME_LENGTH = 20
+/** How many `--player-N` colour tokens there are to pick from. */
+export const COLOR_COUNT = 16
 
 export type PlayersError = 'duplicateNames' | 'tooMany'
 
@@ -30,5 +32,5 @@ export function checkPlayers(names: readonly string[], maxPlayers: number): Play
  * (`--seat-N`, set from the saved list), else a default `--player-N` token.
  */
 export function playerColor(index: number): string {
-  return `var(--seat-${index + 1}, var(--player-${(index % 12) + 1}))`
+  return `var(--seat-${index + 1}, var(--player-${(index % COLOR_COUNT) + 1}))`
 }

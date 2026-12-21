@@ -36,17 +36,11 @@ export function GuessTheWordPage() {
     return <SetupScreen game={game} step={step} onStep={setStep} />
   }
   if (game.phase === 'setup' || !round) {
-    // Mid-game with no word on the table (after a reload) the themes deal the next one.
-    const inGame = game.phase === 'play'
     return (
       <>
         <ThemesScreen
           game={game}
-          inGame={inGame}
-          onBack={() => {
-            if (inGame) game.changePlayers()
-            setStep('players')
-          }}
+          onBack={() => setStep('players')}
           onOwnWord={() => setSheet('own')}
         />
         {ownWordSheet}

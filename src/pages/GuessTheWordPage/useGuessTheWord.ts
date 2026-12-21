@@ -10,6 +10,7 @@ import {
   startRound,
   type Round,
   type ThemeId,
+  type WordBank,
 } from '../../games/guess-the-word/guessTheWord'
 import { loadGuessTheWord, saveGuessTheWord, type Saved } from '../../games/guess-the-word/storage'
 import { WORDS } from '../../games/guess-the-word/words'
@@ -27,8 +28,10 @@ export function useGuessTheWord() {
   const language = isSupportedLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE
   const alphabet = ALPHABETS[language]
   const bank = WORDS[language]
-  const [saved, setSaved] = useState<Saved>(loadGuessTheWord)
-  const [round, setRound] = useState<Round | null>(null)
+  // The word on the table is never saved: a game picked up later starts on a fresh word.
+  const [resumed] = useState(() => resume(loadGuessTheWord(), bank))
+  const [saved, setSaved] = useState<Saved>(resumed.saved)
+  const [round, setRound] = useState<Round | null>(resumed.round)
   const roster = usePlayers(MIN_PLAYERS)
 
   useEffect(() => saveGuessTheWord(saved), [saved])
@@ -61,7 +64,6 @@ export function useGuessTheWord() {
       setSaved((current) => ({ ...current, players: newScoreboard(names()) }))
       play()
     },
-    play,
     nextWord: play,
     playOwn: (word: string) => {
       setSaved((current) => ({ ...current, players: current.players ?? newScoreboard(names()) }))
@@ -98,3 +100,10 @@ export function useGuessTheWord() {
 }
 
 export type GuessTheWord = ReturnType<typeof useGuessTheWord>
+
+/** A game in progress deals its next word straight away. */
+function resume(saved: Saved, bank: WordBank): { saved: Saved; round: Round | null } {
+  if (saved.players === null || saved.over) return { saved, round: null }
+  const drawn = drawFromThemes(saved.decks, saved.themes, bank)
+  return { saved: { ...saved, decks: drawn.decks }, round: drawn.round }
+}

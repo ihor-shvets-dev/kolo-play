@@ -38,7 +38,10 @@
   --color-danger-fill: #c93a3f;
   --color-on-feedback: #ffffff;
 
-  /* Player marks and avatars: distinct, warm-leaning, readable with white text */
+  /*
+   * Player and team colours: every common colour plus a few clear shades, deep enough
+   * for a white initial. The order is the default for new players, so neighbours differ.
+   */
   --player-1: #d97706;
   --player-2: #e5484d;
   --player-3: #22a06b;
@@ -46,11 +49,15 @@
   --player-5: #0e9f9a;
   --player-6: #db2777;
   --player-7: #65a30d;
-  --player-8: #b45309;
-  --player-9: #c2410c;
-  --player-10: #7c3aed;
-  --player-11: #0f766e;
-  --player-12: #a16207;
+  --player-8: #2563eb;
+  --player-9: #ea580c;
+  --player-10: #0ea5e9;
+  --player-11: #ca8a04;
+  --player-12: #92400e;
+  --player-13: #4f46e5;
+  --player-14: #c026d3;
+  --player-15: #78716c;
+  --player-16: #9f1239;
 
   /* Spy dossier: manila folder paper and a red stamp */
   --color-manila: #d9ba78;

@@ -4,10 +4,9 @@
  * read the teams. Pure functions only, so they are easy to test.
  */
 import { shuffle, type RandomSource } from '../games/shared/shuffle'
-import { MAX_NAME_LENGTH, MAX_PLAYERS } from './players'
+import { COLOR_COUNT, MAX_NAME_LENGTH, MAX_PLAYERS } from './players'
 
-/** How many `--player-N` colour tokens there are to pick from. */
-export const COLOR_COUNT = 12
+export { COLOR_COUNT }
 export const MIN_TEAMS = 2
 export const MAX_TEAMS = 6
 

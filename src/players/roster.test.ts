@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_NAME_LENGTH, MAX_PLAYERS } from './players'
+import { COLOR_COUNT, MAX_NAME_LENGTH, MAX_PLAYERS } from './players'
 import {
   addPlayer,
   benchedPlayers,
@@ -32,9 +32,9 @@ describe('roster', () => {
     expect(roster.players.map((player) => player.color)).toEqual([0, 1, 2])
   })
 
-  it('reuses the least used colour once all twelve are taken', () => {
+  it('reuses the least used colour once every one is taken', () => {
     expect(freeColor([0, 1, 2])).toBe(3)
-    expect(freeColor([...Array.from({ length: 12 }, (_, i) => i), 0])).toBe(1)
+    expect(freeColor([...Array.from({ length: COLOR_COUNT }, (_, i) => i), 0])).toBe(1)
   })
 
   it('renames and recolours one player, capping the name length', () => {

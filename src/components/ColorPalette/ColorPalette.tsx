@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { COLOR_COUNT, colorToken } from '../../players/roster'
+import { colorToken } from '../../players/roster'
 import styles from './ColorPalette.module.css'
+
+/** Every colour index, shown around the colour wheel: reds, purples, blues, greens, yellows, then brown and grey. */
+const BY_HUE = [1, 15, 5, 13, 3, 12, 7, 9, 4, 2, 6, 10, 0, 8, 11, 14] as const
 
 interface ColorPaletteProps {
   /** Names the palette for screen readers, e.g. "Player 2 colour". */
@@ -14,7 +17,7 @@ export function ColorPalette({ label, value, onChange }: ColorPaletteProps) {
   const { t } = useTranslation()
   return (
     <fieldset className={styles.palette} aria-label={label}>
-      {Array.from({ length: COLOR_COUNT }, (_, color) => (
+      {BY_HUE.map((color) => (
         <button
           key={color}
           type="button"

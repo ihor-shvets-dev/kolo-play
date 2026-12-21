@@ -1,6 +1,7 @@
 .palette {
   display: grid;
-  grid-template-columns: repeat(6, var(--tap-target));
+  /* Two rows of eight that shrink to fit a narrow team card instead of spilling out of it. */
+  grid-template-columns: repeat(8, minmax(0, var(--tap-target)));
   justify-content: center;
   gap: var(--space-2);
   min-width: 0;
@@ -12,8 +13,8 @@
 }
 
 .swatch {
-  width: var(--tap-target);
-  height: var(--tap-target);
+  width: 100%;
+  aspect-ratio: 1;
   padding: 0;
   border: 3px solid transparent;
   border-radius: var(--radius-full);

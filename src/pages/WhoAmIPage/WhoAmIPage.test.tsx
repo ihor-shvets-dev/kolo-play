@@ -67,17 +67,16 @@ describe('WhoAmIPage', () => {
     vi.restoreAllMocks()
   })
 
-  it('offers both modes, the fast one first, and no running scoreboard', () => {
+  it('offers both modes, yes or no first, and no running scoreboard', () => {
     setUp()
     expect(screen.getByRole('heading', { level: 1, name: 'Хто я?' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /На швидкість/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    const [first, second] = within(screen.getByRole('group', { name: 'Режим гри' })).getAllByRole(
+      'button',
     )
-    expect(screen.getByRole('button', { name: /Так чи ні/ })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    )
+    expect(first).toHaveAccessibleName(/Так чи ні/)
+    expect(first).toHaveAttribute('aria-pressed', 'true')
+    expect(second).toHaveAccessibleName(/На швидкість/)
+    expect(second).toHaveAttribute('aria-pressed', 'false')
     expect(screen.queryByRole('button', { name: 'Продовжити гру' })).not.toBeInTheDocument()
   })
 
@@ -139,6 +138,7 @@ describe('WhoAmIPage', () => {
 
   it('lets the last word be guessed after the clock runs out', async () => {
     const { user } = setUp()
+    await user.click(screen.getByRole('button', { name: /На швидкість/ }))
     await user.click(screen.getByRole('button', { name: 'Нова гра' }))
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: '30 с' }))

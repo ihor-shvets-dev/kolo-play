@@ -60,3 +60,10 @@
     font-size: 2.6rem;
   }
 }
+
+@media (min-width: 64rem) and (max-height: 52rem) {
+  .sizeIntro {
+    font-size: 2rem;
+    margin-block: 0;
+  }
+}

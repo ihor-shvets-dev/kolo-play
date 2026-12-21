@@ -8,14 +8,16 @@ import { setRoster, useRoster } from '../../components/PlayerList/usePlayers'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { StepHeader } from '../../components/StepHeader/StepHeader'
+import { Stepper } from '../../components/Stepper/Stepper'
 import { TeamsEditor } from '../../components/TeamsEditor/TeamsEditor'
 import { MAX_PLAYERS } from '../../players/players'
-import { DEFAULT_ROSTER, setPlayerCount } from '../../players/roster'
+import { DEFAULT_ROSTER, setPlayerCount, type Roster } from '../../players/roster'
 import styles from './PlayersPage.module.css'
 
 const TABS = ['players', 'teams'] as const
-/** The quick picks for how many players: most tables. "Add a player" goes beyond. */
-const COUNTS = Array.from({ length: 10 }, (_, index) => index + 2)
+/** The quick picks for how many players: most tables. "Other" opens a stepper up to the maximum. */
+const COUNTS = Array.from({ length: 8 }, (_, index) => index + 2)
+const MOST_PICKED = COUNTS[COUNTS.length - 1] ?? 2
 type Tab = (typeof TABS)[number]
 
 /**
@@ -64,14 +66,7 @@ export function PlayersPage() {
       >
         {tab === 'players' ? (
           <>
-            <SettingsSection title={t('roster.count')}>
-              <OptionGroup
-                label={t('roster.count')}
-                value={roster.players.length}
-                options={COUNTS.map((count) => ({ value: count, label: String(count) }))}
-                onChange={(count) => setRoster(setPlayerCount(roster, count))}
-              />
-            </SettingsSection>
+            <PlayerCount roster={roster} />
             <PlayerList minPlayers={2} maxPlayers={MAX_PLAYERS} lead={t('roster.playersLead')} />
             <StartOver />
           </>
@@ -80,6 +75,40 @@ export function PlayersPage() {
         )}
       </div>
     </ScreenLayout>
+  )
+}
+
+/** How many players: a quick pick for most tables, or any number up to the maximum. */
+function PlayerCount({ roster }: { roster: Roster }) {
+  const { t } = useTranslation()
+  const count = roster.players.length
+  const [other, setOther] = useState(count > MOST_PICKED)
+  const setCount = (next: number) => setRoster(setPlayerCount(roster, next))
+
+  return (
+    <SettingsSection title={t('roster.count')}>
+      <OptionGroup<number | 'other'>
+        label={t('roster.count')}
+        value={other ? 'other' : count}
+        options={[
+          ...COUNTS.map((value) => ({ value, label: String(value) })),
+          { value: 'other', label: t('roster.otherCount') },
+        ]}
+        onChange={(value) => {
+          setOther(value === 'other')
+          if (value !== 'other') setCount(value)
+        }}
+      />
+      {other && (
+        <Stepper
+          label={t('roster.count')}
+          value={count}
+          min={2}
+          max={MAX_PLAYERS}
+          onChange={setCount}
+        />
+      )}
+    </SettingsSection>
   )
 }
 
