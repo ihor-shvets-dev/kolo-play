@@ -42,17 +42,10 @@
   transform: rotate(5deg) translateY(0.15em);
 }
 
-/* Three cards overlap a little, so they take about the room of two. */
-.art:has(> .card2) {
-  gap: 0;
-}
-
-.art:has(> .card2) > .card {
-  margin-inline: -0.12em;
-}
-
-.card2 {
-  transform: rotate(9deg) translateY(-0.05em);
+/* A whole word, such as Alias's, takes smaller letters to fit the card. */
+.word {
+  font-size: 0.72em;
+  letter-spacing: -0.02em;
 }
 
 @media (min-width: 64rem) {
