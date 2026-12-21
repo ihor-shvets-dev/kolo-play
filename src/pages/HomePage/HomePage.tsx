@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { GameCard } from '../../components/GameCard/GameCard'
 import type { IconName } from '../../components/Icon/Icon'
 import { Icon } from '../../components/Icon/Icon'
@@ -20,7 +20,12 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
-        <h1 className={styles.title}>{t('home.heroTitle')}</h1>
+        <h1 className={styles.title}>
+          <Trans
+            i18nKey="home.heroTitle"
+            components={{ brand: <em lang="uk" className={styles.brand} /> }}
+          />
+        </h1>
         <p className={styles.tagline}>{t('home.heroSubtitle')}</p>
       </section>
 
