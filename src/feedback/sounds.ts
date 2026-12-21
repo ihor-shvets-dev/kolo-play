@@ -7,8 +7,6 @@ import { tone } from './feedback'
  */
 
 // Notes of a C major chord, in hertz, from octave 5 up.
-const C5 = 523.25
-const E5 = 659.25
 const G5 = 783.99
 const C6 = 1046.5
 const E6 = 1318.51
@@ -54,15 +52,13 @@ export const sounds = {
     sparkle(0.32, [G7, E7, C8], 0.025)
   },
 
-  /** The game has a winner: a fanfare over a full chord, then falling confetti. */
+  /** The game has a winner: a short fanfare, six horn notes and no more. */
   win: () => {
     horn(G5, 0, 0.14, 0.07)
     horn(C6, 0.13, 0.14, 0.07)
     horn(E6, 0.26, 0.14, 0.07)
     horn(G6, 0.39, 0.28, 0.08)
     horn(E6, 0.62, 0.12, 0.06)
-    horn(G6, 0.74, 1.1, 0.08)
-    ;[C5, E5, G5].forEach((note) => horn(note, 0.74, 1.2, 0.035))
-    sparkle(0.95, [C8, G7, E7, G7, C7, E7, C7, G6], 0.03)
+    horn(G6, 0.74, 0.7, 0.08)
   },
 }

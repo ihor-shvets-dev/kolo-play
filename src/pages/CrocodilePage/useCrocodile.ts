@@ -4,10 +4,10 @@ import { usePlayers } from '../../components/PlayerList/usePlayers'
 import {
   changePlayers,
   endGame,
+  flip,
   markGuessed,
   MIN_PLAYERS,
   playAgain,
-  reveal,
   setDifficulty,
   setMode,
   setTarget,
@@ -44,7 +44,7 @@ export function useCrocodile() {
       if (!error) setState(startGame(state, names()))
       return error
     },
-    reveal: () => setState(reveal(state, words)),
+    flip: () => setState(flip(state, words)),
     skip: () => setState(skip(state, words)),
     markGuessed: (guesser: number) => {
       sounds.point()

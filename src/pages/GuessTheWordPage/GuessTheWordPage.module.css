@@ -107,6 +107,7 @@
 
 .meta {
   display: flex;
+  min-height: var(--tap-target);
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -130,19 +131,29 @@
   color: var(--color-accent-2);
 }
 
+/* The board takes the free space, and the word grows to fill it. */
 .board {
+  position: relative;
   flex: 1;
+  min-height: 10rem;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+/*
+ * Laid over the board rather than sized by it: Chrome measures a container that stretches
+ * in a flex column as 0 tall, which would hide the word.
+ */
+.boardFill {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
-  min-height: 10rem;
   padding: var(--space-4) var(--space-3);
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  /* The board takes the free space, and the word grows to fill it. */
   container-type: size;
 }
 
@@ -282,9 +293,22 @@
   color: var(--color-accent-2);
 }
 
+.keysArea {
+  display: grid;
+}
+
+.keysArea > * {
+  grid-area: 1 / 1;
+}
+
+.keysArea[data-solved] .keys {
+  visibility: hidden;
+}
+
 .result {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: var(--space-2);
   padding: var(--space-4);
   border-radius: var(--radius-lg);
@@ -446,6 +470,9 @@
 
 .stage .board {
   min-height: 0;
+}
+
+.stage .boardFill {
   padding: var(--space-2) var(--space-4);
 }
 
@@ -583,8 +610,7 @@
     font-size: 1.35rem;
   }
 
-  .actions,
-  .result {
+  .actions {
     width: 100%;
     max-width: 40rem;
     margin-inline: auto;

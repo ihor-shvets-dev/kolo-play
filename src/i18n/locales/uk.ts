@@ -169,8 +169,9 @@ export const uk: Translation = {
     card: {
       hint: 'Торкніться екрана, щоб побачити слово',
       note: 'Дивиться тільки той, хто показує',
-      closedLabel:
-        'Закрита картка. Торкніться екрана, щоб побачити слово. Дивиться тільки той, хто показує',
+      hiddenHint: 'Слово сховано. Торкніться, щоб побачити його знову',
+      hideHint: 'Торкніться, щоб сховати слово',
+      closedLabel: 'Закрита картка',
       wordLabel: 'Слово: {{word}}',
     },
     teams: {
@@ -347,10 +348,6 @@ export const uk: Translation = {
       title: 'Карти роздано',
       text: 'Телефон більше не потрібен. Ставте одне одному питання по колу, а потім голосуйте.',
       starter: 'Першим питає',
-      locationsTitle: 'Можливі локації',
-      locationsNote: 'Шпигун може підглядати сюди, щоб вгадати місце.',
-      showLocations: 'Показати можливі локації',
-      hideLocations: 'Сховати локації',
       reveal: 'Показати локацію і шпигунів',
       revealConfirm: 'Гру завершено? Натисни ще раз',
       location: 'Локація',
@@ -394,7 +391,6 @@ export const uk: Translation = {
     ready: {
       round: 'Раунд {{round}}',
       explaining: 'Пояснює команда',
-      explainer: 'Пояснює: {{name}}',
       summary: 'Раунд {{seconds}} секунд · Слова: {{difficulty}} · Гра до {{target}}',
       tie: 'Нічия з рахунком {{points}}, тож граємо ще одне коло.',
       explainingTag: 'пояснює',

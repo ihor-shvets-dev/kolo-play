@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ActionBar } from '../../components/ActionBar/ActionBar'
 import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
 import type { Deal } from '../../games/spy/spy'
@@ -12,18 +13,13 @@ interface DoneScreenProps {
   onSettings: () => void
 }
 
-/**
- * After the deal: who asks first and the final reveal. The location cheat
- * sheet stays folded away until someone (usually the spy) asks for it.
- */
+/** After the deal: who asks first, the final reveal, and what to play next at the bottom. */
 export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps) {
   const { t } = useTranslation()
-  const { name, locale } = useLocationName()
+  const { name } = useLocationName()
   const [reveal, setReveal] = useState<'hidden' | 'armed' | 'shown'>('hidden')
-  const [showLocations, setShowLocations] = useState(false)
   const nameOf = (player: number) => names[player] ?? String(player + 1)
   const spies = deal.spies.map(nameOf).join(', ')
-  const locations = deal.pool.map(name).sort((a, b) => a.localeCompare(b, locale))
 
   return (
     <section className={styles.screen}>
@@ -35,30 +31,7 @@ export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps
           <p className={styles.muted}>{t('spy.done.starter')}</p>
           <strong>{nameOf(deal.starter)}</strong>
         </div>
-      </div>
 
-      <div className={styles.doneLocations}>
-        <button
-          type="button"
-          className={styles.ghost}
-          aria-expanded={showLocations}
-          onClick={() => setShowLocations(!showLocations)}
-        >
-          {showLocations ? t('spy.done.hideLocations') : t('spy.done.showLocations')}
-        </button>
-        {showLocations && (
-          <>
-            <p className={styles.muted}>{t('spy.done.locationsNote')}</p>
-            <ul className={styles.locations} aria-label={t('spy.done.locationsTitle')}>
-              {locations.map((location) => (
-                <li key={location}>{location}</li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
-
-      <div className={styles.doneActions}>
         {reveal === 'shown' ? (
           <div className={styles.result} aria-live="polite">
             <span>{t('spy.done.location')}</span>
@@ -78,12 +51,14 @@ export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps
             {reveal === 'hidden' ? t('spy.done.reveal') : t('spy.done.revealConfirm')}
           </button>
         )}
+      </div>
 
+      <ActionBar>
         <Button onClick={onAgain}>{t('ui.playAgain')}</Button>
         <Button variant="secondary" onClick={onSettings}>
           {t('ui.changeSettings')}
         </Button>
-      </div>
+      </ActionBar>
     </section>
   )
 }

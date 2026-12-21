@@ -63,8 +63,6 @@ export interface Deal {
   players: number
   /** Who asks the first question. */
   starter: number
-  /** The locations in play, for the cheat sheet on the table. */
-  pool: LocationId[]
 }
 
 /** Deals one round. Returns null when no category is selected. */
@@ -82,7 +80,6 @@ export function deal(settings: SpySettings, random: RandomSource = secureRandom)
       .sort((a, b) => a - b),
     players,
     starter: Math.floor(random() * players),
-    pool,
   }
 }
 

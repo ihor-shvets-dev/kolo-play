@@ -55,7 +55,6 @@ describe('dealing', () => {
     expect(LOCATIONS.travel).toContain(result?.location)
     expect(result?.spies).toHaveLength(3)
     expect(new Set(result?.spies).size).toBe(3)
-    expect(result?.pool).toEqual([...LOCATIONS.travel])
   })
 
   it('gives every player a chance to be the spy', () => {

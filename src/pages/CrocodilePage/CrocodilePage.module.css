@@ -37,10 +37,6 @@
   outline-offset: 4px;
 }
 
-.open {
-  cursor: default;
-}
-
 .flipper {
   position: absolute;
   inset: 0;
@@ -126,6 +122,14 @@
   color: var(--on-croc);
 }
 
+.hideHint {
+  position: absolute;
+  bottom: var(--space-6);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  opacity: 0.75;
+}
+
 .front .word {
   text-shadow: 0 2px 14px rgb(0 0 0 / 0.3);
 }
@@ -137,28 +141,9 @@
 }
 
 .word {
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  --word-max: 4.5rem;
+  width: 100%;
   animation: pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
-}
-
-.wordXl {
-  font-size: clamp(2.8rem, 15vw, 4.5rem);
-}
-
-.wordLg {
-  font-size: clamp(2.2rem, 11vw, 3.6rem);
-}
-
-.wordMd {
-  font-size: clamp(1.8rem, 8.5vw, 2.8rem);
-}
-
-.wordSm {
-  font-size: clamp(1.5rem, 7vw, 2.3rem);
 }
 
 @keyframes pop {
@@ -236,19 +221,7 @@
     margin-inline: auto;
   }
 
-  .wordXl {
-    font-size: min(7rem, 13vh);
-  }
-
-  .wordLg {
-    font-size: min(5.5rem, 10vh);
-  }
-
-  .wordMd {
-    font-size: min(4rem, 8vh);
-  }
-
-  .wordSm {
-    font-size: min(3rem, 6vh);
+  .word {
+    --word-max: min(7rem, 13vh);
   }
 }

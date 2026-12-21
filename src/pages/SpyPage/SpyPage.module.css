@@ -12,9 +12,7 @@
   padding: var(--space-4) 0 var(--space-6);
 }
 
-.doneIntro,
-.doneLocations,
-.doneActions {
+.doneIntro {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -274,7 +272,11 @@
   line-height: 1.1;
 }
 
-/* After the deal */
+/* After the deal: the buttons sit at the very bottom, like on every other screen. */
+
+.screen:has(> .doneIntro) {
+  padding-bottom: 0;
+}
 
 .doneTitle {
   margin-top: var(--space-4);
@@ -294,23 +296,6 @@
   display: block;
   margin-top: var(--space-1);
   font-size: var(--text-xl);
-}
-
-.locations {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-3);
-  padding: 0;
-  list-style: none;
-}
-
-.locations li {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  font-size: var(--text-sm);
 }
 
 .result {
@@ -373,53 +358,15 @@
     font-size: 3rem;
   }
 
-  /*
-   * Cards dealt: one centred column. Once someone opens the cheat sheet, every
-   * possible location sits on the right where the whole table can read them.
-   */
-  .screen:has(> .doneLocations) {
-    justify-content: center;
+  /* Cards dealt: one centred column, like dealing. */
+  .screen:has(> .doneIntro) {
     width: 100%;
     max-width: 30rem;
     margin-inline: auto;
-    padding-block: var(--space-6) var(--space-8);
-  }
-
-  .screen:has(.locations) {
-    display: grid;
-    grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
-    grid-template-areas:
-      'intro locations'
-      'actions locations';
-    align-content: center;
-    gap: var(--space-6) var(--space-12);
-    width: 100%;
-    max-width: 66rem;
-    margin-inline: auto;
-    padding-block: var(--space-6) var(--space-8);
+    padding-block: var(--space-6);
   }
 
   .doneIntro {
-    grid-area: intro;
-    align-self: end;
-  }
-
-  .screen:has(.locations) .doneLocations {
-    grid-area: locations;
-    align-self: center;
-    padding: var(--space-6);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-  }
-
-  .doneActions {
-    grid-area: actions;
-    align-self: start;
-  }
-
-  .locations li {
-    padding: var(--space-2) var(--space-4);
-    font-size: var(--text-md);
+    margin-block: auto;
   }
 }

@@ -44,7 +44,7 @@ describe('AliasPage', () => {
     expect(screen.getByText('Максимум — 6 команд.')).toBeInTheDocument()
   })
 
-  it('plays with the teams from the players screen, rotating who explains', async () => {
+  it('plays with the teams from the players screen', async () => {
     localStorage.setItem(
       'razom.players',
       JSON.stringify({
@@ -69,7 +69,9 @@ describe('AliasPage', () => {
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Далі' }))
     await user.click(screen.getByRole('button', { name: 'Почати гру' }))
-    expect(screen.getByText('Пояснює: Оля')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Сови' })).toBeInTheDocument()
+    // The team decides who explains, so the screen names no player.
+    expect(screen.queryByText(/Оля/)).not.toBeInTheDocument()
   })
 
   it('offers to split the players into teams when there are none', async () => {

@@ -259,13 +259,13 @@
 
 .categoryEmoji {
   margin-bottom: var(--space-2);
-  font-size: min(3.2rem, 8vh);
+  font-size: min(3.6rem, 8vh);
   line-height: 1;
 }
 
 .categoryText {
   max-width: 92%;
-  font-size: clamp(1.3rem, 6.2vw, 1.9rem);
+  font-size: clamp(1.6rem, 8.2vw, 2.5rem);
   font-weight: 800;
   line-height: 1.18;
   text-align: center;

@@ -19,8 +19,6 @@ export interface TeamGame {
   changeSettingsStep: SetupStep
   words: Readonly<Record<Language, WordList>>
   text: {
-    /** Under the team's name before a round, with {{name}}: who explains this time. */
-    explainer: 'alias.ready.explainer' | null
     /** Above the team's name before a round: "Explaining now". */
     turn: 'alias.ready.explaining' | 'crocodile.teams.turn'
     /** Next to that team in the table. */
@@ -39,7 +37,6 @@ export const ALIAS: TeamGame = {
   changeSettingsStep: 'teams',
   words: ALIAS_WORDS,
   text: {
-    explainer: 'alias.ready.explainer',
     turn: 'alias.ready.explaining',
     turnTag: 'alias.ready.explainingTag',
     turnTeam: 'alias.play.explainingTeam',
@@ -54,8 +51,6 @@ export const CROCODILE_TEAMS: TeamGame = {
   changeSettingsStep: 'home',
   words: CROCODILE_WORDS,
   text: {
-    // The whole team acts, so the screen names the team, not a player.
-    explainer: null,
     turn: 'crocodile.teams.turn',
     turnTag: 'crocodile.teams.turnTag',
     turnTeam: 'crocodile.teams.turnTeam',

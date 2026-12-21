@@ -80,10 +80,6 @@ describe('SpyPage', () => {
       await user.click(screen.getByRole('button', { name: /^(Ти шпигун|Локація: .+)$/ }))
     }
 
-    // The possible locations stay folded away until someone asks for them.
-    expect(screen.queryByRole('list')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Показати можливі локації' }))
-    expect(screen.getByRole('list', { name: 'Можливі локації' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Показати локацію і шпигунів' }))
     expect(screen.queryByText(/Шпигун:/)).not.toBeInTheDocument()
 

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
-import { explainer, type Game } from '../../games/alias/alias'
+import type { Game } from '../../games/alias/alias'
 import styles from './AliasPage.module.css'
 import { Scoreboard } from './Scoreboard'
 import { teamColor } from './teamColor'
@@ -11,7 +11,6 @@ import type { Alias } from './useAlias'
 export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
   const { t } = useTranslation()
   const team = game.teams[game.turn]
-  const player = explainer(game)
   const { settings } = game
 
   return (
@@ -26,9 +25,6 @@ export function ReadyScreen({ game, alias }: { game: Game; alias: Alias }) {
           >
             {team?.name}
           </h1>
-          {player && alias.config.text.explainer && (
-            <p className={styles.explainer}>{t(alias.config.text.explainer, { name: player })}</p>
-          )}
           <p className={styles.muted}>
             {t('alias.ready.summary', {
               seconds: settings.duration,

@@ -54,6 +54,20 @@ describe('CrocodilePage', () => {
     expect(screen.getByText('Легкий рівень')).toBeInTheDocument()
   })
 
+  it('hides the word on a second tap and shows the same one again', async () => {
+    const { user } = await startGame()
+
+    await user.click(closedCard())
+    const word = shownWord()
+    await user.click(openCard())
+    expect(closedCard()).toHaveAccessibleName(/Слово сховано/)
+    // The table can still guess while the card lies face down.
+    expect(screen.getByRole('button', { name: 'Вгадали!' })).toBeInTheDocument()
+
+    await user.click(closedCard())
+    expect(shownWord()).toBe(word)
+  })
+
   it('gives the guesser a point and makes them act next', async () => {
     const { user } = await startGame()
 

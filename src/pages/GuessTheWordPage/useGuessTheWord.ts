@@ -79,6 +79,7 @@ export function useGuessTheWord() {
     guessWhole: () => setRound((current) => current && guessWhole(current)),
     /** `player` guessed the word: a point, then the next word, or the results at the target. */
     award: (player: number) => {
+      sounds.point()
       const players = saved.players && addPoint(saved.players, player)
       const won = (players?.[player]?.score ?? 0) >= saved.target
       setSaved((current) => ({ ...current, players, over: won }))

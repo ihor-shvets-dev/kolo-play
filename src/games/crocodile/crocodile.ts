@@ -44,8 +44,10 @@ export interface CrocodileState {
   players: Player[]
   /** Index of the player acting out the word. */
   actor: number
-  /** The word on the open card, or null while the card is face down. */
+  /** The word being acted out, or null until its card is first opened. */
   current: string | null
+  /** The card is face up. The actor can turn it back down and still keep the word. */
+  open: boolean
   /** Words not yet drawn at each difficulty, so nothing repeats until a deck runs out. */
   decks: Partial<Record<Difficulty, string[]>>
 }
@@ -58,6 +60,7 @@ export const initialState: CrocodileState = {
   players: [],
   actor: 0,
   current: null,
+  open: false,
   decks: {},
 }
 
@@ -78,16 +81,25 @@ function draw(state: CrocodileState, words: WordList, random: RandomSource): Cro
   if (deck.length === 0) deck = shuffle(pool, random)
 
   const current = deck[deck.length - 1] ?? null
-  return { ...state, current, decks: { ...state.decks, [difficulty]: deck.slice(0, -1) } }
+  return {
+    ...state,
+    current,
+    open: true,
+    decks: { ...state.decks, [difficulty]: deck.slice(0, -1) },
+  }
 }
 
-/** Turns the card face up. Does nothing if it is already open. */
-export function reveal(
+/**
+ * Turns the card over. The first time up draws a word; after that the card shows and
+ * hides the same word, so the phone can lie on the table while the actor plays.
+ */
+export function flip(
   state: CrocodileState,
   words: WordList,
   random: RandomSource = Math.random,
 ): CrocodileState {
-  return state.current === null ? draw(state, words, random) : state
+  if (state.current === null) return draw(state, words, random)
+  return { ...state, open: !state.open }
 }
 
 /** Swaps the open word for another one, e.g. when it is too hard to show. */
@@ -107,6 +119,7 @@ export function startGame(state: CrocodileState, names: readonly string[]): Croc
     players: names.map((name) => ({ name, score: 0 })),
     actor: 0,
     current: null,
+    open: false,
   }
 }
 
@@ -121,12 +134,19 @@ export function markGuessed(state: CrocodileState, guesser: number): CrocodileSt
     index === guesser ? { ...player, score: player.score + 1 } : player,
   )
   const won = (players[guesser]?.score ?? 0) >= state.target
-  return { ...state, players, actor: guesser, current: null, phase: won ? 'over' : 'play' }
+  return {
+    ...state,
+    players,
+    actor: guesser,
+    current: null,
+    open: false,
+    phase: won ? 'over' : 'play',
+  }
 }
 
 /** Ends the game and shows the results. An open word is put back. */
 export function endGame(state: CrocodileState): CrocodileState {
-  return { ...state, phase: 'over', current: null }
+  return { ...state, phase: 'over', current: null, open: false }
 }
 
 /** Same players, scores back to zero. */
@@ -139,7 +159,7 @@ export function playAgain(state: CrocodileState): CrocodileState {
 
 /** Back to the player list. */
 export function changePlayers(state: CrocodileState): CrocodileState {
-  return { ...state, phase: 'setup', current: null }
+  return { ...state, phase: 'setup', current: null, open: false }
 }
 
 /** Picks the word difficulty, during setup. */

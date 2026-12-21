@@ -42,7 +42,7 @@ describe('festive sounds', () => {
     updateSettings({ sound: true })
   })
 
-  it('grow from a tick to a fanfare', () => {
+  it('grow from a tick to a cheer, and a win is a short fanfare', () => {
     const count = (play: () => void) => {
       notes = 0
       play()
@@ -56,7 +56,8 @@ describe('festive sounds', () => {
     expect(flip).toBe(1)
     expect(point).toBeGreaterThan(flip)
     expect(cheer).toBeGreaterThan(point)
-    expect(win).toBeGreaterThan(cheer)
+    // Six horn notes of two tones each: no bells ring on after them.
+    expect(win).toBe(12)
   })
 
   it('stay silent when sound is off', () => {
