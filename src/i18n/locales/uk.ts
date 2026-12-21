@@ -11,7 +11,7 @@ export const uk: Translation = {
   },
   home: {
     heroTitle: 'Якісний час разом',
-    heroSubtitle: 'Ігри для рідних і друзів.',
+    heroSubtitle: 'Цікаві ігри, щоб проводити якісний час разом із рідними та друзями.',
     devices: {
       phone: 'Краще на телефоні',
       any: 'Телефон або комп’ютер',
@@ -490,10 +490,6 @@ export const uk: Translation = {
       cancel: 'Грати далі',
       confirm: 'Завершити',
     },
-    end: {
-      backToGame: 'Повернутися до гри',
-      undoLast: 'Скасувати останній бал',
-    },
   },
   guessTheWord: {
     tagline: 'Називайте літери, щоб відкрити приховане слово. Хто першим його назве, отримує бал.',
@@ -532,6 +528,7 @@ export const uk: Translation = {
     letter: 'Літера {{letter}}',
     host: 'Ведучому',
     guessed: 'Вгадали',
+    otherWord: 'Інше слово',
     keyboardTip:
       'На комп’ютері літери можна натискати просто на клавіатурі, розкладку перемикати не треба.',
     result: {

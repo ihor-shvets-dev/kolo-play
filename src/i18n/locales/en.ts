@@ -12,7 +12,7 @@ export const en = {
   },
   home: {
     heroTitle: 'Quality time together',
-    heroSubtitle: 'Games for family and friends.',
+    heroSubtitle: 'Fun games for quality time with family and friends.',
     devices: {
       phone: 'Best on a phone',
       any: 'Phone or computer',
@@ -489,10 +489,6 @@ export const en = {
       cancel: 'Keep playing',
       confirm: 'End game',
     },
-    end: {
-      backToGame: 'Back to the game',
-      undoLast: 'Undo the last point',
-    },
   },
   guessTheWord: {
     tagline: 'Call out letters to open the hidden word. Whoever names it first scores a point.',
@@ -531,6 +527,7 @@ export const en = {
     letter: 'Letter {{letter}}',
     host: 'For the host',
     guessed: 'Got it',
+    otherWord: 'Another word',
     keyboardTip: 'On a laptop, just type the letters.',
     result: {
       whole: 'They got the whole word!',

@@ -22,13 +22,6 @@ export function EndScreen({ game, whosFirst }: { game: Game; whosFirst: WhosFirs
             <Button variant="secondary" onClick={whosFirst.newGame}>
               {t('ui.changeSettings')}
             </Button>
-            <button
-              type="button"
-              className={styles.textButton}
-              onClick={game.endedEarly ? whosFirst.resume : whosFirst.undo}
-            >
-              {game.endedEarly ? t('whosFirst.end.backToGame') : t('whosFirst.end.undoLast')}
-            </button>
           </>
         }
       />

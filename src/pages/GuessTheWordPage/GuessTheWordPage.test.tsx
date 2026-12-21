@@ -71,19 +71,24 @@ describe('GuessTheWordPage', () => {
     expect(screen.getByRole('heading', { name: 'Без жодної помилки!' })).toBeInTheDocument()
   })
 
-  it('opens the whole word when the table names it, then asks who guessed', async () => {
+  it('opens the whole word when the table names it, and asks who guessed on Enter', async () => {
     const { user } = await playOwnWord('кіт')
     await user.click(screen.getByRole('button', { name: 'Вгадали' }))
 
     expect(screen.getByRole('heading', { name: 'Вгадали все слово!' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Хто вгадав?' })).not.toBeInTheDocument()
+    await user.keyboard('{Enter}')
     expect(screen.getByRole('dialog', { name: 'Хто вгадав?' })).toBeInTheDocument()
   })
 
-  it('switches categories mid-game and comes back to the same word', async () => {
+  it('lets the host swap in a word of their own mid-game', async () => {
     const { user } = await playOwnWord('кіт')
-    await user.click(screen.getByRole('button', { name: 'Категорії' }))
-    await user.click(screen.getByRole('button', { name: 'Назад' }))
-    expect(screen.getByRole('group', { name: 'Літери' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Категорії' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ведучому' }))
+    await user.click(screen.getByRole('button', { name: 'Своє слово' }))
+    await user.type(screen.getByLabelText('Слово'), 'мама')
+    await user.click(screen.getByRole('button', { name: 'Грати з цим словом' }))
+    expect(screen.getByText(/Літер:/)).toHaveTextContent('Літер: 4')
   })
 
   it('gives a point to whoever guessed, then ends on the winner', async () => {
@@ -123,6 +128,7 @@ describe('GuessTheWordPage', () => {
       await user.click(screen.getByRole('button', { name: 'Ведучому' }))
       await user.click(screen.getByRole('button', { name: 'Закрити' }))
       await user.click(screen.getByRole('button', { name: 'Вгадали' }))
+      await user.click(screen.getByRole('button', { name: 'Хто вгадав?' }))
       await user.click(screen.getByRole('button', { name: /Петро/ }))
     }
     expect(screen.getByRole('heading', { level: 1, name: 'Петро' })).toBeInTheDocument()
@@ -159,6 +165,7 @@ describe('GuessTheWordPage', () => {
       expect(board).toHaveTextContent('ММ')
 
       await user.click(screen.getByRole('button', { name: 'Вгадали' }))
+      await user.click(screen.getByRole('button', { name: 'Хто вгадав?' }))
       expect(screen.getByRole('dialog', { name: 'Хто вгадав?' })).toBeInTheDocument()
     } finally {
       vi.unstubAllGlobals()

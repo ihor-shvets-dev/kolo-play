@@ -24,8 +24,4 @@ test('who is first: play to the target and crown the winner', async ({ page }) =
 
   await expect(page.getByRole('heading', { level: 1, name: 'Петро' })).toBeVisible()
   await expect(page.getByText('Переможець')).toBeVisible()
-
-  // A point given by mistake can be taken back.
-  await page.getByRole('button', { name: 'Скасувати останній бал' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Раунд 5' })).toBeVisible()
 })

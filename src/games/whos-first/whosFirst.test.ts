@@ -9,7 +9,6 @@ import {
   leaders,
   lettersFor,
   rematch,
-  resume,
   reveal,
   roundsPlayed,
   skip,
@@ -17,7 +16,6 @@ import {
   swapCategory,
   swapLetter,
   toggleGroup,
-  undo,
   type Alphabet,
   type Game,
 } from './whosFirst'
@@ -94,23 +92,17 @@ describe("who's first scoring", () => {
     expect(award(game, 0, alphabet)).toBe(game)
   })
 
-  it('ends the game when someone reaches the target, and undo takes it back', () => {
+  it('ends the game when someone reaches the target', () => {
     let game = newGame(1)
-    const opened = open(game)
-    game = award(opened, 2, alphabet)
+    game = award(open(game), 2, alphabet)
     expect(game.over).toBe(true)
     expect(leaders(game)).toEqual([2])
-
-    const back = undo(game)
-    expect(back).toMatchObject({ over: false, phase: 2, round: 1, letter: opened.letter })
-    expect(back.players[2]?.score).toBe(0)
   })
 
-  it('can end early and go back to the table', () => {
+  it('can end early', () => {
     const game = endEarly(newGame())
     expect(game).toMatchObject({ over: true, endedEarly: true })
     expect(roundsPlayed(game)).toBe(0)
-    expect(resume(game)).toMatchObject({ over: false, endedEarly: false })
   })
 
   it('starts a rematch from zero', () => {

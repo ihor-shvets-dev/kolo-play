@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '../../components/Button/Button'
 import { isLetter, type Alphabet, type Round } from '../../games/guess-the-word/guessTheWord'
 import styles from './GuessTheWordPage.module.css'
 
@@ -107,8 +106,8 @@ export function LetterKeys({ round, alphabet, onGuess }: LetterKeysProps) {
   )
 }
 
-/** The word is open: say how it went and ask who guessed it. */
-export function Result({ round, onAward }: { round: Round; onAward: () => void }) {
+/** The word is open: say how it went. */
+export function Result({ round }: { round: Round }) {
   const { t } = useTranslation()
   const misses = round.wrong.length
   const values = { word: round.word, misses }
@@ -122,7 +121,6 @@ export function Result({ round, onAward }: { round: Round; onAward: () => void }
     <div className={styles.result} aria-live="polite">
       <h2>{title}</h2>
       <p>{text}</p>
-      <Button onClick={onAward}>{t('guessTheWord.players.whoGuessed')}</Button>
     </div>
   )
 }

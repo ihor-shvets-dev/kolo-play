@@ -58,7 +58,7 @@ export interface Game {
   /** Cards not yet drawn, so nothing repeats until a deck runs out. */
   letterDeck: string[]
   categoryDeck: CategoryId[]
-  /** Points given so far, newest last, so a mistaken one can be undone. */
+  /** Points given so far, newest last. */
   history: Award[]
   /** Set when someone reaches the target or the players stop early. */
   over: boolean
@@ -188,32 +188,8 @@ export function award(
   return skip(scored, alphabet, random)
 }
 
-/** Takes back the last point and returns to that round with both cards open. */
-export function undo(game: Game): Game {
-  const last = game.history[game.history.length - 1]
-  if (!last) return game
-  return {
-    ...game,
-    players: game.players.map((entry, index) =>
-      index === last.player ? { ...entry, score: entry.score - 1 } : entry,
-    ),
-    history: game.history.slice(0, -1),
-    round: last.round,
-    letter: last.letter,
-    category: last.category,
-    phase: 2,
-    over: false,
-    endedEarly: false,
-  }
-}
-
 export function endEarly(game: Game): Game {
   return { ...game, over: true, endedEarly: true }
-}
-
-/** Back to the table after ending early. */
-export function resume(game: Game): Game {
-  return game.endedEarly ? { ...game, over: false, endedEarly: false } : game
 }
 
 /** Same players and settings, scores back to zero. */
