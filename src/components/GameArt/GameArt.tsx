@@ -9,7 +9,7 @@ interface GameArtProps {
 }
 
 /**
- * A game's picture: two or three little playing cards that show how the game looks,
+ * A game's picture: two little playing cards that show how the game looks,
  * such as a letter and a category for Who's First. Its colours come from the game's
  * theme, so the same picture works on the home screen and on the game's own page.
  */
@@ -23,21 +23,20 @@ export function GameArt({ game, size = 'intro' }: GameArtProps) {
     >
       {faces.map((face, index) => (
         <span key={index} className={`${styles.card} ${styles[`card${index}`]}`}>
-          {face}
+          {[...face].length > 2 ? <span className={styles.word}>{face}</span> : face}
         </span>
       ))}
     </span>
   )
 }
 
-/** What each card shows, kept to a symbol, an emoji or a letter of the UI language. */
+/** What each card shows: a symbol, an emoji, or a letter or short word of the UI language. */
 function facesOf(game: GameId, t: (key: 'gameArt.word' | 'gameArt.letter') => string): string[] {
-  const word = [...t('gameArt.word')]
   switch (game) {
     case 'crocodile':
       return ['🐊', '🎭']
     case 'alias':
-      return ['💬', '⏱️']
+      return [t('gameArt.word'), '⏱️']
     case 'who-am-i':
       return ['?', '🤔']
     case 'spy':
@@ -45,7 +44,7 @@ function facesOf(game: GameId, t: (key: 'gameArt.word' | 'gameArt.letter') => st
     case 'whos-first':
       return [t('gameArt.letter'), '🍳']
     case 'guess-the-word':
-      return [word[0] ?? '', '_', word.at(-1) ?? '']
+      return [[...t('gameArt.word')][0] ?? '', '_']
     case 'whos-closer':
       return ['42', '🎯']
     case 'would-you-rather':
