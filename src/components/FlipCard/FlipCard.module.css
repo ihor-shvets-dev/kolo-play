@@ -40,6 +40,9 @@
   border-radius: var(--radius-card);
   text-align: center;
   backface-visibility: hidden;
+  /* Safari can show moving text through the back of a face, so each one also hides itself
+     when the card is edge-on, 0.18s into the turn. */
+  transition: visibility 0s 0.18s;
   box-shadow: var(--shadow-card);
 }
 
@@ -72,6 +75,11 @@
   transform: rotateY(180deg);
   background: var(--card-front);
   color: var(--on-card-front);
+}
+
+.open .back,
+.card:not(.open) .front {
+  visibility: hidden;
 }
 
 @media (min-width: 64rem) {
