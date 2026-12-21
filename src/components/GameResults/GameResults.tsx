@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionBar } from '../ActionBar/ActionBar'
+import { sounds } from '../../feedback/sounds'
 import { outcome, standings, winners, type Scored } from '../../players/scoring'
 import styles from './GameResults.module.css'
 
 const MEDALS = ['🥇', '🥈', '🥉']
+const FANFARE_DELAY_MS = 350
 const ICONS = { win: '🏆', draw: '🤝', noPoints: '🏁' } as const
 
 export interface ResultPlayer extends Scored {
@@ -31,6 +33,14 @@ export function GameResults({ players, note, detail, actions }: GameResultsProps
   const top = winners(players)
   const topScore = players[top[0] ?? 0]?.score ?? 0
   const names = top.map((index) => players[index]?.name).join(t('results.and'))
+
+  // A short pause lets the last point's "ding" finish before the fanfare.
+  const celebrate = result !== 'noPoints'
+  useEffect(() => {
+    if (!celebrate) return
+    const timer = setTimeout(sounds.win, FANFARE_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [celebrate])
 
   return (
     <div className={styles.results}>

@@ -21,28 +21,56 @@ export function unlockAudio(): void {
   }
 }
 
+export interface Tone {
+  frequency: number
+  /** How long the note rings, in seconds. */
+  seconds?: number
+  volume?: number
+  type?: OscillatorType
+  /** Delay before the note starts, in seconds, so a melody is timed by the audio clock. */
+  at?: number
+  /** Where the pitch slides to by the end of the note, for swishes and pops. */
+  slideTo?: number
+}
+
+/** Plays one note that fades out, like a struck bell. */
+export function tone({
+  frequency,
+  seconds = 0.08,
+  volume = 0.07,
+  type = 'sine',
+  at = 0,
+  slideTo,
+}: Tone): void {
+  if (!context || !getSettings().sound) return
+  try {
+    const oscillator = context.createOscillator()
+    const gain = context.createGain()
+    const start = context.currentTime + at
+    const end = start + seconds
+    oscillator.type = type
+    oscillator.frequency.setValueAtTime(frequency, start)
+    if (slideTo) oscillator.frequency.exponentialRampToValueAtTime(slideTo, end)
+    // A few milliseconds of fade-in keeps the note from clicking.
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.005)
+    gain.gain.exponentialRampToValueAtTime(0.0001, end)
+    oscillator.connect(gain)
+    gain.connect(context.destination)
+    oscillator.start(start)
+    oscillator.stop(end + 0.02)
+  } catch {
+    // No sound is fine.
+  }
+}
+
 export function beep(
   frequency: number,
   seconds = 0.08,
   volume = 0.07,
   type: OscillatorType = 'sine',
 ): void {
-  if (!context || !getSettings().sound) return
-  try {
-    const oscillator = context.createOscillator()
-    const gain = context.createGain()
-    const now = context.currentTime
-    oscillator.type = type
-    oscillator.frequency.value = frequency
-    gain.gain.setValueAtTime(volume, now)
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds)
-    oscillator.connect(gain)
-    gain.connect(context.destination)
-    oscillator.start(now)
-    oscillator.stop(now + seconds + 0.02)
-  } catch {
-    // No sound is fine.
-  }
+  tone({ frequency, seconds, volume, type })
 }
 
 export function prefersReducedMotion(): boolean {

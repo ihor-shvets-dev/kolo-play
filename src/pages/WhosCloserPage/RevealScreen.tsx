@@ -3,6 +3,7 @@ import { ActionBar } from '../../components/ActionBar/ActionBar'
 import { Button } from '../../components/Button/Button'
 import { RoundResults, type RoundResult } from '../../components/RoundResults/RoundResults'
 import { useTranslation } from 'react-i18next'
+import { sounds } from '../../feedback/sounds'
 import { formatNumber } from '../../games/whos-closer/numberInput'
 import { layoutRuler } from '../../games/whos-closer/ruler'
 import {
@@ -35,6 +36,8 @@ export function RevealScreen({
   const winners = leaders(game)
     .map((index) => game.players[index]?.name)
     .join(', ')
+  // Points were just handed out.
+  useEffect(() => sounds.point(), [])
 
   return (
     <section className={styles.screen}>
