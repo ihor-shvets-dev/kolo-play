@@ -9,20 +9,22 @@ export function WordBoard({ round, alphabet }: { round: Round; alphabet: Alphabe
   const misses = round.wrong.length
   return (
     <section className={styles.board} aria-label={t('guessTheWord.board')}>
-      <Word round={round} alphabet={alphabet} />
-      <div className={styles.misses}>
-        <span className={styles.muted}>{t('guessTheWord.wrongLetters')}</span>
-        {misses === 0 ? (
-          <span className={styles.empty}>{t('guessTheWord.noMisses')}</span>
-        ) : (
-          <span className={styles.missList}>
-            {round.wrong.map((letter) => (
-              <span key={letter} className={styles.missLetter}>
-                {letter}
-              </span>
-            ))}
-          </span>
-        )}
+      <div className={styles.boardFill}>
+        <Word round={round} alphabet={alphabet} />
+        <div className={styles.misses}>
+          <span className={styles.muted}>{t('guessTheWord.wrongLetters')}</span>
+          {misses === 0 ? (
+            <span className={styles.empty}>{t('guessTheWord.noMisses')}</span>
+          ) : (
+            <span className={styles.missList}>
+              {round.wrong.map((letter) => (
+                <span key={letter} className={styles.missLetter}>
+                  {letter}
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
       </div>
     </section>
   )

@@ -19,12 +19,20 @@ test('guess the word: the host hides a word, a player guesses it and wins', asyn
   await page.getByRole('button', { name: 'Б', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Б', exact: true })).toBeDisabled()
 
+  const board = page.getByRole('region', { name: 'Загадане слово' })
+  const boardBefore = await board.boundingBox()
+
   // Letters can also be typed on a keyboard, even on an English layout: F is where А sits.
   await page.getByRole('button', { name: 'М', exact: true }).click()
   await page.keyboard.press('f')
 
   await expect(page.getByRole('heading', { name: 'Вгадали!' })).toBeVisible()
   await expect(page.getByText('Слово «МАМА». Помилок по дорозі: 1.')).toBeVisible()
+  // The result takes the keyboard's place: the word stays where it was, the same size.
+  expect(await board.boundingBox()).toEqual(boardBefore)
+  // The word is big enough to read from across the table.
+  const letter = await board.getByText('М', { exact: true }).first().boundingBox()
+  expect(letter?.width).toBeGreaterThan(30)
 
   // Петро named it: he gets the point and the next word comes from a category.
   await page.getByRole('button', { name: 'Хто вгадав?' }).click()

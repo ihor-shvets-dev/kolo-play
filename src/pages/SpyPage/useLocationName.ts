@@ -7,5 +7,5 @@ import { ukLocations } from '../../games/spy/locations/uk'
 export function useLocationName() {
   const { i18n } = useTranslation()
   const names = i18n.language === 'en' ? enLocations : ukLocations
-  return { name: (id: LocationId) => names[id], locale: i18n.language }
+  return { name: (id: LocationId) => names[id] }
 }

@@ -86,11 +86,11 @@ function PortraitScreen({ game, round, onHost, onAward }: GameScreenProps) {
 
       <WordBoard round={round} alphabet={alphabet} />
 
-      {round.over ? (
-        <Result round={round} />
-      ) : (
+      {/* The result covers the keyboard, which keeps its space, so the word never moves. */}
+      <div className={styles.keysArea} data-solved={round.over || undefined}>
         <LetterKeys round={round} alphabet={alphabet} onGuess={game.guess} />
-      )}
+        {round.over && <Result round={round} />}
+      </div>
 
       <div className={styles.actions}>
         <Button variant="secondary" onClick={game.nextWord}>
