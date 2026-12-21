@@ -40,7 +40,9 @@
   font-size: var(--text-sm);
 }
 
-.panel {
+.panel,
+.players,
+.listBlock {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -70,4 +72,25 @@
   --button-bg: var(--color-danger-fill);
   --button-fg: var(--color-on-feedback);
   --button-shadow: none;
+}
+
+/* Desktop: how many players on the left, their names on the right. */
+@media (min-width: 64rem) {
+  .players {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: var(--space-4) var(--space-8);
+  }
+
+  /* The quick picks take two even rows, not one row and a leftover. */
+  .countBlock [aria-pressed] {
+    min-width: 17%;
+  }
+
+  .listBlock {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
 }

@@ -54,7 +54,7 @@
   }
 }
 
-@media (min-width: 64rem) and (max-height: 52rem) {
+@media (min-width: 64rem) and (max-height: 54rem) {
   .sizeIntro {
     font-size: 2rem;
     margin-block: 0;

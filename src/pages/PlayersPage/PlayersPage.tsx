@@ -36,6 +36,7 @@ export function PlayersPage() {
 
   return (
     <ScreenLayout
+      width="wide"
       header={<StepHeader title={t('roster.title')} onBack={leave} />}
       footer={<Button onClick={leave}>{t('roster.done')}</Button>}
     >
@@ -65,11 +66,15 @@ export function PlayersPage() {
         aria-labelledby={`roster-tab-${tab}`}
       >
         {tab === 'players' ? (
-          <>
-            <PlayerCount roster={roster} />
-            <PlayerList minPlayers={2} maxPlayers={MAX_PLAYERS} lead={t('roster.playersLead')} />
+          <div className={styles.players}>
+            <div className={styles.countBlock}>
+              <PlayerCount roster={roster} />
+            </div>
+            <div className={styles.listBlock}>
+              <PlayerList minPlayers={2} maxPlayers={MAX_PLAYERS} lead={t('roster.playersLead')} />
+            </div>
             <StartOver />
-          </>
+          </div>
         ) : (
           <TeamsEditor roster={roster} />
         )}

@@ -129,7 +129,7 @@
  * A laptop browser window is short (a MacBook Air leaves ~760–800px under Chrome's bars):
  * tighter spacing keeps both rows of cards on one screen without a scroll.
  */
-@media (min-width: 64rem) and (max-height: 52rem) {
+@media (min-width: 64rem) and (max-height: 54rem) {
   .page {
     gap: var(--space-6);
     padding-top: 0;

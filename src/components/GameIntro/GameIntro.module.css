@@ -45,7 +45,7 @@
 }
 
 /* A short laptop window: a smaller headline keeps the intro and its button on one screen. */
-@media (min-width: 64rem) and (max-height: 52rem) {
+@media (min-width: 64rem) and (max-height: 54rem) {
   .intro {
     gap: var(--space-3);
   }
