@@ -2,7 +2,7 @@ import { beep, vibrate } from '../../feedback/feedback'
 
 /**
  * Who Am I's beeps and haptic taps (the settings dialog can mute either), and
- * keeping the screen on in landscape while the word is on show. All best
+ * keeping the screen on while the word is on show. All best
  * effort: browsers without these features (and tests) simply skip them.
  */
 export const sounds = {
@@ -26,35 +26,16 @@ export const sounds = {
 
 let wakeLock: WakeLockSentinel | null = null
 
-/**
- * The word is shown to the other players for a whole round, so keep the
- * screen on and, where the browser allows it, go full screen in landscape.
- */
+/** The word is shown to the other players for a whole round, so keep the screen on. */
 export async function enterStage(): Promise<void> {
   try {
     wakeLock = (await globalThis.navigator?.wakeLock?.request('screen')) ?? null
   } catch {
     wakeLock = null
   }
-  try {
-    if (document.fullscreenEnabled && !document.fullscreenElement) {
-      await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-    }
-    const orientation = globalThis.screen?.orientation as
-      (ScreenOrientation & { lock?: (orientation: string) => Promise<void> }) | undefined
-    await orientation?.lock?.('landscape')
-  } catch {
-    // Full screen is a nice extra, not a requirement.
-  }
 }
 
 export function leaveStage(): void {
   void wakeLock?.release().catch(() => undefined)
   wakeLock = null
-  try {
-    globalThis.screen?.orientation?.unlock?.()
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
-  } catch {
-    // Nothing to undo.
-  }
 }

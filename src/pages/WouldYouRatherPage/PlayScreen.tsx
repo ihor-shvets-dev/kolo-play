@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog'
-import { Icon } from '../../components/Icon/Icon'
+import { ActionBar } from '../../components/ActionBar/ActionBar'
+import { Button } from '../../components/Button/Button'
+import { GameTopBar } from '../../components/GameTopBar/GameTopBar'
 import { vibrate } from '../../feedback/feedback'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import {
-  back,
   currentQuestion,
   finish,
   pick,
@@ -36,21 +36,18 @@ const isWide = () => globalThis.matchMedia?.('(min-width: 64rem)').matches ?? fa
 interface PlayScreenProps {
   game: Game
   onChange: (game: Game) => void
-  onExit: () => void
 }
 
 /**
  * One question at a time, each on a card from a stack, and every player answers it in
  * turn: the card holds the two options as two big buttons. The picked one grows and
  * glows; after the last player's pick the card flies off towards it and the next card
- * rises from the stack. Leaving midway asks first, as the answers would be lost.
- * Keys: ↑/← or 1 for the first option, ↓/→ or 2 for the second, Space to skip,
- * Backspace to go back, Esc to leave.
+ * rises from the stack. The flag ends the game and shows who answered alike.
+ * Keys: ↑/← or 1 for the first option, ↓/→ or 2 for the second, Space to skip.
  */
-export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
+export function PlayScreen({ game, onChange }: PlayScreenProps) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<Side | null>(null)
-  const [leaving, setLeaving] = useState(false)
   const question = currentQuestion(game)
   const player = turnPlayer(game)
   const wide = isWide()
@@ -74,9 +71,7 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
     setPicked(side)
   }
   const onSkip = () => picked === null && onChange(skip(game))
-  const onBack = () => picked === null && onChange(back(game))
   const onFinish = () => picked === null && onChange(finish(game))
-  const first = game.index === 0 && game.picks.length === 0
   const turn = `${game.index}-${game.picks.length}`
   /** The last player on this card: their pick throws it off the table. */
   const lastPick = game.picks.length === game.players.length - 1
@@ -87,47 +82,26 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
     if (['ArrowUp', 'ArrowLeft', '1'].includes(event.key)) choose('a')
     else if (['ArrowDown', 'ArrowRight', '2'].includes(event.key)) choose('b')
     else if (event.key === ' ') onSkip()
-    else if (event.key === 'Backspace') onBack()
-    else if (event.key === 'Escape') setLeaving(true)
     else return false
-  }, !leaving)
+  })
 
   if (!question) return null
   const state = picked === 'a' ? styles.pickedA : picked === 'b' ? styles.pickedB : ''
 
   return (
     <section className={`${styles.play} ${state} ${lastPick ? styles.lastPick : ''}`}>
-      <span className={`${styles.glow} ${styles.glowA}`} aria-hidden="true" />
-      <span className={`${styles.glow} ${styles.glowB}`} aria-hidden="true" />
-      <div className={styles.track} aria-hidden="true">
-        <span style={{ width: `${(game.index / game.deck.length) * 100}%` }} />
-      </div>
-
-      <div className={`${styles.bar} ${styles.barTop}`}>
-        <button
-          type="button"
-          className={styles.pill}
-          aria-label={t('wouldYouRather.play.exit')}
-          onClick={() => setLeaving(true)}
-        >
-          <Icon name="close" size={20} />
-        </button>
-        <h1 className={styles.meta}>
-          <span className={styles.category}>
-            {t(`wouldYouRather.categories.${question.category}`)}
-          </span>
+      <GameTopBar
+        title={
           <span key={turn} className={styles.turn} style={{ color: playerColor(player) }}>
             {game.players[player]}
           </span>
-        </h1>
-        <button
-          type="button"
-          className={styles.pill}
-          aria-label={t('wouldYouRather.play.finish')}
-          onClick={onFinish}
-        >
-          <Icon name="flag" size={20} />
-        </button>
+        }
+        subtitle={t(`wouldYouRather.categories.${question.category}`)}
+        endLabel={t('wouldYouRather.play.finish')}
+        onEnd={onFinish}
+      />
+      <div className={styles.track} aria-hidden="true">
+        <span style={{ width: `${(game.index / game.deck.length) * 100}%` }} />
       </div>
 
       <div className={styles.deck}>
@@ -156,34 +130,17 @@ export function PlayScreen({ game, onChange, onExit }: PlayScreenProps) {
         </div>
       </div>
 
-      <div className={`${styles.bar} ${styles.barBottom}`}>
-        <button type="button" className={styles.pill} disabled={first} onClick={onBack}>
-          <Icon name="undo" size={18} />
-          {t('wouldYouRather.play.back')}
-        </button>
-        <button type="button" className={styles.pill} onClick={onSkip}>
+      <ActionBar>
+        <Button variant="secondary" onClick={onSkip}>
           {t('wouldYouRather.play.skip')}
-          <Icon name="skip" size={18} />
-        </button>
-      </div>
-
-      {leaving && (
-        <ConfirmDialog
-          title={t('wouldYouRather.exitConfirm.title')}
-          text={t('wouldYouRather.exitConfirm.text')}
-          cancelLabel={t('wouldYouRather.exitConfirm.cancel')}
-          confirmLabel={t('wouldYouRather.exitConfirm.confirm')}
-          onCancel={() => setLeaving(false)}
-          onConfirm={onExit}
-        />
-      )}
+        </Button>
+      </ActionBar>
 
       <KeyboardHints
         hints={[
           { keys: [wide ? '←' : '↑', '1'], label: t('keyboard.actions.first') },
           { keys: [wide ? '→' : '↓', '2'], label: t('keyboard.actions.second') },
           { keys: [t('keyboard.keys.space')], label: t('keyboard.actions.skip') },
-          { keys: [t('keyboard.keys.backspace')], label: t('keyboard.actions.back') },
         ]}
       />
     </section>

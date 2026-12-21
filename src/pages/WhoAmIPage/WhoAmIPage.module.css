@@ -1,7 +1,7 @@
 /*
  * Ported from the original «Хто я?» prototype: a violet card for the timed
- * mode, sunny yellow for yes or no, and a full-screen stage the other players
- * read from across the table. Colours come from the who-am-i theme in
+ * mode, sunny yellow for yes or no, and a stage with a big word the other
+ * players read from across the table. Colours come from the who-am-i theme in
  * styles/game-themes.css.
  */
 
@@ -191,31 +191,21 @@
 
 /* Stage: full screen, read by the other players */
 
+/* The stage stays inside the app, under its header, like every other game screen. */
 .stage {
-  position: fixed;
-  z-index: 20;
-  inset: 0;
+  flex: 1;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
-  overflow: hidden;
-  background:
-    radial-gradient(120% 80% at 50% 0%, var(--glow-ambient), transparent 70%), var(--color-bg);
+  min-height: 0;
   user-select: none;
   touch-action: manipulation;
-}
-
-.stageYesNo {
-  background:
-    radial-gradient(120% 80% at 50% 0%, var(--glow-ambient-top), transparent 70%), var(--color-bg);
 }
 
 .hud {
   display: grid;
   grid-template-columns: 3.5rem 1fr 3.5rem;
   align-items: center;
-  padding: var(--space-3) var(--space-3) 0;
+  padding-top: var(--space-4);
 }
 
 .quit {

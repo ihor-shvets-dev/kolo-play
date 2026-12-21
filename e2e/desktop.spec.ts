@@ -131,6 +131,8 @@ test.describe('desktop', () => {
     await page.getByRole('button', { name: 'Далі' }).click()
     await page.getByRole('button', { name: 'Почати' }).click()
 
+    // Measure once the new card has risen from the stack.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
     const [first, second] = await page.locator('button[class*="half"]').all()
     if (!first || !second) throw new Error('Expected two options')
     const a = await box(first)

@@ -84,17 +84,15 @@ describe('WouldYouRatherPage', () => {
     await user.click(screen.getByRole('button', { name: 'Почати' }))
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Оля')
-    expect(screen.getByRole('button', { name: 'Назад' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Назад' })).not.toBeInTheDocument()
     const question = halves().first.textContent
     await user.click(halves().first)
     settle()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Петро')
     expect(halves().first.textContent).toBe(question)
-    await user.click(screen.getByRole('button', { name: 'Назад' }))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Оля')
 
     // Оля and Петро always agree, Іра always disagrees with them.
-    for (let pick = 0; pick < 30; pick++) {
+    for (let pick = 1; pick < 30; pick++) {
       await user.click(turn() === 'Іра' ? halves().second : halves().first)
       settle()
     }
@@ -113,7 +111,7 @@ describe('WouldYouRatherPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Хто грає?' })).toBeInTheDocument()
   })
 
-  it('answers with the keyboard, finishes early and leaves with Escape after asking', async () => {
+  it('answers with the keyboard and finishes early with the flag', async () => {
     const { user } = setUp()
     await toStart(user)
     await user.click(screen.getByRole('button', { name: 'Почати' }))
@@ -129,14 +127,10 @@ describe('WouldYouRatherPage', () => {
     const question = halves().first.textContent
     await user.keyboard(' ')
     expect(halves().first.textContent).not.toBe(question)
-    // Leaving loses the answers, so it asks first.
-    await user.keyboard('{Escape}')
-    const dialog = screen.getByRole('alertdialog', { name: 'Вийти з гри?' })
-    await user.click(within(dialog).getByRole('button', { name: 'Вийти' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Налаштування гри' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Завершити' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Хто з ким схожий' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Далі' }))
-    await user.click(screen.getByRole('button', { name: 'Почати' }))
+    await user.click(screen.getByRole('button', { name: 'Грати ще раз' }))
     await user.click(screen.getByRole('button', { name: 'Завершити' }))
     expect(screen.getByText('Цього разу ніхто не відповів на жодне питання.')).toBeInTheDocument()
   })

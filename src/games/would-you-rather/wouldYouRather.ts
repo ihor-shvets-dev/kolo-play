@@ -152,15 +152,11 @@ export function turnPlayer(game: Game): number {
   return orderOf(game, game.index)[game.picks.length] ?? 0
 }
 
-/** Turns picks in turn order into sides by player index, and back. */
+/** Turns picks in turn order into sides by player index. */
 function bySeat(picks: readonly Side[], order: readonly number[]): Side[] {
   const sides: Side[] = []
   picks.forEach((side, turn) => (sides[order[turn] ?? turn] = side))
   return sides
-}
-
-function byTurn(sides: readonly Side[], order: readonly number[]): Side[] {
-  return order.map((seat) => sides[seat] ?? 'a')
 }
 
 /** The current player picks a side. After the last player, the next question comes up. */
@@ -176,20 +172,6 @@ export function pick(game: Game, side: Side): Game {
 export function skip(game: Game): Game {
   if (isOver(game)) return game
   return { ...game, index: game.index + 1, answers: [...game.answers, null], picks: [] }
-}
-
-/** Takes back the last pick, going back to the previous question if needed. */
-export function back(game: Game): Game {
-  if (game.picks.length > 0) return { ...game, picks: game.picks.slice(0, -1) }
-  if (game.index === 0) return game
-  const index = game.index - 1
-  const previous = game.answers[index]
-  return {
-    ...game,
-    index,
-    answers: game.answers.slice(0, index),
-    picks: previous ? byTurn(previous, orderOf(game, index)).slice(0, -1) : [],
-  }
 }
 
 /** Ends the game now. A question that is only partly answered is dropped. */

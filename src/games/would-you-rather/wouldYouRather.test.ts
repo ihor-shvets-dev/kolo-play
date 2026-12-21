@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { QUESTIONS } from './questions'
 import {
-  back,
   CATEGORIES,
   answeredCount,
   currentQuestion,
@@ -90,19 +89,6 @@ describe('would you rather rules', () => {
     expect(currentQuestion(game)).toBeNull()
   })
 
-  it('takes picks back one at a time, across questions', () => {
-    const start = startGame(bank, ['food'], THREE, 10, false, steady)
-    if (!start) throw new Error('no game')
-    expect(back(start)).toBe(start)
-    const done = pick(pick(pick(start, 'a'), 'b'), 'b')
-    const undone = back(done)
-    expect(undone).toMatchObject({ index: 0, answers: [], picks: ['a', 'b'] })
-    expect(turnPlayer(undone)).toBe(2)
-    expect(back(pick(done, 'a'))).toEqual(done)
-    const skipped = skip(start)
-    expect(back(skipped)).toMatchObject({ index: 0, answers: [], picks: [] })
-  })
-
   it('can shuffle who picks first on every question', () => {
     const shuffled = startGame(bank, ['food', 'travel'], THREE, 10, true, () => 0)
     if (!shuffled) throw new Error('no game')
@@ -116,7 +102,6 @@ describe('would you rather rules', () => {
     const done = pick(pick(pick(shuffled, 'a'), 'b'), 'b')
     // Sides are stored by player, whatever order they picked in.
     expect(done.answers).toEqual([['b', 'a', 'b']])
-    expect(back(done)).toMatchObject({ index: 0, picks: ['a', 'b'] })
   })
 
   it('finishes early and drops a half-answered question', () => {
