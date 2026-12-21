@@ -35,9 +35,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     return () => element.removeEventListener('click', closeOnBackdrop)
   }, [])
 
-  const toggles: (keyof Settings)[] = canVibrate
-    ? ['sound', 'vibration', 'keepScreenOn']
-    : ['sound', 'keepScreenOn']
+  const toggles: (keyof Settings)[] = canVibrate ? ['sound', 'vibration'] : ['sound']
 
   return (
     <dialog

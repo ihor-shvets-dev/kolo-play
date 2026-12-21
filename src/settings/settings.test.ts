@@ -14,13 +14,13 @@ function memoryStorage(initial: string | null = null) {
 describe('settings storage', () => {
   it('starts with sound, vibration and screen-on all enabled', () => {
     expect(loadSettings(memoryStorage())).toEqual(DEFAULT_SETTINGS)
-    expect(DEFAULT_SETTINGS).toEqual({ sound: true, vibration: true, keepScreenOn: true })
+    expect(DEFAULT_SETTINGS).toEqual({ sound: true, vibration: true })
   })
 
   it('round-trips a saved choice', () => {
     const storage = memoryStorage()
-    saveSettings({ sound: false, vibration: true, keepScreenOn: false }, storage)
-    expect(loadSettings(storage)).toEqual({ sound: false, vibration: true, keepScreenOn: false })
+    saveSettings({ sound: false, vibration: true }, storage)
+    expect(loadSettings(storage)).toEqual({ sound: false, vibration: true })
   })
 
   it('keeps valid fields and defaults the rest', () => {

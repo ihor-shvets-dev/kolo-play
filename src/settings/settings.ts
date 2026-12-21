@@ -7,14 +7,11 @@ export interface Settings {
   sound: boolean
   /** Haptic taps on phones that support them. */
   vibration: boolean
-  /** Stop the screen from dimming while a game is open. */
-  keepScreenOn: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   vibration: true,
-  keepScreenOn: true,
 }
 
 export const SETTINGS_KEY = 'razom.settings'

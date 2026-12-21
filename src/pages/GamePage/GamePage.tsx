@@ -8,7 +8,6 @@ import placeholder from '../placeholder.module.css'
 import styles from './GamePage.module.css'
 import { GAME_SCREENS } from './gameScreens'
 import { useGameTheme } from './useGameTheme'
-import { useSettings } from '../../settings/useSettings'
 import { useWakeLock } from '../../hooks/useWakeLock'
 
 /** Shows a game's screen, or a coming-soon placeholder until it is playable. */
@@ -16,7 +15,8 @@ export function GamePage() {
   const { gameId } = useParams()
   const game = findGame(gameId)
   useGameTheme(game?.id)
-  useWakeLock(useSettings().keepScreenOn && game?.status === 'available')
+  // Phones lie on the table mid-round, so a playable game never lets the screen dim.
+  useWakeLock(game?.status === 'available')
 
   if (!game) return <NotFoundPage />
 
