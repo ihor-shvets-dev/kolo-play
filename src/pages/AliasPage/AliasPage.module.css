@@ -143,12 +143,6 @@
   text-decoration: none;
 }
 
-.explainer {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-lg);
-  font-weight: 800;
-}
-
 .teamRow:focus-within {
   border-color: var(--color-accent);
 }
@@ -273,6 +267,7 @@
 }
 
 .playTop {
+  --clock-size: 2.1rem;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -280,8 +275,10 @@
 
 .timer {
   flex: 1;
-  font-size: 2.1rem;
+  height: calc(var(--clock-size) * 1.4);
+  font-size: var(--clock-size);
   font-weight: 900;
+  line-height: calc(var(--clock-size) * 1.4);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   text-align: center;
@@ -291,9 +288,11 @@
   color: var(--alias-no);
 }
 
+/* One line in the clock's own height, so the card under it never moves. */
 .timer.timerLast {
   color: var(--color-accent);
-  font-size: var(--text-xl);
+  font-size: clamp(1rem, 5.2vw, var(--text-xl));
+  white-space: nowrap;
 }
 
 .tally {
@@ -434,8 +433,9 @@
 
 .card,
 .deck {
-  /* A playing card as big as fits between the two zones. --room is the play area's height. */
-  --card-h: min(24rem, calc(var(--room, 24rem) - 2 * var(--zone) - 2rem));
+  /* A playing card as big as fits between the two zones. --room is the play area's height;
+     4rem leaves a gap above and below, with the deck's edges in the lower one. */
+  --card-h: min(24rem, calc(var(--room, 24rem) - 2 * var(--zone) - 4rem));
   position: absolute;
   top: 50%;
   left: 50%;
@@ -458,25 +458,30 @@
   position: absolute;
   inset: 0;
   border-radius: 1.75rem;
-  background: var(--alias-puck);
-  box-shadow: var(--shadow-card);
   transform-origin: 50% 100%;
 }
 
+/* Solid shades of the top card, never see-through: they show whole while it flies off. */
 .deck::before {
   translate: 0 calc(var(--space-3) * 2);
   scale: 0.86;
-  opacity: 0.35;
+  background: color-mix(in srgb, var(--alias-puck) 60%, var(--color-bg));
 }
 
 .deck::after {
   translate: 0 var(--space-3);
   scale: 0.93;
-  opacity: 0.6;
+  background: color-mix(in srgb, var(--alias-puck) 82%, var(--color-bg));
 }
 
 .grabbing {
   cursor: grabbing;
+}
+
+/* A moving card passes over the zones, not under their tint. */
+.grabbing,
+.leaving {
+  z-index: 3;
 }
 
 .leaving {
@@ -494,9 +499,6 @@
   border-radius: 1.75rem;
   background: var(--alias-puck);
   color: var(--on-alias-puck);
-  box-shadow:
-    var(--shadow-card),
-    inset 0 -6px 0 rgb(0 0 0 / 0.1);
   transform-origin: 50% 100%;
   transition: background var(--duration-fast);
   animation: dealt 0.3s ease-out;
@@ -526,33 +528,13 @@
   from {
     translate: 0 var(--space-3);
     scale: 0.93;
-    filter: brightness(0.75);
+    background: color-mix(in srgb, var(--alias-puck) 82%, var(--color-bg));
   }
 }
 
 .word {
-  max-width: 80%;
-  font-weight: 900;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.wordXl {
-  font-size: 2.6rem;
-}
-
-.wordLg {
-  font-size: 2rem;
-}
-
-.wordMd {
-  font-size: 1.6rem;
-}
-
-.wordSm {
-  font-size: 1.25rem;
+  --word-max: 2.75rem;
+  width: 88%;
 }
 
 .overlay {
@@ -821,8 +803,12 @@
     padding-block: var(--space-4) var(--space-6);
   }
 
-  .timer {
-    font-size: 3.5rem;
+  .playTop {
+    --clock-size: 3.5rem;
+  }
+
+  .timer.timerLast {
+    font-size: var(--text-2xl);
   }
 
   .tally {
@@ -841,22 +827,10 @@
 
   .card,
   .deck {
-    --card-h: min(28rem, calc(var(--room, 24rem) - 2 * var(--zone) - 2.5rem));
+    --card-h: min(28rem, calc(var(--room, 24rem) - 2 * var(--zone) - 4.5rem));
   }
 
-  .wordXl {
-    font-size: 3.25rem;
-  }
-
-  .wordLg {
-    font-size: 2.6rem;
-  }
-
-  .wordMd {
-    font-size: 2.1rem;
-  }
-
-  .wordSm {
-    font-size: 1.7rem;
+  .word {
+    --word-max: 3.25rem;
   }
 }

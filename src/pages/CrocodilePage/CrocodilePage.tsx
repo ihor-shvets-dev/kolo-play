@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button/Button'
+import { CardWord } from '../../components/CardWord/CardWord'
 import { FormError } from '../../components/FormError/FormError'
 import { GameArt } from '../../components/GameArt/GameArt'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
@@ -24,14 +25,6 @@ import { CROCODILE_TEAMS } from '../../games/alias/teamGame'
 import { useAlias } from '../AliasPage/useAlias'
 import styles from './CrocodilePage.module.css'
 import { useCrocodile, type Crocodile } from './useCrocodile'
-
-/** Long words get a smaller font so they always fit on the card. */
-function wordSize(word: string): string {
-  if (word.length <= 6) return styles.wordXl
-  if (word.length <= 10) return styles.wordLg
-  if (word.length <= 18) return styles.wordMd
-  return styles.wordSm
-}
 
 type SetupStep = 'intro' | 'players' | 'settings'
 
@@ -208,16 +201,17 @@ function ResultsScreen({
 function PlayScreen({ game }: { game: Crocodile }) {
   const { t } = useTranslation()
   const [picking, setPicking] = useState(false)
-  const { current, players, actor } = game.state
+  const { current, open, players, actor } = game.state
   const { level } = game
-  const isOpen = current !== null
+  /** A word is in play, even while its card lies face down. */
+  const hasWord = current !== null
   const actorName = players[actor]?.name ?? ''
 
-  // Laptops: Space opens the card, ↑ and ↓ answer, like the buttons under it.
+  // Laptops: Space turns the card over, ↑ and ↓ answer, like the buttons under it.
   useKeyboard((event) => {
-    if (event.key === ' ' && !isOpen) game.reveal()
-    else if (event.key === 'ArrowUp' && isOpen) setPicking(true)
-    else if (event.key === 'ArrowDown' && isOpen) game.skip()
+    if (event.key === ' ') game.flip()
+    else if (event.key === 'ArrowUp' && hasWord) setPicking(true)
+    else if (event.key === 'ArrowDown' && hasWord) game.skip()
     else return false
   }, !picking)
 
@@ -235,20 +229,22 @@ function PlayScreen({ game }: { game: Crocodile }) {
 
       <button
         type="button"
-        className={isOpen ? `${styles.card} ${styles.open}` : styles.card}
+        className={open ? `${styles.card} ${styles.open}` : styles.card}
         aria-label={
-          isOpen
+          open && current !== null
             ? t('crocodile.card.wordLabel', { word: current })
-            : t('crocodile.card.closedLabel')
+            : `${t('crocodile.card.closedLabel')}. ${t(hasWord ? 'crocodile.card.hiddenHint' : 'crocodile.card.hint')}. ${t('crocodile.card.note')}`
         }
         aria-live="polite"
-        onClick={game.reveal}
+        onClick={game.flip}
       >
         <span className={styles.flipper} aria-hidden="true">
           <span className={`${styles.face} ${styles.back}`}>
             <span className={styles.frame}>
               <span className={styles.croc}>🐊</span>
-              <span className={styles.hint}>{t('crocodile.card.hint')}</span>
+              <span className={styles.hint}>
+                {t(hasWord ? 'crocodile.card.hiddenHint' : 'crocodile.card.hint')}
+              </span>
               <span className={styles.note}>{t('crocodile.card.note')}</span>
             </span>
           </span>
@@ -256,36 +252,41 @@ function PlayScreen({ game }: { game: Crocodile }) {
             {level && <span className={styles.levelName}>{t(`crocodile.levelName.${level}`)}</span>}
             {current !== null && (
               // A new key restarts the pop animation each time the word changes.
-              <span key={current} className={`${styles.word} ${wordSize(current)}`}>
-                {current}
+              <span key={current} className={styles.word}>
+                <CardWord word={current} />
               </span>
             )}
+            <span className={styles.hideHint}>{t('crocodile.card.hideHint')}</span>
           </span>
         </span>
       </button>
 
       <div className={styles.actions}>
-        {isOpen && (
+        {hasWord && (
           <>
-            <button type="button" className={styles.guessed} onClick={() => setPicking(true)}>
-              {t('crocodile.guessed')}
-            </button>
             <button type="button" className={styles.skip} onClick={game.skip}>
               {t('crocodile.skip')}
+            </button>
+            <button type="button" className={styles.guessed} onClick={() => setPicking(true)}>
+              {t('crocodile.guessed')}
             </button>
           </>
         )}
       </div>
 
       <KeyboardHints
-        hints={
-          isOpen
+        hints={[
+          {
+            keys: [t('keyboard.keys.space')],
+            label: t(open ? 'keyboard.actions.closeCard' : 'keyboard.actions.openCard'),
+          },
+          ...(hasWord
             ? [
                 { keys: ['↑'], label: t('keyboard.actions.guessed') },
                 { keys: ['↓'], label: t('keyboard.actions.skip') },
               ]
-            : [{ keys: [t('keyboard.keys.space')], label: t('keyboard.actions.openCard') }]
-        }
+            : []),
+        ]}
       />
 
       {picking && (

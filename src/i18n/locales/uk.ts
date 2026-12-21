@@ -169,8 +169,9 @@ export const uk: Translation = {
     card: {
       hint: 'Торкніться екрана, щоб побачити слово',
       note: 'Дивиться тільки той, хто показує',
-      closedLabel:
-        'Закрита картка. Торкніться екрана, щоб побачити слово. Дивиться тільки той, хто показує',
+      hiddenHint: 'Слово сховано. Торкніться, щоб побачити його знову',
+      hideHint: 'Торкніться, щоб сховати слово',
+      closedLabel: 'Закрита картка',
       wordLabel: 'Слово: {{word}}',
     },
     teams: {
@@ -394,7 +395,6 @@ export const uk: Translation = {
     ready: {
       round: 'Раунд {{round}}',
       explaining: 'Пояснює команда',
-      explainer: 'Пояснює: {{name}}',
       summary: 'Раунд {{seconds}} секунд · Слова: {{difficulty}} · Гра до {{target}}',
       tie: 'Нічия з рахунком {{points}}, тож граємо ще одне коло.',
       explainingTag: 'пояснює',

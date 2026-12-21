@@ -283,12 +283,3 @@ export function ranking(game: Game): number[] {
     .map((_, index) => index)
     .sort((a, b) => (game.teams[b]?.score ?? 0) - (game.teams[a]?.score ?? 0))
 }
-
-/**
- * Who explains for the team on turn: each team plays once a circle, so its
- * players take turns circle by circle. Null when the team has no names.
- */
-export function explainer(game: Game): string | null {
-  const members = game.teams[game.turn]?.members ?? []
-  return members[(game.round - 1) % members.length] ?? null
-}

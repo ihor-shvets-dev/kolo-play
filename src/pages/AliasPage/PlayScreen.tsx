@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CardWord } from '../../components/CardWord/CardWord'
 import { Icon } from '../../components/Icon/Icon'
 import type { Game, Round } from '../../games/alias/alias'
 import { useKeyboard } from '../../hooks/useKeyboard'
@@ -28,14 +29,6 @@ interface Drag {
   lastTime: number
   /** Pixels per millisecond, so a quick flick counts even if it is short. */
   velocity: number
-}
-
-/** Long words get a smaller font so they always fit on the card. */
-function wordSize(word: string): string {
-  if (word.length <= 7) return styles.wordXl
-  if (word.length <= 11) return styles.wordLg
-  if (word.length <= 16) return styles.wordMd
-  return styles.wordSm
 }
 
 function formatTime(ms: number): string {
@@ -253,8 +246,8 @@ export function PlayScreen({ game, round, alias }: { game: Game; round: Round; a
             className={`${styles.face} ${up >= 1 ? styles.faceYes : ''} ${down >= 1 ? styles.faceNo : ''}`}
           >
             <Icon name="chevronUp" />
-            <p className={`${styles.word} ${wordSize(round.current ?? '')}`} aria-live="polite">
-              {counting ? '' : round.current}
+            <p className={styles.word} aria-live="polite">
+              <CardWord word={counting ? '' : (round.current ?? '')} />
             </p>
             <Icon name="chevronDown" />
           </div>

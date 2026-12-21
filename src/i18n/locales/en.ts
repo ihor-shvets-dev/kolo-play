@@ -171,7 +171,9 @@ export const en = {
     card: {
       hint: 'Tap the card to see the word',
       note: 'Only the person acting looks',
-      closedLabel: 'Face-down card. Tap the card to see the word. Only the person acting looks',
+      hiddenHint: 'The word is hidden. Tap to see it again',
+      hideHint: 'Tap to hide the word',
+      closedLabel: 'Face-down card',
       wordLabel: 'Word: {{word}}',
     },
     teams: {
@@ -394,7 +396,6 @@ export const en = {
     ready: {
       round: 'Round {{round}}',
       explaining: 'Explaining now',
-      explainer: 'Explains: {{name}}',
       summary: '{{seconds}} seconds a round · {{difficulty}} words · Play to {{target}}',
       tie: 'A tie at {{points}}, so one more circle.',
       explainingTag: 'explaining',

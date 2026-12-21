@@ -11,8 +11,8 @@ import { readTarget } from '../shared/target'
 
 const STORAGE_KEY = 'razom.crocodile'
 
-/** What survives a reload: everything but the open card, so no word leaks. */
-type SavedState = Omit<CrocodileState, 'current'>
+/** What survives a reload: everything but the word on the card, so it never leaks. */
+type SavedState = Omit<CrocodileState, 'current' | 'open'>
 
 export function loadCrocodile(
   storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
@@ -29,7 +29,7 @@ export function saveCrocodile(
   state: CrocodileState,
   storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage,
 ): void {
-  const { current: _current, ...saved } = state
+  const { current: _current, open: _open, ...saved } = state
   try {
     storage?.setItem(STORAGE_KEY, JSON.stringify(saved satisfies SavedState))
   } catch {

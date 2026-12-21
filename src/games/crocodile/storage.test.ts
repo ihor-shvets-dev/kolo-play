@@ -28,9 +28,14 @@ describe('crocodile storage', () => {
       players,
       actor: 2,
     }
-    saveCrocodile({ ...state, current: 'echo', decks: { hard: ['ghost'] } }, storage)
+    saveCrocodile({ ...state, current: 'echo', open: true, decks: { hard: ['ghost'] } }, storage)
 
-    expect(loadCrocodile(storage)).toEqual({ ...state, current: null, decks: { hard: ['ghost'] } })
+    expect(loadCrocodile(storage)).toEqual({
+      ...state,
+      current: null,
+      open: false,
+      decks: { hard: ['ghost'] },
+    })
   })
 
   it('reads the difficulty from older saves', () => {
