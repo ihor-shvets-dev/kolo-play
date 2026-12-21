@@ -23,6 +23,7 @@ import {
   type SetupError,
   type Settings,
 } from '../../games/whos-closer/whosCloser'
+import { sounds } from '../../feedback/sounds'
 import { useRoster } from '../../components/PlayerList/usePlayers'
 import { checkPlayers, resolveNames } from '../../players/players'
 import { colorToken, teamLineups } from '../../players/roster'
@@ -52,6 +53,12 @@ export function useWhosCloser() {
   const updateGame = (update: (current: Game) => Game) =>
     setSaved((current) => (current.game ? { ...current, game: update(current.game) } : current))
 
+  /** Moves the round on, with a sound once its points are handed out. */
+  const play = (next: Game) => {
+    if (next.phase === 'reveal') sounds.point()
+    updateGame(() => next)
+  }
+
   // Teams wear their own colours: the two seats take them over while a team game is on.
   const seatColors = isTeams
     ? (Object.fromEntries(
@@ -79,8 +86,8 @@ export function useWhosCloser() {
     swapQuestion: () => updateGame((current) => swapQuestion(current)),
     setOwnQuestion: (text: string, answer: number) =>
       updateGame((current) => setOwnQuestion(current, text, answer)),
-    submitAnswer: (value: number | null) => updateGame((current) => submitAnswer(current, value)),
-    judge: (direction: Direction) => updateGame((current) => judge(current, direction)),
+    submitAnswer: (value: number | null) => game && play(submitAnswer(game, value)),
+    judge: (direction: Direction) => game && play(judge(game, direction)),
     nextRound: () => updateGame((current) => nextRound(current)),
     endGame: () => updateGame(endGame),
     playAgain: () => updateGame((current) => playAgain(current)),

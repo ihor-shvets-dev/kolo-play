@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { defaultSettings } from './spy'
-import { loadSpySettings, saveSpySettings } from './storage'
+import { defaultSettings, startRound } from './spy'
+import { loadSpyRound, loadSpySettings, saveSpyRound, saveSpySettings } from './storage'
 
 function memoryStorage(initial: string | null = null) {
   let value = initial
@@ -25,5 +25,23 @@ describe('spy storage', () => {
     expect(loadSpySettings(memoryStorage('{"players":4,"spies":3,"categories":["moon"]}'))).toEqual(
       { players: 4, spies: 1, categories: ['classic'] },
     )
+  })
+
+  it('picks up a round until it is revealed', () => {
+    const storage = memoryStorage()
+    const dealt = { location: 'beach' as const, spies: [1], players: 3, starter: 2 }
+    const round = { ...startRound(dealt, ['Ann', 'Bo', 'Cy']), seen: 1 }
+    saveSpyRound(round, storage)
+    expect(loadSpyRound(storage)).toEqual(round)
+
+    saveSpyRound({ ...round, seen: 3, revealed: true }, storage)
+    expect(loadSpyRound(storage)).toBeNull()
+  })
+
+  it('drops a broken round', () => {
+    expect(loadSpyRound(memoryStorage('{oops'))).toBeNull()
+    const deal = { location: 'moon', spies: [9], players: 3, starter: 0 }
+    const raw = JSON.stringify({ deal, names: ['A', 'B', 'C'], seen: 0, revealed: false })
+    expect(loadSpyRound(memoryStorage(raw))).toBeNull()
   })
 })

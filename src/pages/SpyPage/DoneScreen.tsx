@@ -2,22 +2,24 @@ import { useState } from 'react'
 import { ActionBar } from '../../components/ActionBar/ActionBar'
 import { Button } from '../../components/Button/Button'
 import { useTranslation } from 'react-i18next'
-import type { Deal } from '../../games/spy/spy'
+import type { Round } from '../../games/spy/spy'
 import styles from './SpyPage.module.css'
 import { useLocationName } from './useLocationName'
 
 interface DoneScreenProps {
-  deal: Deal
-  names: readonly string[]
+  round: Round
+  onReveal: () => void
   onAgain: () => void
   onSettings: () => void
 }
 
 /** After the deal: who asks first, the final reveal, and what to play next at the bottom. */
-export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps) {
+export function DoneScreen({ round, onReveal, onAgain, onSettings }: DoneScreenProps) {
   const { t } = useTranslation()
   const { name } = useLocationName()
-  const [reveal, setReveal] = useState<'hidden' | 'armed' | 'shown'>('hidden')
+  const { deal, names, revealed } = round
+  // Revealing takes a second tap, so nobody spoils the round by accident.
+  const [armed, setArmed] = useState(false)
   const nameOf = (player: number) => names[player] ?? String(player + 1)
   const spies = deal.spies.map(nameOf).join(', ')
 
@@ -32,7 +34,7 @@ export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps
           <strong>{nameOf(deal.starter)}</strong>
         </div>
 
-        {reveal === 'shown' ? (
+        {revealed ? (
           <div className={styles.result} aria-live="polite">
             <span>{t('spy.done.location')}</span>
             <strong>{name(deal.location)}</strong>
@@ -46,9 +48,9 @@ export function DoneScreen({ deal, names, onAgain, onSettings }: DoneScreenProps
           <button
             type="button"
             className={styles.ghost}
-            onClick={() => setReveal(reveal === 'hidden' ? 'armed' : 'shown')}
+            onClick={() => (armed ? onReveal() : setArmed(true))}
           >
-            {reveal === 'hidden' ? t('spy.done.reveal') : t('spy.done.revealConfirm')}
+            {armed ? t('spy.done.revealConfirm') : t('spy.done.reveal')}
           </button>
         )}
       </div>

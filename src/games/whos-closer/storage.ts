@@ -28,10 +28,14 @@ export function loadWhosCloser(
   try {
     const raw: unknown = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null')
     if (!isRecord(raw)) return freshSave
+    const game = parseGame(raw.game)
+    // Only a game in progress comes back; a finished one makes way for a new game.
+    if (game?.phase === 'end')
+      return { settings: parseSettings(raw.settings), step: 'home', game: null }
     return {
       settings: parseSettings(raw.settings),
       step: isStep(raw.step) ? raw.step : 'home',
-      game: parseGame(raw.game),
+      game,
     }
   } catch {
     return freshSave

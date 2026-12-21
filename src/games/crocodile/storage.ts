@@ -48,9 +48,10 @@ function parseSaved(raw: unknown): Partial<SavedState> {
   if (isDifficulty(difficulty)) saved.difficulty = difficulty
   saved.target = readTarget(record.target, initialState.target)
   const players = parseScoreboard(record.players, MIN_PLAYERS)
-  if (players && (record.phase === 'play' || record.phase === 'over')) {
+  // Only a game in progress comes back; a finished one makes way for a new game.
+  if (players && record.phase === 'play') {
     const actor = typeof record.actor === 'number' ? record.actor : 0
-    saved.phase = record.phase
+    saved.phase = 'play'
     saved.players = players
     saved.actor = Number.isInteger(actor) && actor >= 0 && actor < players.length ? actor : 0
   }

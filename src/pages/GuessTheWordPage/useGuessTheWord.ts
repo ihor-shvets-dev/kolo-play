@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { usePlayers } from '../../components/PlayerList/usePlayers'
 import { ALPHABETS } from '../../games/guess-the-word/alphabets'
 import {
+  checkOwnWord,
   drawFromThemes,
   guess,
   guessWhole,
   MIN_PLAYERS,
   startRound,
+  type Alphabet,
   type Round,
   type ThemeId,
   type WordBank,
@@ -22,33 +24,30 @@ import { clampTarget } from '../../games/shared/target'
 
 /**
  * Connects the pure Guess the Word rules to React state, the UI language and
- * local storage. The word being guessed is kept in memory only.
+ * local storage.
  */
 export function useGuessTheWord() {
   const { t, i18n } = useTranslation()
   const language = isSupportedLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE
   const alphabet = ALPHABETS[language]
   const bank = WORDS[language]
-  // The word on the table is never saved: a game picked up later starts on a fresh word.
-  const [resumed] = useState(() => resume(loadGuessTheWord(), bank))
-  const [saved, setSaved] = useState<Saved>(resumed.saved)
-  const [round, setRound] = useState<Round | null>(resumed.round)
+  const [saved, setSaved] = useState<Saved>(() => resume(loadGuessTheWord(), bank, alphabet))
+  const { round } = saved
   const roster = usePlayers(MIN_PLAYERS)
 
   useEffect(() => saveGuessTheWord(saved), [saved])
-  // The word is solved, by the last letter or by someone saying it: celebrate.
-  const solved = round?.over ?? false
-  useEffect(() => {
-    if (solved) sounds.cheer()
-  }, [solved])
   const phase: 'setup' | 'play' | 'over' =
     saved.players === null ? 'setup' : saved.over ? 'over' : 'play'
 
   /** Deals a new word from the chosen themes. */
   const play = () => {
     const drawn = drawFromThemes(saved.decks, saved.themes, bank)
-    setSaved((current) => ({ ...current, decks: drawn.decks }))
-    setRound(drawn.round)
+    setSaved((current) => ({ ...current, ...drawn }))
+  }
+  /** Moves the word on, and celebrates when that solves it: by the last letter or out loud. */
+  const update = (next: Round) => {
+    if (next.over && !round?.over) sounds.cheer()
+    setSaved((current) => ({ ...current, round: next }))
   }
   const names = () => resolveNames(roster.names, (number) => t('players.placeholder', { number }))
 
@@ -72,24 +71,23 @@ export function useGuessTheWord() {
     },
     nextWord: play,
     playOwn: (word: string) => {
-      setSaved((current) => ({ ...current, players: current.players ?? newScoreboard(names()) }))
-      setRound(startRound(word, 'own'))
+      setSaved((current) => ({
+        ...current,
+        players: current.players ?? newScoreboard(names()),
+        round: startRound(word, 'own'),
+      }))
     },
-    guess: (letter: string) => setRound((current) => current && guess(current, letter, alphabet)),
-    guessWhole: () => setRound((current) => current && guessWhole(current)),
+    guess: (letter: string) => round && update(guess(round, letter, alphabet)),
+    guessWhole: () => round && update(guessWhole(round)),
     /** `player` guessed the word: a point, then the next word, or the results at the target. */
     award: (player: number) => {
       sounds.point()
       const players = saved.players && addPoint(saved.players, player)
       const won = (players?.[player]?.score ?? 0) >= saved.target
-      setSaved((current) => ({ ...current, players, over: won }))
-      if (won) setRound(null)
-      else play()
+      setSaved((current) => ({ ...current, players, over: won, round: null }))
+      if (!won) play()
     },
-    endGame: () => {
-      setSaved((current) => ({ ...current, over: true }))
-      setRound(null)
-    },
+    endGame: () => setSaved((current) => ({ ...current, over: true, round: null })),
     /** Same players and settings, scores back to zero, and straight to the first word. */
     playAgain: () => {
       setSaved((current) => ({
@@ -99,18 +97,19 @@ export function useGuessTheWord() {
       }))
       play()
     },
-    changePlayers: () => {
-      setSaved((current) => ({ ...current, players: null, over: false }))
-      setRound(null)
-    },
+    changePlayers: () =>
+      setSaved((current) => ({ ...current, players: null, over: false, round: null })),
   }
 }
 
 export type GuessTheWord = ReturnType<typeof useGuessTheWord>
 
-/** A game in progress deals its next word straight away. */
-function resume(saved: Saved, bank: WordBank): { saved: Saved; round: Round | null } {
-  if (saved.players === null || saved.over) return { saved, round: null }
-  const drawn = drawFromThemes(saved.decks, saved.themes, bank)
-  return { saved: { ...saved, decks: drawn.decks }, round: drawn.round }
+/**
+ * A game in progress goes on with the word on the table. If there is none, or it can't be
+ * typed since the language changed, a new one is dealt.
+ */
+function resume(saved: Saved, bank: WordBank, alphabet: Alphabet): Saved {
+  const { players, round } = saved
+  if (players === null || (round && checkOwnWord(round.word, alphabet) === null)) return saved
+  return { ...saved, ...drawFromThemes(saved.decks, saved.themes, bank) }
 }

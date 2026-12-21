@@ -1,12 +1,9 @@
-import { defaultSettings, normalizeSettings, type SpySettings } from './spy'
-import { LOCATION_CATEGORIES } from './locations/bank'
+import { categoryOf, defaultSettings, normalizeSettings, type Round, type SpySettings } from './spy'
+import { LOCATION_CATEGORIES, type LocationId } from './locations/bank'
 
 const STORAGE_KEY = 'razom.spy'
+const ROUND_KEY = 'razom.spy-round'
 
-/**
- * Only settings are saved. A deal in progress is never stored, so a reload
- * can't show anyone else's card.
- */
 export function loadSpySettings(
   storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
 ): SpySettings {
@@ -35,4 +32,53 @@ export function saveSpySettings(
   } catch {
     // Storage can be full or blocked in private browsing; the game still works without it.
   }
+}
+
+/**
+ * The round in progress, or null. It comes back with the next player's card face down, so
+ * nobody sees someone else's. A revealed round is over and makes way for a new one.
+ */
+export function loadSpyRound(
+  storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
+): Round | null {
+  try {
+    const round = parseRound(JSON.parse(storage?.getItem(ROUND_KEY) ?? 'null'))
+    return round && !round.revealed ? round : null
+  } catch {
+    return null
+  }
+}
+
+export function saveSpyRound(
+  round: Round | null,
+  storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage,
+): void {
+  try {
+    storage?.setItem(ROUND_KEY, JSON.stringify(round))
+  } catch {
+    // The round still works, it just can't be picked up later.
+  }
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+
+const isCount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0
+
+function parseRound(value: unknown): Round | null {
+  if (!isRecord(value) || !isRecord(value.deal) || !Array.isArray(value.names)) return null
+  const { deal, names, seen } = value
+  const isSeat = (seat: unknown) => isCount(seat) && seat < names.length
+  const valid =
+    names.every((name) => typeof name === 'string') &&
+    deal.players === names.length &&
+    categoryOf(deal.location as LocationId) !== undefined &&
+    Array.isArray(deal.spies) &&
+    deal.spies.length > 0 &&
+    deal.spies.every(isSeat) &&
+    isSeat(deal.starter) &&
+    isCount(seen) &&
+    typeof value.revealed === 'boolean'
+  return valid ? (value as unknown as Round) : null
 }
