@@ -9,10 +9,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  container-type: inline-size;
 }
 
+/* Always on one line: sized to the width, with room for a wide system font. */
 .title {
-  font-size: var(--text-2xl);
+  font-size: min(var(--text-2xl), 8cqw);
+  white-space: nowrap;
   font-weight: 800;
   line-height: 1.1;
   color: var(--color-text);

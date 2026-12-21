@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import styles from './OptionGroup.module.css'
 
 export interface Option<T> {
@@ -14,6 +14,8 @@ interface OptionGroupProps<T> {
   options: readonly Option<T>[]
   value: T
   onChange: (value: T) => void
+  /** Equal buttons, this many in a row, when the options need more than one row. */
+  columns?: number
 }
 
 /**
@@ -25,11 +27,14 @@ export function OptionGroup<T extends string | number>({
   options,
   value,
   onChange,
+  columns,
 }: OptionGroupProps<T>) {
   const withNotes = options.some((option) => option.note)
+  const layout = withNotes ? styles.cards : columns ? styles.grid : ''
   return (
     <fieldset
-      className={withNotes ? `${styles.group} ${styles.cards}` : styles.group}
+      className={`${styles.group} ${layout}`}
+      style={columns ? ({ '--columns': columns } as CSSProperties) : undefined}
       aria-label={label}
     >
       {options.map((option) => (
