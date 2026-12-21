@@ -664,18 +664,10 @@ export const en = {
       holidays: 'Holidays and traditions',
     },
     play: {
-      exit: 'Leave the game',
       or: 'or',
       choose: 'Choose: {{option}}',
-      back: 'Back',
       skip: 'Skip',
       finish: 'Finish',
-    },
-    exitConfirm: {
-      title: 'Leave the game?',
-      text: 'This game’s answers won’t be kept. To see who thinks alike, finish with the flag instead.',
-      cancel: 'Keep playing',
-      confirm: 'Leave',
     },
     done: {
       title: 'Who thinks alike',
@@ -696,7 +688,6 @@ export const en = {
       space: 'Space',
       enter: 'Enter',
       esc: 'Esc',
-      backspace: 'Backspace',
       letters: 'A–Z',
     },
     actions: {
@@ -706,7 +697,6 @@ export const en = {
       skip: 'skip',
       pause: 'pause',
       next: 'next',
-      back: 'back',
       exit: 'exit',
       more: 'more',
       less: 'less',

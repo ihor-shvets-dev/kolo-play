@@ -1,7 +1,6 @@
 /*
- * Ported from the original «Те чи те» prototype: red against blue, a glow in
- * each corner that swells for the side you pick, and a play screen dealt as a
- * stack of cards, each split into two big halves. Colours come from the would-you-rather theme in
+ * Ported from the original «Те чи те» prototype: red against blue, and a play
+ * screen dealt as a stack of cards, each split into two big halves. Colours come from the would-you-rather theme in
  * styles/game-themes.css (accent = red, accent-2 = blue).
  */
 
@@ -49,71 +48,24 @@
   }
 }
 
-/* Play: full screen, a stack of cards, each with two halves */
+/* Play: inside the app like every game, a stack of cards, each with two halves */
 
 .play {
-  position: fixed;
-  z-index: 20;
-  inset: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
-  overflow: hidden;
-  background: var(--color-bg);
+  gap: var(--space-4);
+  min-height: 0;
+  padding-top: var(--space-4);
   user-select: none;
 }
 
-.glow {
-  position: absolute;
-  width: 120vmax;
-  height: 120vmax;
-  border-radius: 50%;
-  pointer-events: none;
-  transition:
-    opacity 0.5s,
-    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.glowA {
-  top: -60vmax;
-  left: -60vmax;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-accent) 38%, transparent) 0%,
-    color-mix(in srgb, var(--color-accent) 12%, transparent) 28%,
-    transparent 55%
-  );
-}
-
-.glowB {
-  right: -60vmax;
-  bottom: -60vmax;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-accent-2) 38%, transparent) 0%,
-    color-mix(in srgb, var(--color-accent-2) 12%, transparent) 28%,
-    transparent 55%
-  );
-}
-
-.pickedA .glowA,
-.pickedB .glowB {
-  transform: scale(1.25);
-}
-
-.pickedA .glowB,
-.pickedB .glowA {
-  opacity: 0.25;
-}
-
+/* How far through the questions: a thin line under the top bar. */
 .track {
-  position: absolute;
-  z-index: 4;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 2px;
+  flex: none;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
   background: var(--color-surface-raised);
 }
 
@@ -124,88 +76,22 @@
   transition: width 0.3s;
 }
 
-.bar {
-  position: absolute;
-  z-index: 3;
-  right: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3);
-}
-
-.barTop {
-  top: env(safe-area-inset-top);
-}
-
-.barBottom {
-  bottom: env(safe-area-inset-bottom);
-}
-
-.pill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-width: var(--tap-target);
-  min-height: var(--tap-target);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
-  backdrop-filter: blur(8px);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.barTop .pill {
-  padding: 0;
-}
-
-.pill:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.meta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  text-align: center;
-}
-
-.category {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1.35;
-}
-
 /* Whose turn it is, in the player's own colour. */
 .turn {
+  display: block;
   overflow: hidden;
-  max-width: 100%;
-  font-size: var(--text-lg);
-  font-weight: 800;
-  line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
   animation: appear 0.2s ease-out;
 }
 
-/* The table between the two bars: the card in play on top of the ones still to come. */
+/* The card in play on top of the ones still to come, which peek out below it. */
 .deck {
   position: relative;
-  z-index: 1;
   display: grid;
   flex: 1;
-  min-height: 0;
-  margin: calc(var(--tap-target) + var(--space-6)) var(--space-4)
-    calc(var(--tap-target) + var(--space-8));
+  min-height: 22rem;
+  margin-bottom: 1.2rem;
 }
 
 .card,
@@ -524,19 +410,13 @@
  * left and right, split by a vertical line, and the arrow keys follow them.
  */
 @media (min-width: 64rem) {
-  /* The keyboard hints float above the bottom bar instead of taking a third column. */
-  .play > ul:last-child {
-    position: absolute;
-    z-index: 3;
-    bottom: var(--space-4);
-    left: 50%;
-    transform: translateX(-50%);
+  .play {
+    align-self: center;
+    width: min(100%, var(--wide-max-width));
   }
 
   .deck {
-    align-self: center;
-    width: min(100% - 4rem, 64rem);
-    margin-block: 6rem 7rem;
+    min-height: 18rem;
   }
 
   .card {
@@ -620,7 +500,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glow,
   .card,
   .lastPick.pickedA .card,
   .lastPick.pickedB .card,

@@ -666,18 +666,10 @@ export const uk: Translation = {
       holidays: 'Свята й традиції',
     },
     play: {
-      exit: 'Вийти з гри',
       or: 'чи',
       choose: 'Обрати: {{option}}',
-      back: 'Назад',
       skip: 'Пропустити',
       finish: 'Завершити',
-    },
-    exitConfirm: {
-      title: 'Вийти з гри?',
-      text: 'Відповіді цієї гри не збережуться. Щоб побачити, хто з ким схожий, завершіть гру прапорцем.',
-      cancel: 'Грати далі',
-      confirm: 'Вийти',
     },
     done: {
       title: 'Хто з ким схожий',
@@ -698,7 +690,6 @@ export const uk: Translation = {
       space: 'Пробіл',
       enter: 'Enter',
       esc: 'Esc',
-      backspace: 'Backspace',
       letters: 'А–Я',
     },
     actions: {
@@ -708,7 +699,6 @@ export const uk: Translation = {
       skip: 'пропустити',
       pause: 'пауза',
       next: 'далі',
-      back: 'назад',
       exit: 'вийти',
       more: 'більше',
       less: 'менше',
