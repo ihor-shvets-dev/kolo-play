@@ -317,7 +317,18 @@ export const en = {
   },
   spy: {
     tagline:
-      'Everyone sees the same location except the spy. Ask each other questions and catch the spy before they guess the place.',
+      'Everyone sees the same location except the spy. Ask each other questions and catch the spy.',
+    modeLabel: 'Game mode',
+    modes: {
+      classic: {
+        name: 'Classic',
+        description: 'The spy knows they are the spy and tries to guess the location.',
+      },
+      hidden: {
+        name: 'Secret spy',
+        description: 'The spy sees a different location and doesn’t know it. It could be anyone.',
+      },
+    },
     spies: 'Spies',
     spiesMax: 'Up to {{max}}',
     spiesOnlyOne: 'Just 1 for this many players',
@@ -340,6 +351,8 @@ export const en = {
     yourLocation: '{{name}} · your location',
     category: 'Category: {{category}}',
     warning: 'There’s a spy among you. Don’t give the place away too obviously.',
+    warningHidden:
+      'Someone sees a different location. It might be you. Don’t give the place away too obviously.',
     spyStamp: 'Spy',
     spyUnknown: 'location unknown',
     spyNote: 'Listen to the others’ questions and answers and try to work out where you are.',
@@ -353,12 +366,16 @@ export const en = {
     done: {
       title: 'Cards dealt',
       text: 'You don’t need the phone any more. Take turns asking each other questions, then vote.',
+      textHidden:
+        'Nobody knows whether they are the spy. Take turns asking each other questions, then vote.',
       starter: 'Asking first',
       reveal: 'Show the location and spies',
       revealConfirm: 'Game over? Tap again',
       location: 'Location',
       spyIs: 'Spy: {{players}}',
       spiesAre: 'Spies: {{players}}',
+      spySaw: 'The spy saw: {{location}}',
+      spiesSaw: 'The spies saw: {{location}}',
     },
   },
   alias: {

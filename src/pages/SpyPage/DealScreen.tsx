@@ -3,7 +3,7 @@ import { Button } from '../../components/Button/Button'
 import { KeyboardHints } from '../../components/KeyboardHints/KeyboardHints'
 import { useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { categoryOf, isSpy, type Round } from '../../games/spy/spy'
+import { cardLocation, categoryOf, type Round } from '../../games/spy/spy'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import styles from './SpyPage.module.css'
 import { useLocationName } from './useLocationName'
@@ -72,15 +72,15 @@ export function DealScreen({ round, onSeen, onExit }: DealScreenProps) {
 
   const number = player + 1
   const playerName = names[player] ?? String(number)
-  const spy = isSpy(deal, player)
-  const category = categoryOf(deal.location)
+  const location = cardLocation(deal, player)
+  const category = location && categoryOf(location)
   const cardsLeft = Math.min(deal.players - player - 1, 3)
   const label =
     card === 'closed'
       ? t('spy.cardClosed', { name: playerName })
-      : spy
-        ? t('spy.openSpyLabel')
-        : t('spy.openLocationLabel', { location: name(deal.location) })
+      : location
+        ? t('spy.openLocationLabel', { location: name(location) })
+        : t('spy.openSpyLabel')
 
   return (
     <section className={styles.screen}>
@@ -136,7 +136,7 @@ export function DealScreen({ round, onSeen, onExit }: DealScreenProps) {
           </span>
           <span className={`${styles.face} ${styles.back}`} aria-hidden="true">
             {card !== 'closed' &&
-              (spy ? (
+              (location === null ? (
                 <>
                   <span className={styles.label}>{playerName}</span>
                   <span className={styles.stamp}>
@@ -151,11 +151,11 @@ export function DealScreen({ round, onSeen, onExit }: DealScreenProps) {
                   <span className={styles.label}>
                     {t('spy.yourLocation', { name: playerName })}
                   </span>
-                  <span className={styles.place}>{name(deal.location)}</span>
+                  <span className={styles.place}>{name(location)}</span>
                   <span className={styles.meta}>
                     {category && t('spy.category', { category: t(`spy.categories.${category}`) })}
                     <br />
-                    {t('spy.warning')}
+                    {deal.decoy ? t('spy.warningHidden') : t('spy.warning')}
                   </span>
                   <span className={styles.closeHint}>{t('spy.tapToClose')}</span>
                 </>

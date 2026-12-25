@@ -27,7 +27,7 @@ export function DoneScreen({ round, onReveal, onAgain, onSettings }: DoneScreenP
     <section className={styles.screen}>
       <div className={styles.doneIntro}>
         <h1 className={styles.doneTitle}>{t('spy.done.title')}</h1>
-        <p className={styles.sub}>{t('spy.done.text')}</p>
+        <p className={styles.sub}>{deal.decoy ? t('spy.done.textHidden') : t('spy.done.text')}</p>
 
         <div className={styles.starter}>
           <p className={styles.muted}>{t('spy.done.starter')}</p>
@@ -43,6 +43,13 @@ export function DoneScreen({ round, onReveal, onAgain, onSettings }: DoneScreenP
                 ? t('spy.done.spiesAre', { players: spies })
                 : t('spy.done.spyIs', { players: spies })}
             </span>
+            {deal.decoy && (
+              <span>
+                {deal.spies.length > 1
+                  ? t('spy.done.spiesSaw', { location: name(deal.decoy) })
+                  : t('spy.done.spySaw', { location: name(deal.decoy) })}
+              </span>
+            )}
           </div>
         ) : (
           <button

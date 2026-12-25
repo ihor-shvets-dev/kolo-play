@@ -87,6 +87,41 @@ describe('SpyPage', () => {
     expect(screen.getByText(/Шпигун: (Оля|Петро|Іра)/)).toBeInTheDocument()
   })
 
+  it('hides the spy behind a wrong location until the reveal', async () => {
+    localStorage.setItem('razom.players', JSON.stringify(['Оля', 'Петро', 'Іра']))
+    const { user } = renderRoute('/games/spy')
+    await user.click(screen.getByRole('button', { name: /Таємний шпигун/ }))
+    await user.click(screen.getByRole('button', { name: 'Нова гра' }))
+    for (let step = 0; step < 2; step++) {
+      await user.click(screen.getByRole('button', { name: 'Далі' }))
+    }
+    await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
+
+    const seen: string[] = []
+    for (let number = 1; number <= 3; number++) {
+      await user.click(screen.getByRole('button', { name: /Натисни, щоб відкрити/ }))
+      expect(screen.getByText(/Можливо, саме ти/)).toBeInTheDocument()
+      const card = screen.getByRole('button', { name: /^Локація: / })
+      seen.push(card.getAttribute('aria-label')?.replace('Локація: ', '') ?? '')
+      await user.click(card)
+    }
+    const wrong = seen.filter((place) => seen.indexOf(place) === seen.lastIndexOf(place))
+    expect(wrong).toHaveLength(1)
+
+    await user.click(screen.getByRole('button', { name: 'Показати локацію і шпигунів' }))
+    await user.click(screen.getByRole('button', { name: 'Гру завершено? Натисни ще раз' }))
+    const spy = ['Оля', 'Петро', 'Іра'][seen.indexOf(wrong[0] ?? '')]
+    expect(screen.getByText(`Шпигун: ${spy}`)).toBeInTheDocument()
+    expect(screen.getByText(`Шпигун бачив: ${wrong[0]}`)).toBeInTheDocument()
+
+    // Changing the settings starts from the mode, which is remembered.
+    await user.click(screen.getByRole('button', { name: 'Змінити налаштування' }))
+    expect(screen.getByRole('button', { name: /Таємний шпигун/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
   it('can stop dealing and go back to settings', async () => {
     const { user } = await openLocations()
     await user.click(screen.getByRole('button', { name: 'Роздати карти' }))
