@@ -52,7 +52,7 @@ export function SpyPage() {
     setError(playersError)
     if (!playersError) setStep(next)
   }
-  /** Leaving a deal goes back to the settings; after a round, a new game starts from its first step. */
+  /** Leaving a deal goes back to the settings; after a round, to the first step with the mode. */
   const toSetup = (to: SetupStep = 'settings') => {
     setStep(to)
     setRound(null)
@@ -65,7 +65,7 @@ export function SpyPage() {
         round={round}
         onReveal={() => setRound({ ...round, revealed: true })}
         onAgain={startDeal}
-        onSettings={() => toSetup('players')}
+        onSettings={() => toSetup('intro')}
       />
     )
   }

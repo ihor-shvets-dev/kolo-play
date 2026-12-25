@@ -4,6 +4,7 @@ import { CategoryPicker } from '../../components/CategoryPicker/CategoryPicker'
 import { FormError } from '../../components/FormError/FormError'
 import { GameArt } from '../../components/GameArt/GameArt'
 import { GameIntro } from '../../components/GameIntro/GameIntro'
+import { ModePicker } from '../../components/ModePicker/ModePicker'
 import { PlayerList } from '../../components/PlayerList/PlayerList'
 import { ScreenLayout } from '../../components/ScreenLayout/ScreenLayout'
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection'
@@ -17,8 +18,12 @@ import {
   MAX_PLAYERS,
   maxSpies,
   MIN_PLAYERS,
+  SPY_MODES,
+  type SpyMode,
   type SpySettings,
 } from '../../games/spy/spy'
+
+const MODE_EMOJI: Readonly<Record<SpyMode, string>> = { classic: '🕵️', hidden: '🎭' }
 
 export type SetupStep = 'intro' | 'players' | 'settings'
 
@@ -33,7 +38,7 @@ interface SetupScreenProps {
   onStart: () => void
 }
 
-/** The opening screen, then players, then spies and locations (two steps on a phone). */
+/** The opening screen with the mode, then players, then spies and locations (two steps on a phone). */
 export function SetupScreen(props: SetupScreenProps) {
   const { step, settings, error, onChange, onEditPlayers, onStep, onStart } = props
   const { t } = useTranslation()
@@ -47,6 +52,17 @@ export function SetupScreen(props: SetupScreenProps) {
           art={<GameArt game="spy" />}
           title={t('games.spy.name')}
           tagline={t('spy.tagline')}
+        />
+        <ModePicker
+          label={t('spy.modeLabel')}
+          value={settings.mode}
+          modes={SPY_MODES.map((mode) => ({
+            value: mode,
+            emoji: MODE_EMOJI[mode],
+            title: t(`spy.modes.${mode}.name`),
+            description: t(`spy.modes.${mode}.description`),
+          }))}
+          onChange={(mode) => onChange({ ...settings, mode })}
         />
       </ScreenLayout>
     )

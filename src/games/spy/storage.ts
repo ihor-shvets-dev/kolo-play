@@ -1,4 +1,11 @@
-import { categoryOf, defaultSettings, normalizeSettings, type Round, type SpySettings } from './spy'
+import {
+  categoryOf,
+  defaultSettings,
+  normalizeSettings,
+  SPY_MODES,
+  type Round,
+  type SpySettings,
+} from './spy'
 import { LOCATION_CATEGORIES, type LocationId } from './locations/bank'
 
 const STORAGE_KEY = 'razom.spy'
@@ -14,6 +21,7 @@ export function loadSpySettings(
     const saved: unknown[] = Array.isArray(record.categories) ? record.categories : []
     const categories = LOCATION_CATEGORIES.filter((category) => saved.includes(category))
     return normalizeSettings({
+      mode: SPY_MODES.find((mode) => mode === record.mode) ?? defaultSettings.mode,
       players: typeof record.players === 'number' ? record.players : defaultSettings.players,
       spies: typeof record.spies === 'number' ? record.spies : defaultSettings.spies,
       categories: categories.length > 0 ? categories : defaultSettings.categories,
@@ -69,11 +77,13 @@ const isCount = (value: unknown): value is number =>
 function parseRound(value: unknown): Round | null {
   if (!isRecord(value) || !isRecord(value.deal) || !Array.isArray(value.names)) return null
   const { deal, names, seen } = value
+  const isLocation = (id: unknown) => categoryOf(id as LocationId) !== undefined
   const isSeat = (seat: unknown) => isCount(seat) && seat < names.length
   const valid =
     names.every((name) => typeof name === 'string') &&
     deal.players === names.length &&
-    categoryOf(deal.location as LocationId) !== undefined &&
+    isLocation(deal.location) &&
+    (deal.decoy === undefined || isLocation(deal.decoy)) &&
     Array.isArray(deal.spies) &&
     deal.spies.length > 0 &&
     deal.spies.every(isSeat) &&

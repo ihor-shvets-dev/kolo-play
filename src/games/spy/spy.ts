@@ -1,6 +1,8 @@
 /**
- * Spy: everyone gets a card with the same secret location, except the spies,
- * whose cards say only "spy". Players then question each other out loud.
+ * Spy: everyone gets a card with the same secret location, except the spies.
+ * In the classic mode their cards say only "spy"; in the hidden mode they show a
+ * wrong location, so nobody knows who the spy is, not even the spy.
+ * Players then question each other out loud.
  * The app's job is the fair deal, so the rules here are just setup and dealing.
  */
 import { secureRandom } from '../shared/secureRandom'
@@ -15,13 +17,22 @@ import {
 export const MIN_PLAYERS = 3
 export const MAX_PLAYERS = 20
 
+export const SPY_MODES = ['classic', 'hidden'] as const
+export type SpyMode = (typeof SPY_MODES)[number]
+
 export interface SpySettings {
+  mode: SpyMode
   players: number
   spies: number
   categories: LocationCategory[]
 }
 
-export const defaultSettings: SpySettings = { players: 6, spies: 1, categories: ['classic'] }
+export const defaultSettings: SpySettings = {
+  mode: 'classic',
+  players: 6,
+  spies: 1,
+  categories: ['classic'],
+}
 
 /** Spies must stay a minority: at most (players - 1) / 2, and always at least one. */
 export function maxSpies(players: number): number {
@@ -35,7 +46,7 @@ export function normalizeSettings(settings: SpySettings): SpySettings {
   const categories = LOCATION_CATEGORIES.filter((category) =>
     settings.categories.includes(category),
   )
-  return { players, spies, categories }
+  return { mode: settings.mode, players, spies, categories }
 }
 
 export function toggleCategory(settings: SpySettings, category: LocationCategory): SpySettings {
@@ -58,6 +69,8 @@ export function categoryOf(location: LocationId): LocationCategory | undefined {
 
 export interface Deal {
   location: LocationId
+  /** Hidden mode only: the wrong location on every spy's card. */
+  decoy?: LocationId
   /** Zero-based player indexes. Players see themselves numbered from 1. */
   spies: number[]
   players: number
@@ -65,9 +78,19 @@ export interface Deal {
   starter: number
 }
 
+/**
+ * A wrong location for the spies. It comes from the same category as the real one:
+ * the card names the category, and a different one would give the spy away at once.
+ */
+function pickDecoy(location: LocationId, random: RandomSource): LocationId | undefined {
+  const category = categoryOf(location)
+  const others = category ? LOCATIONS[category].filter((id) => id !== location) : []
+  return others[Math.floor(random() * others.length)]
+}
+
 /** Deals one round. Returns null when no category is selected. */
 export function deal(settings: SpySettings, random: RandomSource = secureRandom): Deal | null {
-  const { players, spies, categories } = normalizeSettings(settings)
+  const { mode, players, spies, categories } = normalizeSettings(settings)
   const pool = locationPool(categories)
   const location = pool[Math.floor(random() * pool.length)]
   if (location === undefined) return null
@@ -75,6 +98,7 @@ export function deal(settings: SpySettings, random: RandomSource = secureRandom)
   const seats = Array.from({ length: players }, (_, index) => index)
   return {
     location,
+    ...(mode === 'hidden' && { decoy: pickDecoy(location, random) }),
     spies: shuffle(seats, random)
       .slice(0, spies)
       .sort((a, b) => a - b),
@@ -105,4 +129,9 @@ export function allDealt(round: Round): boolean {
 
 export function isSpy(current: Deal, player: number): boolean {
   return current.spies.includes(player)
+}
+
+/** The location on a player's card, or null for a card that says "you are the spy". */
+export function cardLocation(current: Deal, player: number): LocationId | null {
+  return isSpy(current, player) ? (current.decoy ?? null) : current.location
 }
