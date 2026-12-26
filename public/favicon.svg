@@ -1,9 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Three people as three warm circles. Where they overlap, the light is brightest. -->
+  <!-- Six people as six circles around one table. Where they all meet, the light is brightest. -->
   <rect width="64" height="64" rx="14" fill="#141210"/>
   <g style="isolation:isolate">
-    <circle cx="32" cy="23" r="13" fill="#f59e0b" style="mix-blend-mode:screen"/>
-    <circle cx="23.5" cy="38" r="13" fill="#ea580c" style="mix-blend-mode:screen"/>
-    <circle cx="40.5" cy="38" r="13" fill="#be123c" style="mix-blend-mode:screen"/>
+    <circle cx="32" cy="20" r="12.6" fill="#22a06b" style="mix-blend-mode:screen"/>
+    <circle cx="42.39" cy="26" r="12.6" fill="#db2777" style="mix-blend-mode:screen"/>
+    <circle cx="42.39" cy="38" r="12.6" fill="#ea580c" style="mix-blend-mode:screen"/>
+    <circle cx="32" cy="44" r="12.6" fill="#2563eb" style="mix-blend-mode:screen"/>
+    <circle cx="21.61" cy="38" r="12.6" fill="#ca8a04" style="mix-blend-mode:screen"/>
+    <circle cx="21.61" cy="26" r="12.6" fill="#8b5cf6" style="mix-blend-mode:screen"/>
   </g>
 </svg>
